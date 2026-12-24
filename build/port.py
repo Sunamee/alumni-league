@@ -179,7 +179,11 @@ head = """<!doctype html>
 .rail-l{display:grid;gap:16px;align-content:start;min-width:0}
 .ev-list{list-style:none;margin:0;padding:4px 0}
 .ev-list li+li{border-top:1px solid var(--line)}
-.ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding:12px 16px;text-decoration:none;color:var(--ink)}
+.ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px;text-decoration:none;color:var(--ink)}
+.ev-t{font-size:14.5px;line-height:1.25}
+.ev:hover .ev-t{text-decoration:underline}
+.ev-ex{margin:0;padding:0 16px 6px}
+.ev-ex .example-flag{font-size:10.5px}
 .ev:hover{background:var(--surface)}
 .ev:hover .ev-b>b{text-decoration:underline}
 .ev-cal{display:grid;align-content:center;justify-items:center;height:52px;border-radius:10px;background:var(--red);color:#FFFFFF;line-height:1}
@@ -356,6 +360,7 @@ swap('''        <li><a href="#college"><i class="b"></i>College bound</a></li>
     <section class="card events" aria-labelledby="evH">
       <div class="card-h"><span id="evH">Upcoming events</span></div>
       <ul class="ev-list" id="evList"></ul>
+      <p class="ev-ex" id="evEx" hidden><span class="example-flag">Example games</span></p>
       <a class="btn primary ev-cta" href="#rivalry">Get rivalry game tickets</a>
     </section>
     </div>''')
