@@ -130,7 +130,7 @@ head = """<!doctype html>
 @media (max-width:640px){.ap-head{grid-template-columns:1fr}.ap-photo{width:140px;font-size:48px}}
 .sport-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .sport{all:unset;box-sizing:border-box;position:relative;overflow:hidden;isolation:isolate;display:grid;gap:12px;justify-items:center;text-align:center;padding:16px 16px 14px;border-radius:18px;color:#FFFFFF;
-  background:radial-gradient(120% 90% at 12% 0%,rgba(255,255,255,.17),transparent 55%),linear-gradient(150deg,var(--tint,#3B4A66) 0%,#0E1B33 90%);
+  background:radial-gradient(120% 90% at 12% 0%,rgba(255,255,255,.10),transparent 55%),linear-gradient(160deg,#3A3D44 0%,#2A2C31 100%);
   box-shadow:0 14px 30px -16px rgba(8,14,28,.7),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .2s ease,box-shadow .2s ease}
 .sport:hover{transform:translateY(-3px);box-shadow:0 22px 40px -18px rgba(8,14,28,.8),inset 0 1px 0 rgba(255,255,255,.14)}
 .sport.zero{opacity:.78;filter:saturate(.6)}

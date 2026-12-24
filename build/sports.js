@@ -30,8 +30,8 @@
   function sportImage(o){
     return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return new Promise(function(res){
       var W=1200,H=630,c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d"),tint=tintOf(o.sp);
-      var bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,tint);bg.addColorStop(.85,"#0E1B33");g.fillStyle=bg;g.fillRect(0,0,W,H);
-      var gl=g.createRadialGradient(W*.2,H*.1,10,W*.2,H*.1,700);gl.addColorStop(0,"rgba(255,255,255,.18)");gl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gl;g.fillRect(0,0,W,H);
+      var bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#3A3D44");bg.addColorStop(1,"#2A2C31");g.fillStyle=bg;g.fillRect(0,0,W,H);
+      var gl=g.createRadialGradient(W*.2,H*.1,10,W*.2,H*.1,700);gl.addColorStop(0,"rgba(255,255,255,.10)");gl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gl;g.fillRect(0,0,W,H);
       var img=new Image();
       img.onload=function(){
         g.globalAlpha=.13;g.drawImage(img,W-760,H-430,900,495);g.globalAlpha=1;
