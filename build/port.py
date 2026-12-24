@@ -136,7 +136,7 @@ head = """<!doctype html>
 .sport.zero{opacity:.78;filter:saturate(.6)}
 .sport-mark{position:absolute;right:-46px;bottom:-30px;width:250px;opacity:.15;z-index:-1;pointer-events:none;transform:rotate(-8deg)}
 .sport-mark svg{width:100%;height:auto;display:block}
-.sport-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sport-top{width:100%;display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .sport-rank{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FFD08A}
 .sport-share{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.08);color:#FFFFFF;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
 .sport-share:hover{background:rgba(255,255,255,.18)}

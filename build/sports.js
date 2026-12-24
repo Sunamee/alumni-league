@@ -11,7 +11,7 @@
       .forEach(function(o,rank){
         var card=el("article","sport"+(o.a.length?"":" zero"));card.style.setProperty("--tint",tintOf(o.sp));
         var mark=el("span","sport-mark");mark.innerHTML=AZ_MARK;card.appendChild(mark);
-        var top=el("div","sport-top");top.appendChild(el("span","sport-rank",o.a.length?"#"+(rank+1)+" in Arizona":"No alumni yet"));
+        var top=el("div","sport-top");
         var sh=el("button","sport-share");sh.type="button";sh.setAttribute("aria-label","Share the "+o.sp+" card");
         sh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span>';
         sh.onclick=function(e){e.stopPropagation();shareSport(o,sh)};top.appendChild(sh);card.appendChild(top);
