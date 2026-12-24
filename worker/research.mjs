@@ -4,18 +4,19 @@
 //   node research.mjs discover-schools   find AIA member schools (run once, then a few times a year)
 //   node research.mjs research           research the next batch of schools' alumni
 //   node research.mjs sources            read the pages listed on the admin Sources tab
-//   node research.mjs weekly             research + sources (what the schedule runs)
+//   node research.mjs logos              suggest real logos for programs on /program that have none
+//   node research.mjs weekly             research + sources + logos (what the schedule runs)
 //
 // Everything it finds goes to the review queue (submissions table). Nothing goes live
 // until an admin approves it on admin.html.
 //
 // Environment: SUPABASE_URL, SUPABASE_SECRET_KEY (sb_secret_...; the legacy service_role key also works), ANTHROPIC_API_KEY
-// Optional:    MODEL (default claude-sonnet-5-5), BATCH_SCHOOLS (25), MAX_SEARCHES (8),
+// Optional:    MODEL (default claude-sonnet-5-5), BATCH_SCHOOLS (25), BATCH_LOGOS (40), MAX_SEARCHES (8),
 //              SITE_URL (for the scraper's user agent), DRY_RUN=1 (print, don't write)
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import {
-  CONFERENCES, LEVELS, SPORTS, cleanAthlete, cleanNews, cleanSchool, extractJson, htmlToText, personKey,
+  CONFERENCES, LEVELS, SPORTS, cleanAthlete, cleanNews, cleanSchool, extractJson, htmlToText, httpsOnly, logoCandidates, personKey,
   planAthlete, robotsAllows, sha, slugify
 } from "./lib.mjs";
 
@@ -23,6 +24,7 @@ const env = process.env;
 const DRY = env.DRY_RUN === "1";
 const MODEL = env.MODEL || "claude-sonnet-5-5";
 const BATCH = Math.max(1, Math.min(300, parseInt(env.BATCH_SCHOOLS || "25", 10)));
+const BATCH_LOGOS = Math.max(1, Math.min(300, parseInt(env.BATCH_LOGOS || "40", 10)));
 const MAX_SEARCHES = Math.max(1, Math.min(20, parseInt(env.MAX_SEARCHES || "8", 10)));
 const UA = `AlumniLeagueBot/1.0 (+${env.SITE_URL || "https://github.com"})`;
 const THIS_YEAR = new Date().getFullYear();
@@ -278,7 +280,67 @@ ${text}`, { search: false, maxTokens: 8000 });
   } catch (e) { await endRun(run, e.message); throw e; }
 }
 
+/* ---------- program logos ---------- */
+// For programs with no logo, find the program's official page, read the logo image from it, and
+// leave it as a suggestion on /program. Nothing changes on the site until an admin approves it.
+async function readHtml(url) {
+  const r = await fetch(url, { headers: { "user-agent": UA, accept: "text/html,*/*;q=0.5" }, redirect: "follow", signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return { html: (await r.text()).slice(0, 3_000_000), url: r.url || url };
+}
+async function isImage(url) {
+  try {
+    const r = await fetch(url, { headers: { "user-agent": UA, accept: "image/*" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
+    const type = r.headers.get("content-type") || "", len = Number(r.headers.get("content-length") || 0);
+    try { await r.body?.cancel(); } catch { /* fine */ }
+    return r.ok && /^image\//i.test(type) && !/x-icon|vnd\.microsoft/i.test(type) && len <= 5_000_000;
+  } catch { return false; }
+}
+async function logos() {
+  const run = await startRun("logos");
+  try {
+    const { data: progs, error } = await db.from("programs").select("id,kind,key,name,label,level,athlete_count")
+      .is("logo_url", null).is("logo_path", null).is("suggested_url", null)
+      .order("athlete_count", { ascending: false }).limit(BATCH_LOGOS);
+    if (error) throw new Error("programs: " + error.message);
+    for (const p of progs ?? []) {
+      try {
+        const nm = p.label || p.name;
+        const what = p.kind === "school" ? `${nm}, a high school in Arizona (USA)`
+          : p.kind === "college" ? `${nm}, a college athletics program${p.level ? " (" + p.level + ")" : ""} that Arizona high school athletes went on to play for`
+          : `${nm}, a professional sports team or league${p.level ? " (" + p.level + ")" : ""}`;
+        const { data, found, usage } = await ask(`Find web pages that show the official athletics logo of ${what}.
+Prefer, in this order: the program's own official athletics website, its MaxPreps school page (for high schools), its Wikipedia article.
+Answer with {"pages":[{"url":"https://...","why":"one short line"}]}: at most 3 page URLs taken from your search results, best first.
+If you can't tell which program this is, answer {"pages":[]}.`, { maxTokens: 2000 });
+        addUsage(run, usage);
+        const pages = verified(httpsOnly(data?.pages), found);
+        let pick = null;
+        for (const pg of pages) {
+          if (!(await allowed(pg.url))) continue;
+          try {
+            const { html, url } = await readHtml(pg.url);
+            for (const c of logoCandidates(html, url)) { if (await isImage(c.url)) { pick = { url: c.url, page: url }; break; } }
+          } catch (e) { console.error(`${pg.url}: ${e.message}`); }
+          if (pick) break;
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+        run.schools++;
+        if (!pick) { console.log(`${nm}: no logo found`); continue; }
+        const note = `Found on ${new URL(pick.page).hostname} by the weekly AI research. Check that it's the program's current logo.`;
+        if (DRY) { console.log(nm, pick); continue; }
+        const { error: e2 } = await db.from("programs").update({ suggested_url: pick.url, suggested_source: pick.page, suggested_note: note, suggested_at: new Date().toISOString() })
+          .eq("id", p.id).is("logo_url", null).is("logo_path", null);
+        if (e2) throw new Error(e2.message);
+        run.queued++;
+        console.log(`${nm}: ${pick.url}`);
+      } catch (e) { console.error(`${p.name}: ${e.message}`); }
+    }
+    await endRun(run);
+  } catch (e) { await endRun(run, e.message); throw e; }
+}
+
 const job = process.argv[2] || "weekly";
-const jobs = { "discover-schools": discoverSchools, research, sources, weekly: async () => { await research(); await sources(); } };
+const jobs = { "discover-schools": discoverSchools, research, sources, logos, weekly: async () => { await research(); await sources(); await logos(); } };
 if (!jobs[job]) { console.error(`Unknown job "${job}". Use: ${Object.keys(jobs).join(", ")}`); process.exit(2); }
 jobs[job]().catch((e) => { console.error(e); process.exit(1); });

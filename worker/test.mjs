@@ -89,3 +89,18 @@ test("robots.txt rules", () => {
 test("page text extraction drops scripts and markup", () => {
   assert.equal(htmlToText("<p>Hi&nbsp;<b>there</b></p><script>evil()</script><p>Bye</p>"), "Hi there\nBye");
 });
+
+import { logoCandidates } from "./lib.mjs";
+test("finds logo images on a page and skips sponsor and social images", () => {
+  const html = `<html><head><meta property="og:image" content="https://cdn.example.org/share.jpg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"></head><body>
+    <img src="/img/huskies-logo.png" alt="Hamilton Huskies logo">
+    <img src="https://image.maxpreps.io/school-mascot/9/6/e/abc.gif?version=1&amp;width=64" alt="">
+    <img src="/img/sponsor-logo.png" alt="Our sponsor">
+    <img src="http://example.org/photo.jpg" alt="Team photo"></body></html>`;
+  const c = logoCandidates(html, "https://example.org/athletics/");
+  assert.equal(c[0].url, "https://image.maxpreps.io/school-mascot/9/6/e/abc.gif?version=1&width=64");
+  assert.ok(c.some((x) => x.url === "https://example.org/img/huskies-logo.png"));
+  assert.ok(!c.some((x) => /sponsor|photo\.jpg/.test(x.url)));
+  assert.ok(c.some((x) => x.url === "https://example.org/apple-touch-icon.png"));
+});

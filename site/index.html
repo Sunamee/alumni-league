@@ -545,6 +545,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ap-box video,.ap-box iframe{max-width:100%;max-height:100%;justify-self:center;align-self:center;min-height:0;background:#000;border:0}
 .ap-box iframe{width:min(100%,1100px);aspect-ratio:16/9;height:auto}
 .ap-box .ap-stage{display:grid;min-height:0}
+/* program logos */
+.clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
+.clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
+.plogo{width:30px;height:30px;flex:none;border-radius:8px;background:#FFFFFF;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12);margin-left:auto}
+.plogo.lead{margin-left:0;width:38px;height:38px;border-radius:10px}
+.plogo img{width:80%;height:80%;object-fit:contain;display:block}
 @media (max-width:520px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
@@ -1095,10 +1101,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   function colorFor(name){var h=0,s=String(name||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "var(--c"+((h%6)+1)+")"}
   function collegeCell(a){
     var wrap=el("div","college");
-    if(!a.college){var none=el("div");none.appendChild(el("b",null,a.path==="Pro"?"Professional":a.path==="Coaching"?"Coaching":"—"));none.appendChild(el("small",null,a.collegeLevel||""));wrap.appendChild(none);return wrap}
-    var logo=el("span","clogo",initials(a.college));logo.style.setProperty("--cc",colorFor(a.college));logo.setAttribute("aria-hidden","true");
+    if(!a.college){var none=el("div");none.appendChild(el("b",null,a.path==="Pro"?"Professional":a.path==="Coaching"?"Coaching":"—"));none.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));var pb0=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;if(pb0){pb0.classList.add("lead");wrap.appendChild(pb0)}wrap.appendChild(none);return wrap}
+    var logo=el("span","clogo",initials(a.college));logo.style.setProperty("--cc",colorFor(a.college));logo.setAttribute("aria-hidden","true");if(window.ALLogos)ALLogos.apply(logo,"college",a.college);
     var t=el("div");t.style.minWidth="0";t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,[a.collegeLevel,a.path&&a.path!=="College"?a.path:""].filter(Boolean).join(" · ")));
-    wrap.appendChild(logo);wrap.appendChild(t);return wrap;
+    wrap.appendChild(logo);wrap.appendChild(t);if(a.proTeam&&window.ALLogos){var pb=ALLogos.proBadge(a.proTeam);if(pb)wrap.appendChild(pb)}return wrap;
   }
   function badgeList(awards){
     var b=el("div","badges");
@@ -1276,7 +1282,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   }
   function renderAll(){renderTable();renderStats();renderSchoolList();renderSports();renderAwards();renderCollege();showExNotes();document.dispatchEvent(new Event("al:data"))}
   function athLink(a){var b=el("b"),l=el("a","ath-link",a.name);l.href="#athlete/"+encodeURIComponent(a.id);b.appendChild(l);return b}
-  window.ALData={athletes:athletes,usingExamples:usingExamples,collegeCell:collegeCell,badgeList:badgeList,inCollege:inCollege,inPros:inPros,countAwards:countAwards,openForm:function(a){openForm(a)}};
+  window.ALData={athletes:athletes,usingExamples:usingExamples,collegeCell:collegeCell,badgeList:badgeList,inCollege:inCollege,inPros:inPros,countAwards:countAwards,openForm:function(a){openForm(a)},rerender:function(){renderAll()}};
   function renderSchoolList(){
     var dl=$("schoolList");dl.textContent="";
     var names=new Set([HOME_SCHOOL,AWAY_SCHOOL].concat(real.map(function(a){return a.school}).filter(Boolean)));
@@ -1633,6 +1639,49 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
 </script>
 
 <script>
+/* Program logos: real high school, college and pro logos from the programs table (set on /program).
+   Anything without a logo keeps its initials badge. */
+(function(){
+  var map={},loaded=false;
+  function key(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  function src(p){if(p.logo_path&&window.AL&&AL.mediaUrl)return AL.mediaUrl(p.logo_path);return p.logo_url||null}
+  function find(kind,k){return map[kind+":"+k]||null}
+  function get(kind,name){var p=find(kind,key(name));return p?src(p):null}
+  function proFor(team){
+    var parts=String(team||"").split(";");
+    for(var i=0;i<parts.length;i++){var t=parts[i].trim();if(!t)continue;var p=find("pro",key(t));if(p&&src(p))return {name:p.label||p.name,src:src(p)}}
+    return null;
+  }
+  /* put the logo inside an initials badge; if the image fails, the initials come back */
+  function fill(box,url,title){
+    if(!box||!url)return false;
+    var keep=box.textContent,img=new Image();img.alt="";img.decoding="async";img.loading="lazy";img.referrerPolicy="no-referrer";
+    img.onerror=function(){box.classList.remove("has-logo");box.textContent=keep};
+    img.src=url;box.textContent="";box.appendChild(img);box.classList.add("has-logo");if(title)box.title=title;
+    return true;
+  }
+  function apply(box,kind,name){return fill(box,get(kind,name))}
+  function applyKey(box,kind,k){var p=find(kind,k);return p?fill(box,src(p)):false}
+  function proBadge(team){
+    var p=proFor(team);if(!p)return null;
+    var s=document.createElement("span");s.className="plogo";s.setAttribute("role","img");s.setAttribute("aria-label",p.name);s.textContent="";
+    fill(s,p.src,p.name);return s;
+  }
+  window.ALLogos={key:key,get:get,apply:apply,applyKey:applyKey,proBadge:proBadge,ready:function(){return loaded}};
+  function done(rows){
+    map={};(rows||[]).forEach(function(p){map[p.kind+":"+p.key]=p});loaded=true;
+    if(window.ALData&&ALData.rerender)ALData.rerender();else document.dispatchEvent(new Event("al:data"));
+  }
+  function load(){
+    if(!window.AL||!AL.sb||AL.demo){loaded=true;return}
+    AL.sb.from("program_logos").select("kind,key,name,label,logo_url,logo_path").limit(5000).then(function(r){done(r&&r.data)},function(){loaded=true});
+  }
+  load();
+  window.addEventListener("al:logos",load);
+})();
+</script>
+
+<script>
 /* ---------- Schools: directory, school pages and year-by-year team photo slideshows ---------- */
 (function(){
   "use strict";
@@ -1730,7 +1779,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     if(schoolsLoaded&&!schools.length){box.appendChild(el("p","muted","No schools yet. They appear here after an admin approves the AI's school list."));return}
     list.forEach(function(s){
       var a=el("a","sd-card");a.href="#school/"+encodeURIComponent(s.slug);
-      var cr=el("span","sd-crest",initials(s.name));cr.style.background=s.c?s.c[0]:hue(s.name);cr.setAttribute("aria-hidden","true");a.appendChild(cr);
+      var cr=el("span","sd-crest",initials(s.name));cr.style.background=s.c?s.c[0]:hue(s.name);cr.setAttribute("aria-hidden","true");if(window.ALLogos)ALLogos.applyKey(cr,"school",s.slug);a.appendChild(cr);
       var t=el("span","sd-t");t.appendChild(el("b",null,s.name));t.appendChild(el("small",null,[s.city?s.city+", AZ":"",s.conference,s.mascot].filter(Boolean).join(" · ")));a.appendChild(t);
       var n=atSchool(s,L).length;a.appendChild(el("span","sd-n",n?(n===1?"1 alum":n+" alumni"):""));
       box.appendChild(a);
@@ -1752,7 +1801,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     if(cur.sport&&sports.indexOf(cur.sport)<0)sports.push(cur.sport);
     cur.sport=sport;
     $("spEx").hidden=!s.ex;
-    var cr=$("spCrest");cr.textContent=initials(s.name);cr.style.background=s.c?s.c[0]:hue(s.name);
+    var cr=$("spCrest");cr.classList.remove("has-logo");cr.textContent=initials(s.name);cr.style.background=s.c?s.c[0]:hue(s.name);if(window.ALLogos)ALLogos.applyKey(cr,"school",s.slug);
     $("spName").textContent=s.mascot?s.name.replace(/\s+High School$/i,"")+" "+s.mascot:s.name;
     var meta=$("spMeta");meta.textContent="";
     [[s.city?s.city+", AZ":"",""],[s.conference,"AIA Conference "],[s.region,"Region "],[s.colors,"Colors "]].forEach(function(p){if(!p[0])return;var sp=el("span");if(p[1])sp.appendChild(document.createTextNode(p[1]));sp.appendChild(el("b",null,p[0]));meta.appendChild(sp)});

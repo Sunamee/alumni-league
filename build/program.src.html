@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Program logos · Alumni League Arizona</title>
+<style>
+/*ADMIN_CSS*/
+.top nav a{font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px;border-bottom:3px solid transparent}
+.top nav a.on{color:#FFFFFF;border-bottom-color:#E0312B}
+.kinds{display:flex;gap:6px;flex-wrap:wrap}
+.kinds button{font:inherit;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.kinds button.on{background:var(--ink);color:var(--raised);border-color:var(--ink)}
+.kinds button span{opacity:.7;font-weight:500;margin-left:4px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.prog{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.prog .lg,.ed-prev{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;background:#FFFFFF;border:1px solid var(--line);overflow:hidden;font-family:var(--f-display);font-weight:800;font-size:20px;color:#5A6478}
+.prog .lg img,.ed-prev img{width:86%;height:86%;object-fit:contain;display:block}
+.prog .lg.none{background:var(--bg);border-style:dashed}
+.ed-prev.bad{font-size:12px}
+.prog .lg.bad{border-color:var(--red);color:var(--red);font-size:11px;font-family:var(--f-body);text-align:center;line-height:1.2;padding:4px}
+.prog b{display:block;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.prog small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.prog .sug{color:#153C8A;font-weight:700}
+@media (prefers-color-scheme: dark){.prog .sug{color:#9DB8F2}}
+.dlg{position:fixed;inset:0;background:rgba(10,19,34,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.dlg>form{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--raised);color:var(--ink);border-radius:16px;padding:20px 22px;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h2{font-size:28px;text-transform:uppercase}
+.ed-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.ed-prev{width:96px;height:96px;font-size:28px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.box h3{font-size:18px;text-transform:uppercase}
+.links{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px}
+.check{display:flex;gap:8px;align-items:center;font-weight:500}
+.check input{width:auto}
+#msg:empty{display:none}
+@media (max-width:560px){.two,.ed-row{grid-template-columns:1fr}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+<script src="../al-backend.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Alumni League · Admin</h1>
+  <nav><a href="../admin.html">Review queue</a><a href="./" class="on" aria-current="page">Program logos</a></nav>
+  <div class="who"><span id="who"></span><a class="btn small dark" href="../">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
+</div></header>
+
+<main class="wrap">
+  <section class="card gate" id="gate">
+    <h2 style="font-size:32px;text-transform:uppercase">Program logos</h2>
+    <p class="muted" id="gateText" style="margin:0">Loading…</p>
+    <div class="acts" id="signBox" hidden><button class="btn primary" type="button" id="signIn">Sign in</button></div>
+  </section>
+
+  <section id="app" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:30px;text-transform:uppercase">Program logos</h2>
+      <p class="muted" style="margin:0">The logo for every high school, college and pro team or league in the records. The site shows a logo wherever one is set here, and the initials badge everywhere else. Upload a file (it's saved as a PNG in the league's storage) or paste a logo's web address. AI suggestions from the weekly research wait here for your approval.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="bar">
+      <div class="kinds" id="kinds" role="group" aria-label="Program type"></div>
+      <label style="flex:1 1 220px">Search<input id="q" type="search" placeholder="Name, team or level" autocomplete="off"></label>
+      <label>Show<select id="fShow"><option value="">All</option><option value="missing">Missing a logo</option><option value="has">Has a logo</option><option value="suggested">AI suggestion waiting</option></select></label>
+      <label>Sort<select id="fSort"><option value="count">Most alumni</option><option value="name">Name</option><option value="updated">Recently changed</option></select></label>
+    </div>
+    <div class="acts">
+      <button class="btn" type="button" id="sync">Find new programs</button>
+      <button class="btn" type="button" id="addBtn">Add a program</button>
+      <span class="muted" style="font-size:13px">“Find new programs” adds every school, college and pro team in the athlete records and updates the alumni counts.</span>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="plist" id="list"></div>
+    <button class="btn" type="button" id="more" hidden>Show more</button>
+  </section>
+</main>
+
+<div class="dlg" id="dlg" hidden>
+  <form id="ed" novalidate aria-labelledby="edTitle">
+    <h2 id="edTitle">Edit logo</h2>
+    <div class="ed-row">
+      <div class="ed-prev" id="edPrev" aria-hidden="true"></div>
+      <div style="display:grid;gap:4px"><b id="edName" style="font-size:17px"></b><span class="muted" id="edMeta" style="font-size:13px"></span><span class="msg" id="edImgMsg"></span></div>
+    </div>
+    <div class="two" id="newBox" hidden>
+      <label>Type<select id="edKind"><option value="school">High school</option><option value="college">College</option><option value="pro">Pro team or league</option></select></label>
+      <label>Name, as in the records<input id="edNew" maxlength="160"></label>
+    </div>
+    <div class="two">
+      <label>Display name<input id="edLabel" maxlength="160" placeholder="e.g. Green Bay Packers"></label>
+      <label>Level or league<input id="edLevel" maxlength="80" placeholder="e.g. NCAA Division I, NFL"></label>
+    </div>
+    <div class="box" id="sugBox" hidden>
+      <h3>AI suggestion</h3>
+      <div class="ed-row"><div class="ed-prev" id="sugPrev" aria-hidden="true"></div><div style="display:grid;gap:4px;font-size:13.5px"><span id="sugNote"></span><a id="sugSrc" target="_blank" rel="noopener noreferrer"></a></div></div>
+      <div class="acts"><button class="btn ok small" type="button" id="sugUse">Use this logo</button><button class="btn small" type="button" id="sugDrop">Dismiss</button></div>
+    </div>
+    <div class="box">
+      <h3>Logo</h3>
+      <label>Upload a file (PNG, JPG, WebP, GIF or SVG)<input id="edFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"></label>
+      <label>Or a logo's web address<input id="edUrl" type="url" placeholder="https://…" maxlength="600"></label>
+      <label class="check"><input id="edCopy" type="checkbox" checked> Save a copy in the league's storage (falls back to the link if the other site doesn't allow it)</label>
+      <label>Where it's from (credit or page)<input id="edSource" maxlength="600" placeholder="e.g. the school's athletics site"></label>
+      <div class="links" id="finders"></div>
+    </div>
+    <p class="msg" id="edMsg" aria-live="polite"></p>
+    <div class="acts">
+      <button class="btn primary" type="submit" id="edSave">Save</button>
+      <button class="btn" type="button" id="edClear">Remove logo</button>
+      <button class="btn ghost" type="button" id="edCancel" style="margin-left:auto">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function msg(id,t,k){var m=$(id);m.textContent=t||"";m.className="msg"+(k?" "+k:"")}
+  function slug(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  function initials(n){var w=String(n||"").replace(/\b(high|school|university|college|of|the|community)\b/gi," ").trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||"?").slice(0,3)).toUpperCase()}
+  function uniq(a){var o=[];a.forEach(function(x){if(x&&o.indexOf(x)<0)o.push(x)});return o}
+  function httpsUrl(v){v=String(v||"").trim();return /^https:\/\/[^\s<>"]+$/.test(v)&&v.length<=600?v:""}
+  var KINDS=[["","All"],["school","High schools"],["college","Colleges"],["pro","Pro"]];
+  var KLABEL={school:"High school",college:"College",pro:"Pro"};
+  if(!window.AL||AL.demo||!AL.sb){$("gateText").textContent="The database isn't connected. Fill in config.js with your Supabase project address and publishable key.";return}
+  var sb=AL.sb,all=[],kind="",LIMIT=120,shown=LIMIT,cur=null;
+
+  $("signIn").onclick=function(){AL.openSignIn("Sign in with your admin account's email and password.")};
+  $("signOut").onclick=function(){sb.auth.signOut()};
+  AL.ready.then(function(){
+    if(!AL.session){$("gateText").textContent="Sign in with your admin account's email and password.";$("signBox").hidden=false;return}
+    $("who").textContent=AL.session.user.email||"";$("signOut").hidden=false;
+    if(AL.isAdmin!==true){$("gateText").textContent="This page is for league admins. This account isn't an admin.";return}
+    $("gate").hidden=true;$("app").hidden=false;
+    sb.rpc("sync_programs").then(function(){load()},function(){load()});
+  });
+
+  /* ---------- data ---------- */
+  function load(then){
+    var rows=[],from=0;
+    (function page(){
+      sb.from("programs").select("*").order("id").range(from,from+999).then(function(r){
+        if(r.error){msg("msg",r.error.message,"err");return}
+        rows=rows.concat(r.data||[]);
+        if((r.data||[]).length===1000){from+=1000;page();return}
+        all=rows;paintKinds();paint();if(then)then();openFromHash();
+      });
+    })();
+  }
+  function logoOf(p){return p.logo_path?AL.mediaUrl(p.logo_path):(p.logo_url||"")}
+  function counts(){var c={"":all.length,school:0,college:0,pro:0};all.forEach(function(p){c[p.kind]++});return c}
+  function paintKinds(){
+    var c=counts(),box=$("kinds");box.textContent="";
+    KINDS.forEach(function(k){var b=el("button",k[0]===kind?"on":null,k[1]);b.type="button";b.setAttribute("aria-pressed",k[0]===kind?"true":"false");b.appendChild(el("span",null,String(c[k[0]])));b.onclick=function(){kind=k[0];shown=LIMIT;paintKinds();paint()};box.appendChild(b)});
+    var have=all.filter(logoOf).length,sug=all.filter(function(p){return p.suggested_url}).length,st=$("stats");st.textContent="";
+    [[all.length,"programs"],[have,"with a logo"],[all.length-have,"missing"],[sug,"AI suggestions waiting"]].forEach(function(x){var s=el("span");s.appendChild(el("b",null,String(x[0])));s.appendChild(document.createTextNode(x[1]));st.appendChild(s)});
+  }
+  function filtered(){
+    var q=$("q").value.trim().toLowerCase(),show=$("fShow").value,sort=$("fSort").value;
+    var L=all.filter(function(p){
+      if(kind&&p.kind!==kind)return false;
+      if(show==="missing"&&logoOf(p))return false;if(show==="has"&&!logoOf(p))return false;if(show==="suggested"&&!p.suggested_url)return false;
+      if(q&&[p.name,p.label,p.level,p.key].join(" ").toLowerCase().indexOf(q)<0)return false;return true});
+    L.sort(sort==="name"?function(a,b){return (a.label||a.name).localeCompare(b.label||b.name)}:sort==="updated"?function(a,b){return String(b.updated_at).localeCompare(String(a.updated_at))}:function(a,b){return (b.athlete_count-a.athlete_count)||(a.label||a.name).localeCompare(b.label||b.name)});
+    return L;
+  }
+  function logoBox(box,url,name){
+    box.textContent="";box.className=box.className.replace(/\s*(none|bad)\b/g,"");
+    if(!url){box.classList.add("none");box.textContent=initials(name);return}
+    var img=new Image();img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+    img.onerror=function(){box.textContent="Image didn't load";box.classList.add("bad")};
+    img.src=url;box.appendChild(img);
+  }
+  function paint(){
+    var L=filtered(),box=$("list");box.textContent="";
+    if(!all.length){box.appendChild(el("p","muted","No programs yet. They appear after athletes are imported. Use “Find new programs” after an import."));$("more").hidden=true;return}
+    if(!L.length){box.appendChild(el("p","muted","Nothing matches."));$("more").hidden=true;return}
+    L.slice(0,shown).forEach(function(p){
+      var c=el("div","prog"),lg=el("div","lg");lg.setAttribute("aria-hidden","true");logoBox(lg,logoOf(p),p.label||p.name);c.appendChild(lg);
+      var t=el("div");t.style.minWidth="0";t.appendChild(el("b",null,p.label||p.name));
+      t.appendChild(el("small",null,uniq([KLABEL[p.kind],p.label&&p.label!==p.name?p.name:"",p.level,p.athlete_count?(p.athlete_count===1?"1 alum":p.athlete_count+" alumni"):""]).join(" · ")));
+      if(p.suggested_url)t.appendChild(el("small","sug","AI suggestion waiting"));
+      else if(!logoOf(p))t.appendChild(el("small",null,"No logo yet"));
+      c.appendChild(t);
+      var b=el("button","btn small",logoOf(p)?"Edit":"Add logo");b.type="button";b.onclick=function(){openEd(p)};b.setAttribute("aria-label",(logoOf(p)?"Edit logo for ":"Add logo for ")+(p.label||p.name));c.appendChild(b);
+      box.appendChild(c);
+    });
+    $("more").hidden=L.length<=shown;
+  }
+  $("more").onclick=function(){shown+=LIMIT;paint()};
+  $("q").addEventListener("input",function(){shown=LIMIT;paint()});
+  $("fShow").onchange=$("fSort").onchange=function(){shown=LIMIT;paint()};
+  $("sync").onclick=function(){var b=this;b.disabled=true;msg("msg","Looking through the athlete records…");
+    sb.rpc("sync_programs").then(function(r){b.disabled=false;if(r.error){msg("msg",r.error.message,"err");return}msg("msg",(r.data.added?r.data.added+" new programs added. ":"No new programs. ")+"Alumni counts are up to date.","ok");load()})};
+
+  /* ---------- editor ---------- */
+  var pick=null; // {blob} from an uploaded file
+  function finders(name,k){
+    var box=$("finders");box.textContent="";if(!name)return;
+    var q=encodeURIComponent(name+(k==="school"?" Arizona high school":"")+" logo");
+    var L=[["Search images","https://www.google.com/search?tbm=isch&q="+q]];
+    if(k==="school")L.push(["MaxPreps","https://www.maxpreps.com/search/?q="+encodeURIComponent(name+" AZ")]);
+    L.push(["Wikipedia","https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(name+(k==="school"?" Arizona":""))]);
+    L.forEach(function(x){var a=el("a",null,x[0]+" ↗");a.href=x[1];a.target="_blank";a.rel="noopener noreferrer";box.appendChild(a)});
+  }
+  function preview(){
+    var u=pick?pick.url:httpsUrl($("edUrl").value)||(cur&&cur.logo_path?AL.mediaUrl(cur.logo_path):"");
+    logoBox($("edPrev"),u,$("edLabel").value||(cur?cur.name:$("edNew").value));
+  }
+  function openEd(p){
+    cur=p||null;pick=null;$("edFile").value="";$("edCopy").checked=true;msg("edMsg","");msg("edImgMsg","");
+    $("newBox").hidden=!!p;$("edTitle").textContent=p?"Edit logo":"Add a program";
+    $("edName").textContent=p?(p.label||p.name):"New program";
+    $("edMeta").textContent=p?[KLABEL[p.kind],p.name,p.athlete_count?p.athlete_count+" alumni":""].filter(Boolean).join(" · "):"";
+    $("edLabel").value=p&&p.label||"";$("edLevel").value=p&&p.level||"";
+    $("edUrl").value=p&&!p.logo_path&&p.logo_url||"";$("edSource").value=p&&p.logo_source&&!/^Seed:/.test(p.logo_source)?p.logo_source:(p&&p.logo_source?p.logo_source.replace(/^Seed:\s*/,""):"");
+    $("edClear").hidden=!(p&&logoOf(p));
+    var s=p&&p.suggested_url;$("sugBox").hidden=!s;
+    if(s){logoBox($("sugPrev"),p.suggested_url,p.name);$("sugNote").textContent=p.suggested_note||"Found by the weekly AI research.";var a=$("sugSrc");a.textContent=p.suggested_source||"";a.href=httpsUrl(p.suggested_source)||"#";a.hidden=!httpsUrl(p.suggested_source)}
+    finders(p?(p.label||p.name):"",p?p.kind:$("edKind").value);
+    preview();$("dlg").hidden=false;setTimeout(function(){(p?$("edUrl"):$("edNew")).focus()},0);
+    if(p&&location.hash!=="#"+p.kind+"/"+p.key)history.replaceState(null,"","#"+p.kind+"/"+p.key);
+  }
+  function closeEd(){$("dlg").hidden=true;cur=null;pick=null;if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
+  $("addBtn").onclick=function(){openEd(null)};
+  $("edCancel").onclick=closeEd;
+  $("dlg").addEventListener("click",function(e){if(e.target===this)closeEd()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("dlg").hidden)closeEd()});
+  $("edUrl").addEventListener("input",function(){if(this.value){pick=null;$("edFile").value=""}preview()});
+  $("edLabel").addEventListener("input",preview);
+  $("edNew").addEventListener("input",function(){finders(this.value,$("edKind").value);preview()});
+  $("edKind").onchange=function(){finders($("edNew").value,this.value)};
+  function openFromHash(){var m=/^#(school|college|pro)\/([a-z0-9-]+)$/.exec(location.hash);if(!m)return;var p=all.filter(function(x){return x.kind===m[1]&&x.key===m[2]})[0];if(p)openEd(p)}
+  window.addEventListener("hashchange",openFromHash);
+
+  /* draw any image (including SVG) onto a canvas and save it as a PNG, at most 512px */
+  function toPng(img){
+    var w=img.naturalWidth||512,h=img.naturalHeight||512,s=Math.min(1,512/Math.max(w,h));
+    if(!img.naturalWidth){w=h=512;s=1}
+    var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return new Promise(function(res,rej){try{c.toBlob(function(b){b?res(b):rej(new Error("blocked"))},"image/png")}catch(e){rej(e)}});
+  }
+  function loadImg(src,cors){return new Promise(function(res,rej){var i=new Image();if(cors)i.crossOrigin="anonymous";i.referrerPolicy="no-referrer";i.onload=function(){res(i)};i.onerror=function(){rej(new Error("load"))};i.src=src})}
+  $("edFile").onchange=function(){
+    var f=this.files&&this.files[0];pick=null;msg("edImgMsg","");if(!f)return preview();
+    if(f.size>5*1024*1024){msg("edImgMsg","That file is over 5 MB. Pick a smaller one.","err");this.value="";return}
+    var u=URL.createObjectURL(f);
+    loadImg(u).then(toPng).then(function(b){pick={blob:b,url:URL.createObjectURL(b)};$("edUrl").value="";preview();msg("edImgMsg","Ready to save as a PNG.","ok")})
+      .catch(function(){msg("edImgMsg","That file couldn't be read as an image.","err")}).then(function(){URL.revokeObjectURL(u)});
+  };
+  function upload(p,blob){
+    var path="logos/"+p.kind+"/"+p.key+"-"+Date.now().toString(36)+".png";
+    return sb.storage.from("media").upload(path,blob,{contentType:"image/png",upsert:false,cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return path});
+  }
+  function removeOld(path){if(path&&/^logos\//.test(path))sb.storage.from("media").remove([path]).then(function(){},function(){})}
+  function ensure(){
+    if(cur)return Promise.resolve(cur);
+    var name=$("edNew").value.trim(),k=$("edKind").value;
+    if(!name)return Promise.reject(new Error("Enter the program's name as it appears in the records."));
+    var row={kind:k,key:slug(name),name:name};if(!row.key)return Promise.reject(new Error("That name needs at least one letter or number."));
+    return sb.from("programs").upsert(row,{onConflict:"kind,key",ignoreDuplicates:true}).select("*").then(function(r){
+      if(r.error)throw r.error;if(r.data&&r.data[0])return r.data[0];
+      return sb.from("programs").select("*").eq("kind",k).eq("key",row.key).single().then(function(x){if(x.error)throw x.error;return x.data});
+    });
+  }
+  function save(urlOverride,sourceOverride,clearSuggestion){
+    var url=urlOverride||httpsUrl($("edUrl").value),typed=$("edUrl").value.trim();
+    if(!urlOverride&&typed&&!url){msg("edMsg","The logo address must start with https://","err");return}
+    $("edSave").disabled=true;msg("edMsg","Saving…");
+    var p0,oldPath;
+    ensure().then(function(p){
+      p0=p;oldPath=p.logo_path;
+      var upd={label:$("edLabel").value.trim()||null,level:$("edLevel").value.trim()||null,updated_by:AL.session.user.id};
+      var src=(sourceOverride||$("edSource").value.trim()).slice(0,600);
+      if(clearSuggestion){upd.suggested_url=null;upd.suggested_source=null;upd.suggested_note=null;upd.suggested_at=null}
+      if(pick)return upload(p,pick.blob).then(function(path){upd.logo_path=path;upd.logo_url=null;upd.logo_source=src||"Uploaded by an admin";return upd});
+      if(url&&url!==(p.logo_url||"")){
+        upd.logo_source=src||url;
+        if(!$("edCopy").checked){upd.logo_url=url;upd.logo_path=null;return upd}
+        return loadImg(url,true).then(toPng).then(function(b){return upload(p,b)}).then(function(path){upd.logo_path=path;upd.logo_url=url;return upd},
+          function(){upd.logo_url=url;upd.logo_path=null;upd._linked=true;return upd});
+      }
+      if(src&&(p.logo_url||p.logo_path))upd.logo_source=src;
+      return upd;
+    }).then(function(upd){
+      var linked=upd._linked;delete upd._linked;
+      return sb.from("programs").update(upd).eq("id",p0.id).select("*").single().then(function(r){
+        if(r.error)throw r.error;
+        if(oldPath&&r.data.logo_path!==oldPath)removeOld(oldPath);
+        replace(r.data);closeEd();msg("msg","Saved "+(r.data.label||r.data.name)+(linked?". The other site didn't allow a copy, so the logo is linked from there.":"."),"ok");
+      });
+    }).catch(function(e){msg("edMsg",(e&&e.message)||"Couldn't save. Try again.","err")}).then(function(){$("edSave").disabled=false});
+  }
+  function replace(row){var i=-1;all.forEach(function(p,j){if(p.id===row.id)i=j});if(i>=0)all[i]=row;else all.push(row);paintKinds();paint()}
+  $("ed").addEventListener("submit",function(e){e.preventDefault();save()});
+  $("sugUse").onclick=function(){if(!cur||!cur.suggested_url)return;pick=null;$("edUrl").value=cur.suggested_url;save(cur.suggested_url,cur.suggested_source||"AI research",true)};
+  $("sugDrop").onclick=function(){if(!cur)return;var p=cur;
+    sb.from("programs").update({suggested_url:null,suggested_source:null,suggested_note:null,suggested_at:null}).eq("id",p.id).select("*").single().then(function(r){if(r.error){msg("edMsg",r.error.message,"err");return}replace(r.data);cur=r.data;$("sugBox").hidden=true})};
+  $("edClear").onclick=function(){if(!cur)return;var p=cur;
+    sb.from("programs").update({logo_url:null,logo_path:null,logo_source:null,updated_by:AL.session.user.id}).eq("id",p.id).select("*").single().then(function(r){
+      if(r.error){msg("edMsg",r.error.message,"err");return}removeOld(p.logo_path);replace(r.data);closeEd();msg("msg","Removed the logo for "+(r.data.label||r.data.name)+". The site shows its initials again.","ok")})};
+})();
+</script>
+</body>
+</html>

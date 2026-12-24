@@ -37,6 +37,17 @@ On `admin.html`, the **Import** tab loads a CSV in the format of `supabase/athle
 
 `build/clean_all_time_sheet.py` converts the "Arizona High School Athletes All Time" sheet into that format.
 
+## Program logos (/program)
+
+Admins manage the logo of every high school, college and pro team or league at **/program/** (for example `https://sunamee.github.io/alumni-league/program/`). The site shows the real logo wherever one is set (alumni database, College Bound, awards, athlete profiles, the school directory and school pages) and keeps the initials badge everywhere else, including when a logo image fails to load.
+
+- **Find new programs** adds every school, college and pro team in the athlete records and refreshes the alumni counts (it also runs each time the page opens).
+- **Add logo / Edit**: upload a file (PNG, JPG, WebP, GIF or SVG; it's converted to a PNG of at most 512 px and saved under `logos/` in the `media` bucket) or paste a logo's `https://` address. With "Save a copy" checked the page tries to copy the image into storage; if the other site doesn't allow it, the logo stays linked.
+- **AI suggestions**: the weekly worker's `logos` job looks for the official page of each program without a logo, reads the logo image from it and leaves it as a suggestion. Nothing changes on the site until you click *Use this logo*.
+- Deep links: `/program/#college/university-of-arizona`, `/program/#school/hamilton-high-school`, `/program/#pro/gnb`.
+
+Starter logos: `supabase/program-logos-seed.sql` (built by `build/seed_logos.py`) sets ESPN logos for the NCAA Division I colleges in the Arizona sheet (ESPN team ids from the ncaahoopR dataset), the MLB, NFL, NBA, WNBA, NHL and MLS league logos, and the NFL teams. Pro Football Reference codes shared by several franchises (STL, BOS) are left for an admin. Re-running it never overwrites a logo an admin set. Team and school logos are trademarks of their owners: link or copy them only where your use is permitted, and replace any you don't have permission to use.
+
 ## How updates happen
 
 All three sources feed one **review queue**. An admin approves or rejects each item on `admin.html`, and can edit it first.

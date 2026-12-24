@@ -874,3 +874,87 @@ end $$;
 grant all on all tables in schema public to service_role;
 grant all on all functions in schema public to service_role;
 grant all on all functions in schema private to service_role;
+
+-- =====================================================================
+-- Program logos: high schools, colleges and pro teams/leagues.
+-- Managed on /program (admins). The site shows a logo wherever it has one,
+-- and falls back to the initials badge otherwise.
+-- =====================================================================
+create table if not exists public.programs (
+  id            bigint generated always as identity primary key,
+  kind          text not null check (kind in ('school','college','pro')),
+  key           text not null,          -- slugify(name); for schools, the school's slug
+  name          text not null,          -- as it appears in the records
+  label         text,                   -- nicer display name, e.g. GNB -> Green Bay Packers
+  level         text,                   -- college level, or the pro league
+  logo_url      text check (logo_url is null or (logo_url ~ '^https://[^\s<>"]+$' and length(logo_url) <= 600)),
+  logo_path     text check (logo_path is null or logo_path ~ '^logos/[A-Za-z0-9/_.-]+$'),
+  logo_source   text check (length(logo_source) <= 600),
+  suggested_url    text check (suggested_url is null or (suggested_url ~ '^https://[^\s<>"]+$' and length(suggested_url) <= 600)),
+  suggested_source text check (length(suggested_source) <= 600),
+  suggested_note   text check (length(suggested_note) <= 600),
+  suggested_at     timestamptz,
+  athlete_count int not null default 0,
+  updated_by    uuid,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  unique (kind, key)
+);
+drop trigger if exists t_programs_touch on public.programs;
+create trigger t_programs_touch before update on public.programs for each row execute function public.touch_updated_at();
+alter table public.programs enable row level security;
+drop policy if exists programs_read  on public.programs;
+drop policy if exists programs_admin on public.programs;
+create policy programs_read  on public.programs for select using (private.can_view());
+create policy programs_admin on public.programs for all using (private.is_admin()) with check (private.is_admin());
+grant select on public.programs to anon, authenticated;
+grant insert, update, delete on public.programs to authenticated;
+
+-- what the website reads: only programs that have a logo
+create or replace view public.program_logos with (security_invoker = true) as
+select kind, key, name, label, logo_url, logo_path from public.programs
+where logo_url is not null or logo_path is not null;
+grant select on public.program_logos to anon, authenticated;
+
+-- Add every school, college and pro team/league in the records, and refresh athlete counts
+create or replace function private.sync_programs() returns jsonb
+language plpgsql security definer set search_path = private, public as $$
+declare added int; total int;
+begin
+  perform private.require_admin();
+  select count(*) into total from programs;
+  insert into programs (kind, key, name)
+    select 'school', s.slug, s.name from schools s
+  on conflict (kind, key) do update set name = excluded.name where programs.name is distinct from excluded.name;
+  insert into programs (kind, key, name, level)
+    select 'college', slugify(a.college), min(trim(a.college)), mode() within group (order by a.college_level)
+    from athletes a where coalesce(trim(a.college), '') <> '' and slugify(a.college) <> ''
+    group by slugify(a.college)
+  on conflict (kind, key) do nothing;
+  insert into programs (kind, key, name)
+    select 'pro', slugify(t), min(trim(t))
+    from athletes a, unnest(string_to_array(a.pro_team, ';')) t
+    where coalesce(trim(t), '') <> '' and slugify(t) <> ''
+    group by slugify(t)
+  on conflict (kind, key) do nothing;
+  with c as (
+    select 'school'::text as kind, s.slug as key, count(*)::int as n from athletes a join schools s on s.id = a.school_id group by s.slug
+    union all
+    select 'college', slugify(a.college), count(*)::int from athletes a where coalesce(trim(a.college), '') <> '' group by slugify(a.college)
+    union all
+    select 'pro', slugify(t), count(distinct a.id)::int from athletes a, unnest(string_to_array(a.pro_team, ';')) t
+    where coalesce(trim(t), '') <> '' group by slugify(t)
+  ), want as (
+    select p2.id, coalesce(sum(c.n), 0)::int as n from programs p2 left join c on c.kind = p2.kind and c.key = p2.key group by p2.id
+  )
+  update programs p set athlete_count = want.n from want where want.id = p.id and p.athlete_count is distinct from want.n;
+  select count(*) - total into added from programs;
+  return jsonb_build_object('added', added, 'total', total + added);
+end $$;
+revoke all on function private.sync_programs() from public;
+grant execute on function private.sync_programs() to authenticated, service_role;
+create or replace function public.sync_programs() returns jsonb
+language sql security invoker set search_path = '' as $$ select private.sync_programs() $$;
+revoke all on function public.sync_programs() from public, anon;
+grant execute on function public.sync_programs() to authenticated;
+grant all on public.programs, public.program_logos to service_role;

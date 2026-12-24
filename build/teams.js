@@ -95,7 +95,7 @@
     if(schoolsLoaded&&!schools.length){box.appendChild(el("p","muted","No schools yet. They appear here after an admin approves the AI's school list."));return}
     list.forEach(function(s){
       var a=el("a","sd-card");a.href="#school/"+encodeURIComponent(s.slug);
-      var cr=el("span","sd-crest",initials(s.name));cr.style.background=s.c?s.c[0]:hue(s.name);cr.setAttribute("aria-hidden","true");a.appendChild(cr);
+      var cr=el("span","sd-crest",initials(s.name));cr.style.background=s.c?s.c[0]:hue(s.name);cr.setAttribute("aria-hidden","true");if(window.ALLogos)ALLogos.applyKey(cr,"school",s.slug);a.appendChild(cr);
       var t=el("span","sd-t");t.appendChild(el("b",null,s.name));t.appendChild(el("small",null,[s.city?s.city+", AZ":"",s.conference,s.mascot].filter(Boolean).join(" · ")));a.appendChild(t);
       var n=atSchool(s,L).length;a.appendChild(el("span","sd-n",n?(n===1?"1 alum":n+" alumni"):""));
       box.appendChild(a);
@@ -117,7 +117,7 @@
     if(cur.sport&&sports.indexOf(cur.sport)<0)sports.push(cur.sport);
     cur.sport=sport;
     $("spEx").hidden=!s.ex;
-    var cr=$("spCrest");cr.textContent=initials(s.name);cr.style.background=s.c?s.c[0]:hue(s.name);
+    var cr=$("spCrest");cr.classList.remove("has-logo");cr.textContent=initials(s.name);cr.style.background=s.c?s.c[0]:hue(s.name);if(window.ALLogos)ALLogos.applyKey(cr,"school",s.slug);
     $("spName").textContent=s.mascot?s.name.replace(/\s+High School$/i,"")+" "+s.mascot:s.name;
     var meta=$("spMeta");meta.textContent="";
     [[s.city?s.city+", AZ":"",""],[s.conference,"AIA Conference "],[s.region,"Region "],[s.colors,"Colors "]].forEach(function(p){if(!p[0])return;var sp=el("span");if(p[1])sp.appendChild(document.createTextNode(p[1]));sp.appendChild(el("b",null,p[0]));meta.appendChild(sp)});

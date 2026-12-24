@@ -175,6 +175,12 @@ head = """<!doctype html>
 .ap-box video,.ap-box iframe{max-width:100%;max-height:100%;justify-self:center;align-self:center;min-height:0;background:#000;border:0}
 .ap-box iframe{width:min(100%,1100px);aspect-ratio:16/9;height:auto}
 .ap-box .ap-stage{display:grid;min-height:0}
+/* program logos */
+.clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
+.clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
+.plogo{width:30px;height:30px;flex:none;border-radius:8px;background:#FFFFFF;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12);margin-left:auto}
+.plogo.lead{margin-left:0;width:38px;height:38px;border-radius:10px}
+.plogo img{width:80%;height:80%;object-fit:contain;display:block}
 @media (max-width:520px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
@@ -311,11 +317,19 @@ swap('  function closeForm(){$("drawer").hidden=true;editingId=null}', """  var 
   function closeForm(){$("drawer").hidden=true;editingId=null}""")
 swap('      var c1=el("td","ath");c1.appendChild(athLink(a));', '      var c1=el("td","ath");if(a.photoPath&&window.AL&&AL.mediaUrl){var av=el("img","ath-av");av.alt="";av.loading="lazy";av.src=AL.mediaUrl(a.photoPath);c1.appendChild(av)}c1.appendChild(athLink(a));')
 
+# ---------- program logos in the college cell ----------
+swap('    var logo=el("span","clogo",initials(a.college));logo.style.setProperty("--cc",colorFor(a.college));logo.setAttribute("aria-hidden","true");',
+     '    var logo=el("span","clogo",initials(a.college));logo.style.setProperty("--cc",colorFor(a.college));logo.setAttribute("aria-hidden","true");if(window.ALLogos)ALLogos.apply(logo,"college",a.college);')
+swap('    wrap.appendChild(logo);wrap.appendChild(t);return wrap;',
+     '    wrap.appendChild(logo);wrap.appendChild(t);if(a.proTeam&&window.ALLogos){var pb=ALLogos.proBadge(a.proTeam);if(pb)wrap.appendChild(pb)}return wrap;')
+swap('none.appendChild(el("small",null,a.collegeLevel||""));wrap.appendChild(none);return wrap}',
+     'none.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));var pb0=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;if(pb0){pb0.classList.add("lead");wrap.appendChild(pb0)}wrap.appendChild(none);return wrap}')
+
 # ---------- share athlete helpers with the schools script ----------
 swap("  function renderAll(){renderTable();renderStats();renderSchool();renderSchoolList();renderSports();renderAwards();renderCollege();showExNotes()}",
      "  function renderAll(){renderTable();renderStats();renderSchoolList();renderSports();renderAwards();renderCollege();showExNotes();document.dispatchEvent(new Event(\"al:data\"))}\n"
      '  function athLink(a){var b=el("b"),l=el("a","ath-link",a.name);l.href="#athlete/"+encodeURIComponent(a.id);b.appendChild(l);return b}\n'
-     '  window.ALData={athletes:athletes,usingExamples:usingExamples,collegeCell:collegeCell,badgeList:badgeList,inCollege:inCollege,inPros:inPros,countAwards:countAwards,openForm:function(a){openForm(a)}};')
+     '  window.ALData={athletes:athletes,usingExamples:usingExamples,collegeCell:collegeCell,badgeList:badgeList,inCollege:inCollege,inPros:inPros,countAwards:countAwards,openForm:function(a){openForm(a)},rerender:function(){renderAll()}};')
 # the single example school page is replaced by real school pages
 a = s.index("  function renderSchool(){"); b = s.index("  function renderRosters(){")
 s = s[:a] + s[b:]
@@ -453,8 +467,9 @@ s = s[:a] + """<!-- SCHOOLS -->
 # schools script goes after the main and news scripts
 teams = open(teams_js, encoding="utf-8").read()
 athlete = open(teams_js.replace("teams.js", "athlete.js"), encoding="utf-8").read()
+logos = open(teams_js.replace("teams.js", "logos.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n" + s[last:]
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

@@ -215,3 +215,39 @@ export function htmlToText(html) {
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n").trim();
 }
+
+/* ---------- logos ---------- */
+// Pull likely logo images out of a page's HTML: og:image, icons, and <img> tags that look like a logo.
+export function logoCandidates(html, pageUrl) {
+  const out = [];
+  const base = new URL(pageUrl);
+  const abs = (u) => {
+    try {
+      const x = new URL(String(u).replace(/&amp;/g, "&").trim(), base);
+      if (x.protocol === "http:" && x.hostname === base.hostname) x.protocol = "https:";
+      return x.protocol === "https:" && x.href.length <= 600 && !/[\s<>"]/.test(x.href) ? x.href : null;
+    } catch { return null; }
+  };
+  const attr = (tag, name) => { const m = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(tag); return m ? (m[2] ?? m[3] ?? m[4] ?? "") : ""; };
+  const add = (u, score, why) => { const a = abs(u); if (a && !/\.(ico)(\?|$)/i.test(a) && !/sprite|placeholder|spacer|pixel|1x1|blank\./i.test(a)) out.push({ url: a, score, why }); };
+  const s = String(html ?? "").slice(0, 3_000_000);
+  for (const m of s.matchAll(/<meta\b[^>]*>/gi)) {
+    const p = (attr(m[0], "property") || attr(m[0], "name")).toLowerCase();
+    if (p === "og:image" || p === "twitter:image") add(attr(m[0], "content"), 2, p);
+  }
+  for (const m of s.matchAll(/<link\b[^>]*>/gi)) {
+    const rel = attr(m[0], "rel").toLowerCase();
+    if (rel.includes("apple-touch-icon")) add(attr(m[0], "href"), 3, "touch icon");
+  }
+  for (const m of s.matchAll(/<img\b[^>]*>/gi)) {
+    const t = m[0], src = attr(t, "src") || attr(t, "data-src");
+    const hay = [src, attr(t, "alt"), attr(t, "class"), attr(t, "id"), attr(t, "title")].join(" ").toLowerCase();
+    let score = 0;
+    if (/school-mascot|team-?logo|teamlogos|primary-?logo/.test(hay)) score += 6;
+    if (/\blogo|mascot|crest|seal|emblem|athletics-?mark/.test(hay)) score += 4;
+    if (/footer|partner|sponsor|social|facebook|twitter|instagram|youtube|app-?store|google-?play|advert/.test(hay)) score -= 6;
+    if (score > 0) add(src, score, "img");
+  }
+  const seen = new Set();
+  return out.filter((c) => !seen.has(c.url) && seen.add(c.url)).sort((a, b) => b.score - a.score).slice(0, 8);
+}

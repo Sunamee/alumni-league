@@ -8,10 +8,10 @@ on:
       job:
         description: What to run
         type: choice
-        options: [weekly, research, sources, discover-schools]
+        options: [weekly, research, sources, logos, discover-schools]
         default: weekly
       batch:
-        description: Schools to research in this run
+        description: Schools (or programs, for logos) to handle in this run
         default: "25"
 
 permissions:
@@ -42,6 +42,7 @@ jobs:
         env:
           JOB: ${{ inputs.job || 'weekly' }}
           BATCH_SCHOOLS: ${{ inputs.batch || vars.BATCH_SCHOOLS || '25' }}
+          BATCH_LOGOS: ${{ inputs.batch || vars.BATCH_LOGOS || '40' }}
           MODEL: ${{ vars.MODEL }}
           MAX_SEARCHES: ${{ vars.MAX_SEARCHES }}
           SITE_URL: ${{ vars.SITE_URL }}
