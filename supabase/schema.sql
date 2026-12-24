@@ -49,6 +49,35 @@ $$;
 revoke all on function private.is_admin() from public;
 grant execute on function private.is_admin() to anon, authenticated, service_role;
 
+-- ---------- private preview (development lock) ----------------------
+-- While dev_lock is true, only admins and people on the testers list can read
+-- anything or send submissions. Turn it off at launch:
+--   select public.set_dev_lock(false);   (as an admin)  or edit app_settings in the dashboard
+create table if not exists public.app_settings (
+  key        text primary key,
+  value      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+insert into public.app_settings (key, value) values ('dev_lock', 'true'::jsonb) on conflict (key) do nothing;
+
+create table if not exists public.testers (
+  user_id  uuid primary key,
+  email    text,
+  added_at timestamptz not null default now()
+);
+
+create or replace function private.dev_locked() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select value = 'true'::jsonb from public.app_settings where key = 'dev_lock'), false)
+$$;
+create or replace function private.can_view() returns boolean
+language sql stable security definer set search_path = public as $$
+  select not private.dev_locked() or private.is_admin()
+      or exists (select 1 from public.testers where user_id = auth.uid())
+$$;
+revoke all on function private.dev_locked(), private.can_view() from public;
+grant execute on function private.dev_locked(), private.can_view() to anon, authenticated, service_role;
+
 -- ---------- reference data ---------------------------------------------
 create table if not exists public.sports (
   slug text primary key,
@@ -253,6 +282,8 @@ alter table public.tickets       enable row level security;
 alter table public.submissions   enable row level security;
 alter table public.sources       enable row level security;
 alter table public.research_runs enable row level security;
+alter table public.app_settings  enable row level security;
+alter table public.testers       enable row level security;
 
 do $$
 declare t text;
@@ -268,31 +299,32 @@ end $$;
 create policy sports_read   on public.sports   for select using (true);
 create policy sports_admin  on public.sports   for all using (private.is_admin()) with check (private.is_admin());
 
-create policy schools_read  on public.schools  for select using (status = 'published' or private.is_admin());
+create policy schools_read  on public.schools  for select using ((status = 'published' and private.can_view()) or private.is_admin());
 create policy schools_admin on public.schools  for all using (private.is_admin()) with check (private.is_admin());
 
-create policy teams_read    on public.teams    for select using (true);
+create policy teams_read    on public.teams    for select using (private.can_view());
 create policy teams_admin   on public.teams    for all using (private.is_admin()) with check (private.is_admin());
 
-create policy photos_read   on public.team_photos for select using (status = 'published' or private.is_admin());
+create policy photos_read   on public.team_photos for select using ((status = 'published' and private.can_view()) or private.is_admin());
 create policy photos_admin  on public.team_photos for all using (private.is_admin()) with check (private.is_admin());
 
-create policy athletes_read  on public.athletes for select using (status = 'published' or private.is_admin());
+create policy athletes_read  on public.athletes for select using ((status = 'published' and private.can_view()) or private.is_admin());
 create policy athletes_admin on public.athletes for all using (private.is_admin()) with check (private.is_admin());
 
-create policy awards_read   on public.awards   for select using (exists (select 1 from public.athletes a where a.id = athlete_id and (a.status = 'published' or private.is_admin())));
+create policy awards_read   on public.awards   for select using (private.is_admin() or (private.can_view() and exists (select 1 from public.athletes a where a.id = athlete_id and a.status = 'published')));
 create policy awards_admin  on public.awards   for all using (private.is_admin()) with check (private.is_admin());
 
-create policy news_read     on public.news     for select using (status = 'published' or private.is_admin());
+create policy news_read     on public.news     for select using ((status = 'published' and private.can_view()) or private.is_admin());
 create policy news_admin    on public.news     for all using (private.is_admin()) with check (private.is_admin());
 
 -- tickets: you see and change only your own row (totals come from ticket_public)
-create policy tickets_own   on public.tickets  for all using (user_id = auth.uid() or private.is_admin()) with check (user_id = auth.uid());
+create policy tickets_own   on public.tickets  for all using (user_id = auth.uid() or private.is_admin()) with check (user_id = auth.uid() and private.can_view());
 
 -- submissions: signed-in people may send; they see their own; admins review
 create policy subs_insert   on public.submissions for insert to authenticated
   with check (submitted_by = auth.uid() and origin = 'user' and status = 'pending'
-              and reviewed_by is null and applied_id is null and run_id is null and dedupe_key is null);
+              and reviewed_by is null and applied_id is null and run_id is null and dedupe_key is null
+              and private.can_view());
 create policy subs_read     on public.submissions for select using (submitted_by = auth.uid() or private.is_admin());
 create policy subs_admin    on public.submissions for update using (private.is_admin()) with check (private.is_admin());
 create policy subs_delete   on public.submissions for delete using (private.is_admin());
@@ -300,6 +332,8 @@ create policy subs_delete   on public.submissions for delete using (private.is_a
 create policy admins_read   on public.admins   for select using (private.is_admin());
 create policy sources_admin on public.sources  for all using (private.is_admin()) with check (private.is_admin());
 create policy runs_admin    on public.research_runs for select using (private.is_admin());
+create policy settings_admin on public.app_settings for all using (private.is_admin()) with check (private.is_admin());
+create policy testers_admin on public.testers  for all using (private.is_admin()) with check (private.is_admin());
 
 -- table privileges (RLS above decides which rows)
 grant usage on schema public to anon, authenticated, service_role;
@@ -362,6 +396,7 @@ language sql stable security definer set search_path = public as $$
          case when t.user_id = auth.uid() then t.name end,
          t.side, t.adult, t.student, t.family, t.updated_at
   from public.tickets t
+  where private.can_view()
 $$;
 drop view if exists public.ticket_public;
 create view public.ticket_public with (security_invoker = true) as select * from private.ticket_rows();
@@ -531,6 +566,51 @@ begin
   return jsonb_build_object('approved', ok, 'failed', bad);
 end $$;
 
+-- ---------- private preview: who can see the site ------------------
+create or replace function private.site_access() returns jsonb
+language sql stable security definer set search_path = private, public as $$
+  select jsonb_build_object('locked', private.dev_locked(), 'allowed', private.can_view(), 'admin', private.is_admin())
+$$;
+create or replace function private.set_dev_lock(p_on boolean) returns boolean
+language plpgsql security definer set search_path = private, public as $$
+begin
+  perform require_admin();
+  insert into public.app_settings (key, value, updated_at) values ('dev_lock', to_jsonb(coalesce(p_on, true)), now())
+  on conflict (key) do update set value = excluded.value, updated_at = now();
+  return coalesce(p_on, true);
+end $$;
+create or replace function private.add_tester(p_email text) returns jsonb
+language plpgsql security definer set search_path = private, public as $$
+declare u record;
+begin
+  perform require_admin();
+  select id, email into u from auth.users where lower(email) = lower(trim(p_email)) limit 1;
+  if not found then
+    raise exception 'No account uses that email yet. Create it in Supabase (Authentication, Users, Add user) or have them sign up, then add it here.';
+  end if;
+  insert into public.testers (user_id, email) values (u.id, u.email) on conflict (user_id) do nothing;
+  return jsonb_build_object('user_id', u.id, 'email', u.email);
+end $$;
+create or replace function private.remove_tester(p_user uuid) returns void
+language plpgsql security definer set search_path = private, public as $$
+begin
+  perform require_admin();
+  delete from public.testers where user_id = p_user;
+end $$;
+create or replace function private.list_testers()
+returns table (user_id uuid, email text, added_at timestamptz, confirmed boolean, last_sign_in timestamptz)
+language plpgsql stable security definer set search_path = private, public as $$
+begin
+  perform require_admin();
+  return query select t.user_id, coalesce(u.email::text, t.email), t.added_at, u.email_confirmed_at is not null, u.last_sign_in_at
+    from public.testers t left join auth.users u on u.id = t.user_id order by t.added_at;
+end $$;
+revoke all on function private.site_access(), private.set_dev_lock(boolean), private.add_tester(text),
+  private.remove_tester(uuid), private.list_testers() from public;
+grant execute on function private.site_access() to anon, authenticated, service_role;
+grant execute on function private.set_dev_lock(boolean), private.add_tester(text), private.remove_tester(uuid),
+  private.list_testers() to authenticated, service_role;
+
 revoke all on function private.save_athlete(uuid, jsonb), private.save_news(uuid, jsonb),
   private.approve_submission(uuid, jsonb), private.reject_submission(uuid, text), private.approve_run(uuid, text),
   private.resolve_school(jsonb), private.require_admin() from public, anon;
@@ -552,6 +632,20 @@ create or replace function public.reject_submission(p_id uuid, p_note text defau
 language sql security invoker set search_path = '' as $$ select private.reject_submission(p_id, p_note) $$;
 create or replace function public.approve_run(p_run uuid, p_kind text) returns jsonb
 language sql security invoker set search_path = '' as $$ select private.approve_run(p_run, p_kind) $$;
+create or replace function public.site_access() returns jsonb
+language sql stable security invoker set search_path = '' as $$ select private.site_access() $$;
+create or replace function public.set_dev_lock(p_on boolean) returns boolean
+language sql security invoker set search_path = '' as $$ select private.set_dev_lock(p_on) $$;
+create or replace function public.add_tester(p_email text) returns jsonb
+language sql security invoker set search_path = '' as $$ select private.add_tester(p_email) $$;
+create or replace function public.remove_tester(p_user uuid) returns void
+language sql security invoker set search_path = '' as $$ select private.remove_tester(p_user) $$;
+create or replace function public.list_testers()
+returns table (user_id uuid, email text, added_at timestamptz, confirmed boolean, last_sign_in timestamptz)
+language sql stable security invoker set search_path = '' as $$ select * from private.list_testers() $$;
+revoke all on function public.set_dev_lock(boolean), public.add_tester(text), public.remove_tester(uuid), public.list_testers() from public, anon;
+grant execute on function public.set_dev_lock(boolean), public.add_tester(text), public.remove_tester(uuid), public.list_testers() to authenticated;
+grant execute on function public.site_access() to anon, authenticated;
 
 revoke all on function public.save_athlete(uuid, jsonb), public.save_news(uuid, jsonb),
   public.approve_submission(uuid, jsonb), public.reject_submission(uuid, text), public.approve_run(uuid, text) from public, anon;

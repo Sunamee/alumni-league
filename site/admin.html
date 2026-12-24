@@ -71,7 +71,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="preview">Preview access</button></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -115,6 +115,22 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     <table><thead><tr><th>Page</th><th>Type</th><th>School</th><th>Last read</th><th>Active</th><th></th></tr></thead><tbody id="srcRows"></tbody></table>
   </section>
 
+  <!-- PREVIEW ACCESS -->
+  <section id="t-preview" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Private preview</h2>
+      <p class="muted" style="margin:0" id="lockText">Checking…</p>
+      <div class="acts"><button class="btn" type="button" id="lockBtn" hidden></button><span class="msg" id="lockMsg" aria-live="polite"></span></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Who can preview</h2>
+      <p class="muted" style="margin:0">Admins can always see the site. To let someone else in, first create their account in Supabase (<b>Authentication → Users → Add user</b>, with <b>Auto Confirm User</b> ticked) and give them the email and password. Then add their email here.</p>
+      <form class="bar" id="tForm"><label style="flex:2 1 300px">Email<input id="tEmail" type="email" required placeholder="coach@school.org" autocomplete="off"></label><button class="btn primary" type="submit">Give preview access</button></form>
+      <p class="msg" id="tMsg" aria-live="polite"></p>
+    </div>
+    <table><thead><tr><th>Email</th><th>Email confirmed</th><th>Last sign-in</th><th>Added</th><th></th></tr></thead><tbody id="tRows"></tbody></table>
+  </section>
+
   <!-- RUNS -->
   <section id="t-runs" hidden style="display:grid;gap:14px">
     <div class="card">
@@ -152,8 +168,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns()}
+  function show(t){["queue","sources","runs","preview"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){show(b.getAttribute("data-tab"))}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -264,6 +280,34 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     sb.from("sources").insert({url:url,kind:$("srcKind").value,school_id:sch?sch.id:null}).then(function(r){
       if(r.error){msg("srcMsg",r.error.code==="23505"?"That page is already on the list.":r.error.message,"err");return}
       msg("srcMsg","Added. The worker reads it on its next run.","ok");$("srcForm").reset();loadSources()});
+  });
+
+  /* ---------- preview access ---------- */
+  function loadPreview(){
+    sb.rpc("site_access").then(function(r){
+      var locked=!!(r.data&&r.data.locked),b=$("lockBtn");b.hidden=false;
+      $("lockText").textContent=locked?"The site is locked. Only admins and the people listed below can see it, and only they can send submissions. Search engines are asked not to list it.":
+        "The site is open to everyone. Anyone can browse it, and anyone with an account can send submissions for review.";
+      b.textContent=locked?"Open the site to everyone":"Lock the site again";b.className="btn "+(locked?"primary":"");
+      b.onclick=function(){
+        if(locked&&!confirm("Open the site to the public? Everyone will be able to see all published records."))return;
+        b.disabled=true;sb.rpc("set_dev_lock",{p_on:!locked}).then(function(x){b.disabled=false;if(x.error){msg("lockMsg",x.error.message,"err");return}msg("lockMsg",x.data?"Locked.":"The site is now open to everyone.","ok");loadPreview()});
+      };
+    });
+    sb.rpc("list_testers").then(function(r){
+      var tb=$("tRows");tb.textContent="";
+      if(r.error){var tr=el("tr"),td=el("td","msg err",r.error.message);td.colSpan=5;tr.appendChild(td);tb.appendChild(tr);return}
+      (r.data||[]).forEach(function(x){var tr=el("tr");
+        [x.email,x.confirmed?"Yes":"Not yet",x.last_sign_in?new Date(x.last_sign_in).toLocaleString():"Never",new Date(x.added_at).toLocaleDateString()].forEach(function(v){tr.appendChild(el("td",null,v))});
+        var td=el("td"),del=el("button","btn small ghost","Remove");del.type="button";del.onclick=function(){del.disabled=true;sb.rpc("remove_tester",{p_user:x.user_id}).then(loadPreview)};td.appendChild(del);tr.appendChild(td);tb.appendChild(tr)});
+      if(!(r.data||[]).length){var tr=el("tr"),td=el("td","muted","Nobody yet. Admins can always see the site.");td.colSpan=5;tr.appendChild(td);tb.appendChild(tr)}
+    });
+  }
+  $("tForm").addEventListener("submit",function(e){
+    e.preventDefault();var em=$("tEmail").value.trim();if(!em)return;msg("tMsg","Adding…");
+    sb.rpc("add_tester",{p_email:em}).then(function(r){
+      if(r.error){msg("tMsg",r.error.message,"err");return}
+      msg("tMsg",r.data.email+" can now preview the site.","ok");$("tForm").reset();loadPreview()});
   });
 
   /* ---------- runs ---------- */

@@ -15,6 +15,15 @@
 
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase || !window.supabase.createClient) return;
 
+  // Private preview: keep the page hidden until we know this visitor may see it.
+  document.documentElement.classList.add("al-gated");
+  (function () {
+    var st = document.createElement("style");
+    st.textContent = "html.al-gated body>*:not(.al-signin):not(.al-gate){visibility:hidden!important}" +
+      "html.al-gated body{background:#0E1B33}";
+    document.head.appendChild(st);
+  })();
+
   var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -26,11 +35,15 @@
     return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
   };
 
+  AL.access = null;
   AL.ready = sb.auth.getSession().then(function (r) {
     AL.session = (r && r.data && r.data.session) || null;
-    if (!AL.session) return;
-    return sb.rpc("is_admin").then(function (x) { AL.isAdmin = !!(x && x.data === true); });
-  }).catch(function () {}).then(function () { paintAuth(); });
+    return sb.rpc("site_access").then(function (x) {
+      if (x.error) throw x.error;
+      AL.access = x.data || { locked: true, allowed: false, admin: false };
+      AL.isAdmin = !!AL.access.admin;
+    });
+  }).catch(function () { AL.access = AL.access || { error: true }; }).then(function () { paintAuth(); whenDom(paintGate); });
 
   // Reload when someone signs in or out (here, in another tab, or from a confirmation email),
   // but only after the first session check (the library also reports the stored session).
@@ -40,6 +53,8 @@
     if (!settled) return;
     if (!!s !== !!AL.session && (ev === "SIGNED_IN" || ev === "SIGNED_OUT")) location.reload();
   });
+
+  function whenDom(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
 
   /* ---------- errors the page understands ---------- */
   function fail(code, message) { var e = new Error(message || code); e.code = code; return e; }
@@ -179,7 +194,7 @@
 
   /* ---------- accounts: email + password ---------- */
   var MIN_PW = 10;
-  var dlg = null, mode = "signin", why = "";
+  var dlg = null, mode = "signin", why = "", lockedMode = false;
   var CSS =
     ".al-signin{position:fixed;inset:0;z-index:60;background:rgba(8,12,20,.55);display:grid;place-items:center;padding:16px}" +
     ".al-signin[hidden]{display:none!important}" +
@@ -198,7 +213,12 @@
     ".al-links{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13.5px}" +
     ".al-links button{font:inherit;font-weight:700;border:0;background:none;color:var(--copper,#C0682C);cursor:pointer;padding:0;text-decoration:underline}" +
     ".al-msg{font-size:14px;font-weight:600;min-height:1.2em}.al-msg.err{color:var(--red,#C8322B)}.al-msg.ok{color:var(--sage,#2F7D57)}" +
-    ".al-hint{font-size:12.5px;color:var(--muted,#5A6478);font-weight:400}";
+    ".al-hint{font-size:12.5px;color:var(--muted,#5A6478);font-weight:400}" +
+    ".al-signin.al-locked{background:linear-gradient(160deg,#0E1B33,#16181B)}" +
+    ".al-brandline{display:none;font-family:var(--f-display,system-ui);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper,#C0682C)}" +
+    ".al-locked .al-brandline{display:block}" +
+    ".al-gate{position:fixed;inset:0;z-index:61;display:grid;place-items:center;padding:16px;background:linear-gradient(160deg,#0E1B33,#16181B);font-family:var(--f-body,system-ui,sans-serif)}" +
+    ".al-gate[hidden]{display:none!important}";
   var MODES = {
     signin: { title: "Sign in", go: "Sign in", pw: true, pwAuto: "current-password", links: [["signup", "Create an account"], ["forgot", "Forgot password?"]] },
     signup: { title: "Create an account", go: "Create account", pw: true, confirm: true, pwAuto: "new-password", links: [["signin", "I already have an account"]] },
@@ -213,7 +233,7 @@
     dlg.className = "al-signin"; dlg.hidden = true;
     dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "alSignTitle");
     dlg.innerHTML =
-      '<form class="al-card" novalidate><h2 id="alSignTitle"></h2><p class="al-why"></p>' +
+      '<form class="al-card" novalidate><span class="al-brandline">Alumni League Arizona · Private preview</span><h2 id="alSignTitle"></h2><p class="al-why"></p>' +
       '<label class="al-email">Email<input name="email" type="email" autocomplete="email" placeholder="you@school.org" required></label>' +
       '<label class="al-pass">Password<span class="al-pw"><input name="password" type="password" minlength="' + MIN_PW + '" required><button type="button" data-show>Show</button></span>' +
       '<span class="al-hint">At least ' + MIN_PW + ' characters.</span></label>' +
@@ -224,8 +244,8 @@
       '<p class="al-hint">Everything you add or change is reviewed by a league admin before it appears on the site. Your email is never shown publicly.</p></form>';
     document.body.appendChild(dlg);
     q("[data-close]").onclick = close;
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dlg && !dlg.hidden) close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg && !lockedMode) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dlg && !dlg.hidden && !lockedMode) close(); });
     q("[data-show]").onclick = function () {
       var on = q("[name=password]").type === "password";
       q("[name=password]").type = q("[name=confirm]").type = on ? "text" : "password";
@@ -237,7 +257,7 @@
     mode = m; var c = MODES[m];
     q("#alSignTitle").textContent = c.title;
     q(".al-go").textContent = c.go;
-    q(".al-why").textContent = m === "signin" ? (why || "Sign in to add or update records.") :
+    q(".al-why").textContent = m === "signin" ? (why || (lockedMode ? "This site is in development. Sign in with the account the league gave you to preview it." : "Sign in to add or update records.")) :
       m === "signup" ? "Create an account to add athletes, suggest corrections, post stories and send team photos." :
       m === "forgot" ? "We'll email you a link to choose a new password." : "Enter a new password for your account.";
     q(".al-email").hidden = !!c.noEmail;
@@ -246,7 +266,10 @@
     q("[name=password]").setAttribute("autocomplete", c.pwAuto || "current-password");
     q("[name=password]").value = ""; q("[name=confirm]").value = "";
     var L = q(".al-links"); L.textContent = "";
-    c.links.forEach(function (l) { var b = document.createElement("button"); b.type = "button"; b.textContent = l[1]; b.onclick = function () { setMode(l[0]); say(""); focusFirst(); }; L.appendChild(b); });
+    q("[data-close]").hidden = lockedMode;
+    q(".al-card > .al-hint:last-child").textContent = lockedMode ? "Preview access is by invitation. Ask a league admin if you need an account." :
+      "Everything you add or change is reviewed by a league admin before it appears on the site. Your email is never shown publicly.";
+    c.links.filter(function (l) { return !(lockedMode && l[0] === "signup"); }).forEach(function (l) { var b = document.createElement("button"); b.type = "button"; b.textContent = l[1]; b.onclick = function () { setMode(l[0]); say(""); focusFirst(); }; L.appendChild(b); });
     say("");
   }
   function focusFirst() { setTimeout(function () { var ae = document.activeElement; if (ae && ae.tagName === "INPUT" && dlg.contains(ae)) return; var f = [].filter.call(dlg.querySelectorAll("input"), function (i) { return !i.closest("[hidden]"); })[0]; if (f) f.focus(); }, 30); }
@@ -286,8 +309,10 @@
       say("Password saved. You're signed in.", "ok"); setTimeout(function () { location.replace(back); }, 1200);
     }).catch(function (err) { say(friendly(err), "err"); }).then(function () { go.disabled = false; });
   }
-  AL.openSignIn = function (reason, startMode) {
+  AL.openSignIn = function (reason, startMode, opts) {
     if (!dlg) buildDialog();
+    lockedMode = !!(opts && opts.locked);
+    dlg.classList.toggle("al-locked", lockedMode);
     why = reason || "";
     setMode(startMode || "signin");
     dlg.hidden = false; focusFirst();
@@ -295,9 +320,37 @@
   AL.signOut = function () { return sb.auth.signOut(); };
   // arriving from a password reset email
   var recovering = /type=recovery/.test(location.hash + location.search);
-  sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { recovering = true; whenDom(function () { AL.openSignIn("", "newpw"); }); } });
-  function whenDom(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
-  AL.ready.then(function () { if (recovering && AL.session) whenDom(function () { if (!dlg || dlg.hidden) AL.openSignIn("", "newpw"); }); });
+  sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { recovering = true; whenDom(function () { AL.openSignIn("", "newpw", { locked: gated() }); }); } });
+  AL.ready.then(function () { if (recovering && AL.session) whenDom(function () { if (!dlg || dlg.hidden) AL.openSignIn("", "newpw", { locked: gated() }); }); });
+
+  /* ---------- private preview gate ---------- */
+  function gated() { return document.documentElement.classList.contains("al-gated"); }
+  var gate = null;
+  function gateScreen(title, text, button) {
+    if (!dlg) buildDialog();
+    if (!gate) { gate = document.createElement("div"); gate.className = "al-gate"; gate.setAttribute("role", "alertdialog"); gate.setAttribute("aria-labelledby", "alGateT"); document.body.appendChild(gate); }
+    gate.innerHTML = '<div class="al-card" style="display:grid;gap:14px"><span class="al-brandline" style="display:block">Alumni League Arizona · Private preview</span>' +
+      '<h2 id="alGateT"></h2><p class="al-why"></p><div class="al-row"></div></div>';
+    gate.querySelector("h2").textContent = title;
+    gate.querySelector(".al-why").textContent = text;
+    if (button) { var b = document.createElement("button"); b.className = "al-go"; b.type = "button"; b.textContent = button[0]; b.onclick = button[1]; gate.querySelector(".al-row").appendChild(b); }
+    gate.hidden = false;
+  }
+  function paintGate() {
+    var a = AL.access || {};
+    if (a.error) { gateScreen("Can't load the site", "The site couldn't reach its database. Check your connection and reload the page.", ["Reload", function () { location.reload(); }]); return; }
+    if (!a.locked || a.allowed) {
+      document.documentElement.classList.remove("al-gated");
+      if (gate) gate.hidden = true;
+      return;
+    }
+    var m = document.querySelector('meta[name="robots"]') || document.head.appendChild(document.createElement("meta"));
+    m.setAttribute("name", "robots"); m.setAttribute("content", "noindex, nofollow");
+    if (!AL.session) { if (!recovering) AL.openSignIn("", "signin", { locked: true }); return; }
+    gateScreen("No preview access yet",
+      "You're signed in as " + (AL.session.user.email || "this account") + ", but this account isn't on the preview list. Ask a league admin to add it.",
+      ["Sign out", function () { sb.auth.signOut(); }]);
+  }
 
   function paintAuth() {
     var b = document.getElementById("authBtn");

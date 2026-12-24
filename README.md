@@ -10,6 +10,16 @@ A public website for Arizona high school alumni athletics, backed by a real data
 | `.github/workflows/` | Runs the AI research every Monday, and deploys the site to GitHub Pages |
 | `build/` | The script that made `site/index.html` from the Claude prototype (you don't need it to run the site) |
 
+## Private preview (development lock)
+
+The site starts **locked**. Until you open it, visitors see a "Private preview" sign-in screen instead of the site. Only admins and the people on the preview list can get past it, browse records or send submissions. This isn't just a screen: the database's access rules refuse to send any records to anyone else. Search engines are also asked not to list the site.
+
+- **To let someone preview it:**
+  1. Create their account in Supabase under **Authentication → Users → Add user**, with **Auto Confirm User** ticked, and give them the email and password.
+  2. On `admin.html`, open **Preview access** and add their email.
+- **To launch:** on `admin.html`, go to **Preview access → Open the site to everyone**. You can lock it again the same way.
+- **What the lock doesn't hide:** the site's HTML, styles and scripts are public files on GitHub Pages, and so is the repository if it's public. They contain the design and the publishable key, but no records. Photos in the public `media` bucket can be opened by anyone who has a photo's exact address. The addresses are long and hard to guess, and they're never shown to locked-out visitors.
+
 ## How updates happen
 
 All three sources feed one **review queue**. An admin approves or rejects each item on `admin.html`, and can edit it first.
