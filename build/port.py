@@ -175,6 +175,26 @@ head = """<!doctype html>
 .ap-box video,.ap-box iframe{max-width:100%;max-height:100%;justify-self:center;align-self:center;min-height:0;background:#000;border:0}
 .ap-box iframe{width:min(100%,1100px);aspect-ratio:16/9;height:auto}
 .ap-box .ap-stage{display:grid;min-height:0}
+/* upcoming events */
+.rail-l{display:grid;gap:16px;align-content:start;min-width:0}
+.ev-list{list-style:none;margin:0;padding:4px 0}
+.ev-list li+li{border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding:12px 16px;text-decoration:none;color:var(--ink)}
+.ev:hover{background:var(--surface)}
+.ev:hover .ev-b>b{text-decoration:underline}
+.ev-cal{display:grid;align-content:center;justify-items:center;height:52px;border-radius:10px;background:var(--red);color:#FFFFFF;line-height:1}
+.ev-cal small{font-size:10.5px;font-weight:800;letter-spacing:.1em}
+.ev-cal b{font-family:var(--f-display);font-size:24px;font-weight:800;margin-top:2px}
+.ev-b{display:grid;gap:2px;min-width:0}
+.ev-b>b{font-size:14.5px;line-height:1.25}
+.ev-b>span{font-size:13px;font-weight:600}
+.ev-b>small{font-size:12px;color:var(--muted);line-height:1.35}
+.ev-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.ev-when{font-size:11.5px;font-weight:800;color:var(--copper)}
+.ev-tags .example-flag{font-size:10.5px}
+.ev-none{margin:0;padding:12px 16px;font-size:13.5px;color:var(--muted)}
+.ev-cta{margin:4px 16px 16px;justify-content:center;text-align:center;font-size:13.5px}
+@media (max-width:1100px){.front>.rail-l{display:grid!important;grid-column:1/-1;order:3}.rail-l>aside{display:none}.rail-l .events .ev-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.rail-l .events .ev-list li+li{border-top:0}}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
@@ -325,6 +345,20 @@ swap('  function closeForm(){$("drawer").hidden=true;editingId=null}', """  var 
   }
   function closeForm(){$("drawer").hidden=true;editingId=null}""")
 swap('      var c1=el("td","ath");c1.appendChild(athLink(a));', '      var c1=el("td","ath");if(a.photoPath&&window.AL&&AL.mediaUrl){var av=el("img","ath-av");av.alt="";av.loading="lazy";av.src=AL.mediaUrl(a.photoPath);c1.appendChild(av)}c1.appendChild(athLink(a));')
+
+# ---------- upcoming events in the left column ----------
+swap('    <aside class="rail-l card" aria-label="Quick links">', '    <div class="rail-l">\n    <aside class="card" aria-label="Quick links">')
+swap('''        <li><a href="#college"><i class="b"></i>College bound</a></li>
+      </ul>
+    </aside>''', '''        <li><a href="#college"><i class="b"></i>College bound</a></li>
+      </ul>
+    </aside>
+    <section class="card events" aria-labelledby="evH">
+      <div class="card-h"><span id="evH">Upcoming events</span></div>
+      <ul class="ev-list" id="evList"></ul>
+      <a class="btn primary ev-cta" href="#rivalry">Get rivalry game tickets</a>
+    </section>
+    </div>''')
 
 # ---------- home page ad slots ----------
 swap('''        <ul class="heads" id="topHeads"></ul>
@@ -493,8 +527,9 @@ teams = open(teams_js, encoding="utf-8").read()
 athlete = open(teams_js.replace("teams.js", "athlete.js"), encoding="utf-8").read()
 logos = open(teams_js.replace("teams.js", "logos.js"), encoding="utf-8").read()
 ads = open(teams_js.replace("teams.js", "ads.js"), encoding="utf-8").read()
+events = open(teams_js.replace("teams.js", "events.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n" + s[last:]
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))
