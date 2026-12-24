@@ -71,7 +71,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><button type="button" data-tab="ads">Ads</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -96,6 +96,34 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     <p class="msg" id="qMsg" aria-live="polite"></p>
     <div id="qList" style="display:grid;gap:12px"></div>
     <button class="btn" type="button" id="more" hidden>Load more</button>
+  </section>
+
+  <!-- ADS -->
+  <section id="t-ads" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Home page ads</h2>
+      <p class="muted" style="margin:0">Two places on the home page: a 728×90 leaderboard below the top stories and a 300×250 medium rectangle in the right column. Each visit shows one running ad per place, picked at random (a higher weight shows more often). With nothing running, the site shows a sample ad labeled “Sample ad”. Upload the advertiser's own artwork at the exact size, or at double size for sharp screens (1456×180, 600×500).</p>
+      <form id="adForm" style="display:grid;gap:12px" novalidate>
+        <div class="bar">
+          <label>Placement<select id="adSlot"><option value="leaderboard">Leaderboard 728×90</option><option value="rectangle">Medium rectangle 300×250</option></select></label>
+          <label style="flex:1 1 220px">Advertiser<input id="adWho" maxlength="120" required></label>
+          <label style="flex:2 1 300px">Link when clicked<input id="adClick" type="url" placeholder="https://" maxlength="600" required></label>
+        </div>
+        <div class="bar">
+          <label style="flex:1 1 260px">Artwork (PNG, JPG or WebP)<input id="adFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <label style="flex:2 1 320px">Description for screen readers<input id="adAlt" maxlength="200" placeholder="What the ad says, e.g. 'Book a flight to the rivalry game'"></label>
+        </div>
+        <div class="bar">
+          <label>Starts<input id="adFrom" type="date"></label>
+          <label>Ends<input id="adTo" type="date"></label>
+          <label>Weight<input id="adWeight" type="number" min="1" max="100" value="1"></label>
+          <button class="btn primary" type="submit" id="adGo">Add ad</button>
+        </div>
+        <img id="adPrev" class="preview" alt="" hidden>
+        <p class="msg" id="adMsg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div id="adList" style="display:grid;gap:10px"></div>
   </section>
 
   <!-- SOURCES -->
@@ -187,8 +215,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview","import"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports()}
+  function show(t){["queue","sources","runs","preview","import","ads"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){show(b.getAttribute("data-tab"))}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -412,6 +440,58 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       (r.data||[]).forEach(function(x){var tr=el("tr");
         [new Date(x.started_at).toLocaleString(),x.kind,x.schools_processed,x.items_queued,x.web_searches,(x.input_tokens||0).toLocaleString()+" / "+(x.output_tokens||0).toLocaleString(),x.error?"Error: "+x.error:(x.finished_at?"Finished":"Running")].forEach(function(v){tr.appendChild(el("td",null,String(v)))});tb.appendChild(tr)});
       if(!(r.data||[]).length){var tr=el("tr"),td=el("td","muted","No runs yet.");td.colSpan=7;tr.appendChild(td);tb.appendChild(tr)}
+    });
+  }
+  /* ---------- ads ---------- */
+  var AD_SIZE={leaderboard:[728,90],rectangle:[300,250]},adPick=null;
+  function adDims(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){res({w:i.naturalWidth,h:i.naturalHeight,url:u})};i.onerror=function(){rej(new Error("That file couldn't be read as an image."))};i.src=u})}
+  function adCheck(){
+    var f=$("adFile").files&&$("adFile").files[0];adPick=null;$("adPrev").hidden=true;msg("adMsg","");if(!f)return;
+    if(f.size>2*1024*1024){msg("adMsg","Ad artwork should be under 2 MB.","err");return}
+    adDims(f).then(function(d){
+      var sz=AD_SIZE[$("adSlot").value],ok=(d.w===sz[0]&&d.h===sz[1])||(d.w===sz[0]*2&&d.h===sz[1]*2);
+      $("adPrev").src=d.url;$("adPrev").hidden=false;
+      if(!ok){msg("adMsg","This artwork is "+d.w+"×"+d.h+". The "+($("adSlot").value==="leaderboard"?"leaderboard":"medium rectangle")+" needs "+sz[0]+"×"+sz[1]+" (or "+sz[0]*2+"×"+sz[1]*2+").","err");return}
+      adPick=f;msg("adMsg","Artwork is the right size.","ok");
+    }).catch(function(e){msg("adMsg",e.message,"err")});
+  }
+  $("adFile").onchange=adCheck;$("adSlot").onchange=adCheck;
+  $("adForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var who=$("adWho").value.trim(),click=$("adClick").value.trim(),alt=$("adAlt").value.trim()||who+" advertisement";
+    if(!who){msg("adMsg","Enter the advertiser's name.","err");return}
+    if(!/^https:\/\/[^\s<>"]+$/.test(click)){msg("adMsg","The link must start with https://","err");return}
+    if(!adPick){msg("adMsg","Choose artwork at the right size first.","err");return}
+    var from=$("adFrom").value||null,to=$("adTo").value||null;if(from&&to&&to<from){msg("adMsg","The end date is before the start date.","err");return}
+    var ext=adPick.type==="image/png"?"png":adPick.type==="image/webp"?"webp":"jpg",path="ads/"+$("adSlot").value+"-"+Date.now().toString(36)+"."+ext;
+    $("adGo").disabled=true;msg("adMsg","Uploading…");
+    sb.storage.from("media").upload(path,adPick,{contentType:adPick.type,upsert:false,cacheControl:"31536000"}).then(function(r){
+      if(r.error)throw r.error;
+      return sb.from("ads").insert({slot:$("adSlot").value,advertiser:who,alt:alt,image_path:path,click_url:click,starts_on:from,ends_on:to,weight:Math.max(1,Math.min(100,parseInt($("adWeight").value,10)||1))});
+    }).then(function(r){
+      if(r.error)throw r.error;
+      msg("adMsg","Added. It shows on the home page"+(from?" from "+from:" now")+".","ok");
+      $("adForm").reset();$("adPrev").hidden=true;adPick=null;loadAds();
+    }).catch(function(err){msg("adMsg",(err&&err.message)||"Couldn't add the ad.","err")}).then(function(){$("adGo").disabled=false});
+  });
+  function adState(a){var today=new Date().toLocaleDateString("en-CA",{timeZone:"America/Phoenix"});
+    if(!a.active)return "Paused";if(a.starts_on&&a.starts_on>today)return "Starts "+a.starts_on;if(a.ends_on&&a.ends_on<today)return "Ended "+a.ends_on;return "Running"}
+  function loadAds(){
+    sb.from("ads").select("*").order("created_at",{ascending:false}).limit(200).then(function(r){
+      var box=$("adList");box.textContent="";
+      if(r.error){box.appendChild(el("p","msg err",r.error.message));return}
+      if(!(r.data||[]).length){box.appendChild(el("p","muted","No ads yet. The home page shows the sample ads until you add one."));return}
+      r.data.forEach(function(a){
+        var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,a.advertiser));h.appendChild(el("span","chip",a.slot==="leaderboard"?"Leaderboard 728×90":"Rectangle 300×250"));h.appendChild(el("span","chip",adState(a)));
+        if(a.ends_on||a.starts_on)h.appendChild(el("span","when",[a.starts_on||"…",a.ends_on||"…"].join(" to ")));c.appendChild(h);
+        var img=el("img","preview");img.alt=a.alt;img.src=a.image_path?AL.mediaUrl(a.image_path):a.image_url;img.style.maxWidth=a.slot==="leaderboard"?"100%":"300px";c.appendChild(img);
+        var l=el("a",null,a.click_url);l.href=a.click_url;l.target="_blank";l.rel="noopener noreferrer sponsored";l.style.fontSize="13px";l.style.wordBreak="break-all";c.appendChild(l);
+        var acts=el("div","acts");
+        var t=el("button","btn small",a.active?"Pause":"Resume");t.type="button";t.onclick=function(){t.disabled=true;sb.from("ads").update({active:!a.active}).eq("id",a.id).then(function(x){if(x.error){t.disabled=false;return}loadAds()})};acts.appendChild(t);
+        var d=el("button","btn small","Delete");d.type="button";d.onclick=function(){if(!confirm("Delete this ad from "+a.advertiser+"?"))return;d.disabled=true;
+          sb.from("ads").delete().eq("id",a.id).then(function(x){if(x.error){d.disabled=false;return}if(a.image_path)sb.storage.from("media").remove([a.image_path]).then(function(){},function(){});loadAds()})};acts.appendChild(d);
+        acts.appendChild(el("span","muted","Weight "+a.weight));c.appendChild(acts);box.appendChild(c);
+      });
     });
   }
 })();

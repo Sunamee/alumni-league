@@ -958,3 +958,48 @@ language sql security invoker set search_path = '' as $$ select private.sync_pro
 revoke all on function public.sync_programs() from public, anon;
 grant execute on function public.sync_programs() to authenticated;
 grant all on public.programs, public.program_logos to service_role;
+
+-- =====================================================================
+-- Advertising: the home page's 728x90 leaderboard and 300x250 medium rectangle.
+-- Admins add ads on admin.html (Ads tab). The site shows a live ad for each slot,
+-- picked at random by weight; with none live it shows a labeled sample ad.
+-- =====================================================================
+create table if not exists public.ads (
+  id          uuid primary key default gen_random_uuid(),
+  slot        text not null check (slot in ('leaderboard','rectangle')),
+  advertiser  text not null check (length(advertiser) between 1 and 120),
+  alt         text not null check (length(alt) between 1 and 200),
+  image_path  text check (image_path is null or image_path ~ '^ads/[A-Za-z0-9/_.-]+$'),
+  image_url   text check (image_url is null or (image_url ~ '^https://[^\s<>"]+$' and length(image_url) <= 600)),
+  click_url   text not null check (click_url ~ '^https://[^\s<>"]+$' and length(click_url) <= 600),
+  starts_on   date,
+  ends_on     date,
+  active      boolean not null default true,
+  weight      int not null default 1 check (weight between 1 and 100),
+  notes       text check (length(notes) <= 500),
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  check (image_path is not null or image_url is not null),
+  check (ends_on is null or starts_on is null or ends_on >= starts_on)
+);
+drop trigger if exists t_ads_touch on public.ads;
+create trigger t_ads_touch before update on public.ads for each row execute function public.touch_updated_at();
+alter table public.ads enable row level security;
+drop policy if exists ads_read  on public.ads;
+drop policy if exists ads_admin on public.ads;
+create policy ads_read  on public.ads for select using (
+  (active and (starts_on is null or starts_on <= (now() at time zone 'America/Phoenix')::date)
+          and (ends_on is null or ends_on >= (now() at time zone 'America/Phoenix')::date) and private.can_view())
+  or private.is_admin());
+create policy ads_admin on public.ads for all using (private.is_admin()) with check (private.is_admin());
+grant select on public.ads to anon, authenticated;
+grant insert, update, delete on public.ads to authenticated;
+
+-- what the website reads: ads running today (Arizona time)
+create or replace view public.ads_live with (security_invoker = true) as
+select id, slot, advertiser, alt, image_path, image_url, click_url, weight from public.ads
+where active and (starts_on is null or starts_on <= (now() at time zone 'America/Phoenix')::date)
+  and (ends_on is null or ends_on >= (now() at time zone 'America/Phoenix')::date);
+grant select on public.ads_live to anon, authenticated;
+grant all on public.ads, public.ads_live to service_role;

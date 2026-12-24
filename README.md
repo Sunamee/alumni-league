@@ -48,6 +48,12 @@ Admins manage the logo of every high school, college and pro team or league at *
 
 Starter logos: `supabase/program-logos-seed.sql` (built by `build/seed_logos.py`) sets ESPN logos for the NCAA Division I colleges in the Arizona sheet (ESPN team ids from the ncaahoopR dataset), the MLB, NFL, NBA, WNBA, NHL and MLS league logos, and the NFL teams. Pro Football Reference codes shared by several franchises (STL, BOS) are left for an admin. Re-running it never overwrites a logo an admin set. Team and school logos are trademarks of their owners: link or copy them only where your use is permitted, and replace any you don't have permission to use.
 
+## Home page ads
+
+The home page has two ad places: a **728×90 leaderboard** below the top stories and a **300×250 medium rectangle** in the right column (both scale down on phones). Add, schedule, pause and delete ads on **admin.html → Ads**: upload the advertiser's artwork at the exact size (or double size for sharp screens), the link it opens, optional start and end dates (Arizona time) and a weight for rotation. Ads open in a new tab and are marked `rel="sponsored"`.
+
+With no ad running, each place shows an original sample ad (a sportswear-style and an airline-style design, labeled "Sample ad"). Set `showExamples: false` in `config.js` at launch to leave empty places hidden instead. Use an advertiser's name and artwork only with their agreement, and use the artwork they supply.
+
 ## How updates happen
 
 All three sources feed one **review queue**. An admin approves or rejects each item on `admin.html`, and can edit it first.

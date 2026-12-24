@@ -175,6 +175,15 @@ head = """<!doctype html>
 .ap-box video,.ap-box iframe{max-width:100%;max-height:100%;justify-self:center;align-self:center;min-height:0;background:#000;border:0}
 .ap-box iframe{width:min(100%,1100px);aspect-ratio:16/9;height:auto}
 .ap-box .ap-stage{display:grid;min-height:0}
+/* ad slots */
+.ad-slot{display:grid;justify-items:center;gap:4px}
+.ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
+.ad-label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ad-frame{position:relative;display:block;width:100%;border-radius:6px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.ad-frame img,.ad-frame svg{display:block;width:100%;height:100%;object-fit:cover}
+a.ad-frame:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+.ad-sample{position:absolute;top:6px;right:6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.92);color:#121417;padding:2px 7px;border-radius:999px}
+.ad-lb .ad-sample{top:4px;right:4px}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -316,6 +325,21 @@ swap('  function closeForm(){$("drawer").hidden=true;editingId=null}', """  var 
   }
   function closeForm(){$("drawer").hidden=true;editingId=null}""")
 swap('      var c1=el("td","ath");c1.appendChild(athLink(a));', '      var c1=el("td","ath");if(a.photoPath&&window.AL&&AL.mediaUrl){var av=el("img","ath-av");av.alt="";av.loading="lazy";av.src=AL.mediaUrl(a.photoPath);c1.appendChild(av)}c1.appendChild(athLink(a));')
+
+# ---------- home page ad slots ----------
+swap('''        <ul class="heads" id="topHeads"></ul>
+      </section>''', '''        <ul class="heads" id="topHeads"></ul>
+      </section>
+      <aside class="ad-slot ad-mr" data-ad-slot="rectangle" aria-label="Advertisement" hidden></aside>''')
+swap('''  </div>
+  </div>
+
+  <section class="sec" aria-label="Statewide totals">''', '''  </div>
+  </div>
+
+  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
+
+  <section class="sec" aria-label="Statewide totals">''')
 
 # ---------- program logos in the college cell ----------
 swap('    var logo=el("span","clogo",initials(a.college));logo.style.setProperty("--cc",colorFor(a.college));logo.setAttribute("aria-hidden","true");',
@@ -468,8 +492,9 @@ s = s[:a] + """<!-- SCHOOLS -->
 teams = open(teams_js, encoding="utf-8").read()
 athlete = open(teams_js.replace("teams.js", "athlete.js"), encoding="utf-8").read()
 logos = open(teams_js.replace("teams.js", "logos.js"), encoding="utf-8").read()
+ads = open(teams_js.replace("teams.js", "ads.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n" + s[last:]
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))
