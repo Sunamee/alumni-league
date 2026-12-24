@@ -87,6 +87,95 @@ head = """<!doctype html>
 .th-empty p{margin:0;color:rgba(255,255,255,.82);max-width:52ch}
 @media (max-width:640px){.th-frame{aspect-ratio:4/3;min-height:0}.th-cap{flex-direction:column;align-items:flex-start;padding:40px 14px 12px;gap:4px}.th-cap>div{min-width:0;max-width:100%}.th-year{font-size:40px}.th-cap h2{font-size:26px;overflow-wrap:anywhere}.th-cap p{display:none}.th-ctl{top:8px;right:8px}}
 @media (prefers-reduced-motion: reduce){.th-slide{transition:none}}
+.th-tags{display:block;margin-top:6px;color:rgba(255,255,255,.85)!important}
+.th-tags a{color:#FFD08A}
+.ath-link{color:inherit;text-decoration:none}
+.ath-link:hover{text-decoration:underline;text-underline-offset:3px}
+.ath-link:focus-visible{outline:2px solid var(--copper);outline-offset:2px;border-radius:3px}
+.tg-list{display:grid;gap:6px;max-height:50vh;overflow:auto}
+.tg-row{display:flex!important;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:400!important;cursor:pointer}
+.tg-row input{width:auto!important;margin:0}
+.tg-row b{display:block;font-weight:700}
+.tg-row small{color:var(--muted);font-size:12.5px}
+/* athlete profile */
+.ap-head{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;align-items:center}
+.ap-photo{width:180px;aspect-ratio:1;border-radius:20px;overflow:hidden;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-weight:800;font-size:64px}
+.ap-photo.has{cursor:zoom-in}
+.ap-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-head h1{font-size:clamp(40px,6vw,72px);line-height:.92;text-transform:uppercase}
+.ap-head .badges{margin-top:10px}
+.ap-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ap-bio{max-width:70ch;font-size:17px;line-height:1.65}
+.ap-bio p{margin:0 0 12px}
+.ap-gallery>p,.ap-teams>p{grid-column:1/-1;margin:0}
+.ap-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ap-tile{margin:0;display:grid;gap:6px}
+.ap-open{all:unset;cursor:zoom-in;display:block;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--line)}
+.ap-open:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+.ap-open img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-tile figcaption{font-size:13px;color:var(--muted)}
+.ap-tools{display:flex;gap:6px;flex-wrap:wrap}
+.ap-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ap-team{position:relative;display:block;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#0B1220;color:#FFFFFF;text-decoration:none}
+.ap-team img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-team:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+.ap-team-cap{position:absolute;inset:auto 0 0 0;display:flex;gap:10px;align-items:baseline;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(5,9,16,.85));font-size:13px}
+.ap-team-cap b{font-family:var(--f-display);font-size:28px;font-weight:800}
+.ap-box{position:fixed;inset:0;z-index:55;background:rgba(5,9,16,.92);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px;gap:10px}
+.ap-box[hidden]{display:none}
+.ap-box-bar{display:flex;justify-content:space-between;align-items:center;color:#FFFFFF;font-size:14px}
+.ap-box-bar button,.ap-box-nav button{height:38px;min-width:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.4);color:#FFFFFF;font:inherit;font-weight:700;cursor:pointer}
+.ap-box img{max-width:100%;max-height:100%;object-fit:contain;justify-self:center;align-self:center;min-height:0}
+.ap-box-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;color:rgba(255,255,255,.85);font-size:14px}
+@media (max-width:640px){.ap-head{grid-template-columns:1fr}.ap-photo{width:140px;font-size:48px}}
+.sport-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.sport{all:unset;box-sizing:border-box;position:relative;overflow:hidden;isolation:isolate;display:grid;gap:12px;justify-items:center;text-align:center;padding:16px 16px 14px;border-radius:18px;color:#FFFFFF;
+  background:radial-gradient(120% 90% at 12% 0%,rgba(255,255,255,.17),transparent 55%),linear-gradient(150deg,var(--tint,#3B4A66) 0%,#0E1B33 90%);
+  box-shadow:0 14px 30px -16px rgba(8,14,28,.7),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .2s ease,box-shadow .2s ease}
+.sport:hover{transform:translateY(-3px);box-shadow:0 22px 40px -18px rgba(8,14,28,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+.sport.zero{opacity:.78;filter:saturate(.6)}
+.sport-mark{position:absolute;right:-46px;bottom:-30px;width:250px;opacity:.15;z-index:-1;pointer-events:none;transform:rotate(-8deg)}
+.sport-mark svg{width:100%;height:auto;display:block}
+.sport-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sport-rank{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FFD08A}
+.sport-share{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.08);color:#FFFFFF;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
+.sport-share:hover{background:rgba(255,255,255,.18)}
+.sport-share svg{width:14px;height:14px;flex:none}
+.sport-name{margin:4px 0 0;font-family:var(--f-display);font-size:40px;font-weight:800;text-transform:uppercase;line-height:.95;color:#FFFFFF;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+.sport-nums{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18)}
+.sport-stat{display:grid;justify-items:center;align-content:start;gap:5px;padding:0 4px}
+.sport-stat+.sport-stat{border-left:1px solid rgba(255,255,255,.16)}
+.sport-stat strong{font-family:var(--f-display);font-size:34px;font-weight:800;line-height:1;color:#FFFFFF}
+.sport-nums.mid .sport-stat strong{font-size:30px}
+.sport-nums.long .sport-stat strong{font-size:25px}
+@media (max-width:380px){.sport-nums.long .sport-stat strong{font-size:21px}}
+.sport-stat span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.sport-go{all:unset;cursor:pointer;font-weight:700;font-size:14px;color:#FFFFFF;padding:6px 12px;border-radius:999px}
+.sport-go:hover{background:rgba(255,255,255,.14)}
+.sport-share:focus-visible,.sport-go:focus-visible{outline:2px solid #FFD08A;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.sport{transition:none}.sport:hover{transform:none}}
+.ap-srcs{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.ap-srcs a{color:var(--copper);overflow-wrap:anywhere}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.socials-edit{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;display:grid;gap:10px}
+.socials-edit legend{font-size:13px;font-weight:700;padding:0 6px}
+.ath-av{width:34px;height:34px;border-radius:50%;object-fit:cover;float:left;margin:2px 10px 0 0;background:var(--line)}
+.ap-vitals{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.ap-vitals div{display:grid}
+.ap-vitals b{font-family:var(--f-display);font-size:30px;font-weight:800;line-height:1}
+.ap-vitals span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ap-socials{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ap-socials a{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--ink);text-decoration:none}
+.ap-socials a:hover{border-color:var(--ink)}
+.ap-open .ap-play{position:absolute;inset:0;display:grid;place-items:center;color:#FFFFFF;font-size:42px;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none}
+.ap-open{position:relative}
+.ap-open video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.ap-linktile{width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:6px;background:#0E1B33;color:#FFFFFF;font-weight:700;text-align:center;padding:10px}
+.ap-linktile small{color:rgba(255,255,255,.7);font-weight:400}
+.ap-box video,.ap-box iframe{max-width:100%;max-height:100%;justify-self:center;align-self:center;min-height:0;background:#000;border:0}
+.ap-box iframe{width:min(100%,1100px);aspect-ratio:16/9;height:auto}
+.ap-box .ap-stage{display:grid;min-height:0}
+@media (max-width:520px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -149,13 +238,84 @@ swap("  function athletes(){return (dbReady&&real.length)?real:(real.length?real
      "  var SHOW_EX=!(window.AL&&!AL.demo&&window.AL_CONFIG&&AL_CONFIG.showExamples===false);\n  function athletes(){return real.length||!SHOW_EX?real:EXAMPLES}\n  function usingExamples(){return real.length===0&&SHOW_EX}")
 
 # ---------- routing: #school/<slug>/<sport> ----------
+swap('  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry"];', '  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete"];')
 swap('var h=(location.hash||"#home").slice(1); if(VIEWS.indexOf(h)<0)h="home";',
      'var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";')
+
+# ---------- athlete bios and profile links ----------
+swap("""      <label for="aLevel">College level<select id="aLevel"></select></label>
+    </div>
+    <div class="awards-edit">""", """      <label for="aLevel">College level<select id="aLevel"></select></label>
+    </div>
+    <label for="aBio">Bio<textarea id="aBio" maxlength="4000" rows="5" placeholder="A few sentences: high school highlights, college career, where they are now."></textarea></label>
+    <div class="awards-edit">""")
+swap('$("aLevel").value=a&&a.collegeLevel?a.collegeLevel:LEVELS[0];', '$("aLevel").value=a&&a.collegeLevel?a.collegeLevel:LEVELS[0];$("aBio").value=a?a.bio||"":"";')
+swap('collegeLevel:$("aLevel").value,awards:draftAwards.slice(),', 'collegeLevel:$("aLevel").value,bio:$("aBio").value.trim(),awards:draftAwards.slice(),')
+swap('      var c1=el("td","ath");c1.appendChild(el("b",null,a.name));', '      var c1=el("td","ath");c1.appendChild(athLink(a));')
+swap('      g.forEach(function(a){var c=el("article","acard"),t=el("div","ath");t.appendChild(el("b",null,a.name));', '      g.forEach(function(a){var c=el("article","acard"),t=el("div","ath");t.appendChild(athLink(a));')
+swap('var w=el("div","aw-who");w.appendChild(el("b",null,r.a.name));', 'var w=el("div","aw-who");w.appendChild(athLink(r.a));')
+swap('awards:[{type:"All-State",year:2016},{type:"All-League",year:2015}]},', 'awards:[{type:"All-State",year:2016},{type:"All-League",year:2015}],bio:"Example bio. A four-year varsity center who led the program to its first state semifinal, then played four seasons at Arizona State before signing overseas."},')
+
+# ---------- more sports and college levels (from the all-time athlete sheet) ----------
+swap('var SPORTS=["Basketball","Football","Baseball","Softball","Soccer","Volleyball","Track & Field","Cross Country","Wrestling","Swimming & Diving","Tennis","Golf","Beach Volleyball","Lacrosse"]', 'var SPORTS=["Basketball","Football","Baseball","Softball","Soccer","Volleyball","Track & Field","Cross Country","Wrestling","Swimming & Diving","Tennis","Golf","Beach Volleyball","Lacrosse","Gymnastics","Field Hockey","Ice Hockey","Cycling","Archery","Judo","Boxing","Mixed Martial Arts","Badminton"]')
+swap('var LEVELS=["NCAA Division I","NCAA Division II","NCAA Division III","NAIA","NJCAA (Junior College)","Professional","Not playing in college"]', 'var LEVELS=["NCAA Division I","NCAA Division II","NCAA Division III","NCAA (division not listed)","NAIA","NJCAA (Junior College)","College (level not listed)","Professional","Not playing in college"]')
+
+# ---------- Sports page: centered cards with the Arizona mark, sport colors and sharing ----------
+a = s.index("  function openSport(sp){"); b = s.index("  var awType=")
+s = s[:a] + open(__file__.replace("port.py", "sports.js"), encoding="utf-8").read() + s[b:]
+# a sport link (#athletes/basketball) opens the database filtered to that sport
+swap('var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";',
+     'var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";'
+     'if(h==="athletes"){var sl=decodeURIComponent((location.hash.split("/")[1]||""));var spn=sl?SPORTS.filter(function(x){return sportSlug(x)===sl})[0]:null;if(spn&&$("fSport").value!==spn){$("fSport").value=spn;renderTable()}}')
+
+# ---------- height, weight, social links and directory photos ----------
+swap("""    <label for="aBio">Bio<textarea""", """    <div class="row3">
+      <label for="aFt">Height (ft)<input id="aFt" type="number" min="4" max="7" placeholder="6" inputmode="numeric"></label>
+      <label for="aInch">Height (in)<input id="aInch" type="number" min="0" max="11" placeholder="2" inputmode="numeric"></label>
+      <label for="aLb">Weight (lb)<input id="aLb" type="number" min="70" max="450" placeholder="185" inputmode="numeric"></label>
+    </div>
+    <fieldset class="socials-edit"><legend>Social media (add only with the athlete's permission)</legend>
+      <div class="row2">
+        <label for="sInstagram">Instagram<input id="sInstagram" maxlength="200" placeholder="@handle or link" autocomplete="off"></label>
+        <label for="sX">X (Twitter)<input id="sX" maxlength="200" placeholder="@handle or link" autocomplete="off"></label>
+        <label for="sTiktok">TikTok<input id="sTiktok" maxlength="200" placeholder="@handle or link" autocomplete="off"></label>
+        <label for="sYoutube">YouTube<input id="sYoutube" maxlength="200" placeholder="@channel or link" autocomplete="off"></label>
+        <label for="sHudl">Hudl<input id="sHudl" maxlength="200" placeholder="https://www.hudl.com/profile/…" autocomplete="off"></label>
+        <label for="sWebsite">Website<input id="sWebsite" maxlength="200" placeholder="https://…" autocomplete="off"></label>
+      </div>
+    </fieldset>
+    <label for="aBio">Bio<textarea""")
+swap('$("aBio").value=a?a.bio||"":"";', '$("aBio").value=a?a.bio||"":"";fillProfile(a);')
+swap('    var body={name:name,school:school,city:$("aCity").value.trim(),', '    var pf=profileFields();if(pf.error){msg("aMsg",pf.error,"err");return}\n    var body={heightIn:pf.heightIn,weightLb:pf.weightLb,socials:pf.socials,name:name,school:school,city:$("aCity").value.trim(),')
+swap('  function closeForm(){$("drawer").hidden=true;editingId=null}', """  var SOC={instagram:["sInstagram","https://instagram.com/"],x:["sX","https://x.com/"],tiktok:["sTiktok","https://www.tiktok.com/@"],youtube:["sYoutube","https://www.youtube.com/@"],hudl:["sHudl",""],website:["sWebsite",""]};
+  function fillProfile(a){
+    var h=a&&a.heightIn;$("aFt").value=h?Math.floor(h/12):"";$("aInch").value=h?h%12:"";$("aLb").value=a&&a.weightLb?a.weightLb:"";
+    var so=(a&&a.socials)||{};Object.keys(SOC).forEach(function(k){$(SOC[k][0]).value=so[k]||""});
+  }
+  function profileFields(){
+    var ft=$("aFt").value.trim(),inch=$("aInch").value.trim(),lb=$("aLb").value.trim(),out={heightIn:null,weightLb:null,socials:{}};
+    if(ft||inch){var h=(parseInt(ft,10)||0)*12+(parseInt(inch,10)||0);if(!(h>=48&&h<=96)||(inch&&(+inch<0||+inch>11)))return {error:"Check the height: feet 4 to 7, inches 0 to 11."};out.heightIn=h}
+    if(lb){var w=parseInt(lb,10);if(!(w>=70&&w<=450))return {error:"Check the weight: 70 to 450 lb."};out.weightLb=w}
+    for(var k in SOC){
+      var v=$(SOC[k][0]).value.trim();if(!v)continue;
+      if(!/^https?:\\/\\//i.test(v)){
+        if(!SOC[k][1])return {error:"Enter the full "+(k==="hudl"?"Hudl":"website")+" address, starting with https://"};
+        v=SOC[k][1]+v.replace(/^@/,"").replace(/[^A-Za-z0-9._-]/g,"");
+      }
+      v=v.replace(/^http:\\/\\//i,"https://");
+      if(!/^https:\\/\\/[^\\s<>"]+$/.test(v))return {error:"That "+k+" link doesn't look right."};
+      out.socials[k]=v;
+    }
+    return out;
+  }
+  function closeForm(){$("drawer").hidden=true;editingId=null}""")
+swap('      var c1=el("td","ath");c1.appendChild(athLink(a));', '      var c1=el("td","ath");if(a.photoPath&&window.AL&&AL.mediaUrl){var av=el("img","ath-av");av.alt="";av.loading="lazy";av.src=AL.mediaUrl(a.photoPath);c1.appendChild(av)}c1.appendChild(athLink(a));')
 
 # ---------- share athlete helpers with the schools script ----------
 swap("  function renderAll(){renderTable();renderStats();renderSchool();renderSchoolList();renderSports();renderAwards();renderCollege();showExNotes()}",
      "  function renderAll(){renderTable();renderStats();renderSchoolList();renderSports();renderAwards();renderCollege();showExNotes();document.dispatchEvent(new Event(\"al:data\"))}\n"
-     "  window.ALData={athletes:athletes,usingExamples:usingExamples,collegeCell:collegeCell,badgeList:badgeList,inCollege:inCollege,inPros:inPros,countAwards:countAwards};")
+     '  function athLink(a){var b=el("b"),l=el("a","ath-link",a.name);l.href="#athlete/"+encodeURIComponent(a.id);b.appendChild(l);return b}\n'
+     '  window.ALData={athletes:athletes,usingExamples:usingExamples,collegeCell:collegeCell,badgeList:badgeList,inCollege:inCollege,inPros:inPros,countAwards:countAwards,openForm:function(a){openForm(a)}};')
 # the single example school page is replaced by real school pages
 a = s.index("  function renderSchool(){"); b = s.index("  function renderRosters(){")
 s = s[:a] + s[b:]
@@ -186,7 +346,7 @@ s = s[:a] + """<!-- SCHOOLS -->
       <section class="team-hero" id="teamHero" aria-roledescription="carousel" aria-label="Team photos, year by year">
         <div class="th-frame">
           <div class="th-stage" id="thStage"></div>
-          <div class="th-ctl"><button type="button" id="thPrev" aria-label="Previous season">‹</button><button type="button" id="thPlay">Pause</button><button type="button" id="thNext" aria-label="Next season">›</button></div>
+          <div class="th-ctl"><button type="button" id="thTag" hidden>Tag athletes</button><button type="button" id="thPrev" aria-label="Previous season">‹</button><button type="button" id="thPlay">Pause</button><button type="button" id="thNext" aria-label="Next season">›</button></div>
         </div>
         <div class="th-years" id="thYears" role="group" aria-label="Choose a season"></div>
         <p class="sr-only" id="thLive" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
@@ -201,6 +361,75 @@ s = s[:a] + """<!-- SCHOOLS -->
     </section>
   </div>
 </main>
+
+<div class="drawer" id="tgDrawer" hidden>
+  <form class="panel" id="tgForm" aria-labelledby="tgTitle">
+    <div class="panel-head"><h2 id="tgTitle">Tag athletes</h2><button class="btn small ghost" type="button" id="tgClose">Close</button></div>
+    <p class="muted" style="margin:0">Tick everyone in this photo. Their profiles will show it, and their names appear under the photo. Athletes who played that season are listed first.</p>
+    <div class="tg-list" id="tgList"></div>
+    <p class="form-msg" id="tgMsg" aria-live="polite"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="submit" id="tgSave">Save tags</button><button class="btn ghost" type="button" id="tgCancel">Cancel</button></div>
+  </form>
+</div>
+
+<!-- ATHLETE PROFILE -->
+<main class="wrap view" id="v-athlete" hidden>
+  <section class="sec">
+    <a class="sp-back" href="#athletes">← Alumni Database</a>
+    <div class="empty-note" id="apEx" hidden><span class="example-flag">Example data</span><span>This is an example athlete. Real profiles appear once athletes are added.</span></div>
+    <div class="ap-head">
+      <div class="ap-photo" id="apPhoto" aria-hidden="true"></div>
+      <div>
+        <span class="eyebrow" id="apEyebrow"></span>
+        <h1 id="apName"></h1>
+        <div class="school-meta" id="apMeta"></div>
+        <div id="apCollege" style="margin-top:10px"></div>
+        <div class="ap-vitals" id="apVitals" hidden></div>
+        <div id="apBadges"></div>
+        <div class="ap-socials" id="apSocials" hidden aria-label="Social media"></div>
+        <div class="ap-actions" id="apActions" hidden><button class="btn" type="button" id="apEdit">Edit athlete</button><button class="btn primary" type="button" id="apAdd">Add photos or video</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><span class="eyebrow">Bio</span><h2>About</h2></div>
+    <div class="ap-bio" id="apBio"></div>
+  </section>
+  <section class="sec ap-record" id="apRecord" hidden>
+    <div class="sec-head"><span class="eyebrow">Sources</span><h2>About this record</h2></div>
+    <p class="muted" id="apVerify" style="margin:0"></p>
+    <ul class="ap-srcs" id="apSrcs"></ul>
+    <p class="muted" id="apNotes" style="margin:0;font-size:13.5px"></p>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><span class="eyebrow" id="apPhotoCount"></span><h2>Photos &amp; video</h2></div>
+    <div class="ap-gallery" id="apGallery"></div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><span class="eyebrow">Year by year</span><h2>Team photos</h2><p id="apTeamsNote"></p></div>
+    <div class="ap-teams" id="apTeams"></div>
+  </section>
+</main>
+
+<div class="ap-box" id="apBox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="ap-box-bar"><span id="apBoxN"></span><button type="button" id="apBoxClose">Close</button></div>
+  <div class="ap-stage" id="apStage"></div>
+  <div class="ap-box-nav"><button type="button" id="apBoxPrev" aria-label="Previous photo">‹</button><span id="apBoxCap"></span><button type="button" id="apBoxNext" aria-label="Next photo">›</button></div>
+</div>
+
+<div class="drawer" id="apDrawer" hidden>
+  <form class="panel" id="apForm" aria-labelledby="apTitle" novalidate>
+    <div class="panel-head"><h2 id="apTitle">Add photos or video</h2><button class="btn small ghost" type="button" id="apClose">Close</button></div>
+    <p class="muted" style="margin:0"><b id="apWho"></b>. <span id="apNote"></span></p>
+    <label for="apFiles">Photos and videos (up to 12 at a time; videos up to 50 MB)<input id="apFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple></label>
+    <label for="apLink">Or a video link<input id="apLink" type="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=… (YouTube, Vimeo or Hudl)"></label>
+    <label for="apCap">Caption<input id="apCap" maxlength="200" placeholder="Signing day, 2021"></label>
+    <label for="apCredit">Photo credit<input id="apCredit" maxlength="80" placeholder="Photographer or source"></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="apOk" type="checkbox" style="width:auto;margin-top:3px"><span>I took these photos or videos or have permission to share them, and it's fine for the people in them to appear on this site.</span></label>
+    <p class="form-msg" id="apMsg" aria-live="polite"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="submit" id="apSave">Upload</button><button class="btn ghost" type="button" id="apCancel">Cancel</button></div>
+  </form>
+</div>
 
 <div class="drawer" id="tpDrawer" hidden>
   <form class="panel" id="tpForm" aria-labelledby="tpTitle" novalidate>
@@ -223,8 +452,9 @@ s = s[:a] + """<!-- SCHOOLS -->
 
 # schools script goes after the main and news scripts
 teams = open(teams_js, encoding="utf-8").read()
+athlete = open(teams_js.replace("teams.js", "athlete.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + teams + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n" + s[last:]
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

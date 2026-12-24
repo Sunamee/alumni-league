@@ -88,6 +88,9 @@
       return { id: String(r.id), data: function () { var o = Object.assign({}, r); delete o.id; return o; } };
     }) };
   }
+  var loaders = {};   // reload functions per collection, run after our own saves
+  function refresh(name) { (loaders[name] || []).forEach(function (f) { f(); }); }
+  AL.refresh = refresh;
   function subscribe(name, next, onErr) {
     var m = MAP[name], stopped = false, timer = null;
     function load() {
@@ -99,16 +102,20 @@
     }
     function soon() { clearTimeout(timer); timer = setTimeout(load, 400); }
     load();
+    (loaders[name] = loaders[name] || []).push(soon);
     var ch = sb.channel("al-" + name + "-" + uuid());
     m.tables.forEach(function (t) { ch.on("postgres_changes", { event: "*", schema: "public", table: t }, soon); });
     ch.subscribe();
     var poll = setInterval(load, 120000);
-    return function () { stopped = true; clearInterval(poll); sb.removeChannel(ch); };
+    return function () { stopped = true; clearInterval(poll); sb.removeChannel(ch); loaders[name] = (loaders[name] || []).filter(function (f) { return f !== soon; }); };
   }
 
   function athleteSummary(b) { return [b.name, b.sport, b.school].filter(Boolean).join(" · "); }
 
   function write(name, id, body) {
+    return writeRaw(name, id, body).then(function (v) { refresh(name); return v; });
+  }
+  function writeRaw(name, id, body) {
     return AL.ready.then(function () {
       if (name === "tickets") {
         if (!AL.session) { AL.openSignIn("Sign in to reserve tickets. Your reservation is saved to your account."); throw fail("signin"); }
@@ -129,6 +136,9 @@
     });
   }
   function remove(name, id) {
+    return removeRaw(name, id).then(function (v) { refresh(name); return v; });
+  }
+  function removeRaw(name, id) {
     return AL.ready.then(function () {
       if (name === "tickets") return sb.from("tickets").delete().eq("user_id", AL.session ? AL.session.user.id : "").then(need);
       if (name === "athletes") {

@@ -1,0 +1,233 @@
+/* ---------- Athlete profile: bio, photo gallery and team photos ---------- */
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  var AL=window.AL||{demo:true};
+  function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  function initials(n){var w=String(n||"").trim().split(/\s+/);return ((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase()}
+  function uuid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2)}
+  function real(a){return a&&!AL.demo&&AL.sb&&!/^ex/.test(String(a.id))}
+  var MAXV=50*1024*1024;
+  function embedFor(u){
+    var m;u=String(u||"");
+    if((m=/^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)([\w-]{6,20})/.exec(u))||(m=/^https:\/\/youtu\.be\/([\w-]{6,20})/.exec(u)))return {kind:"YouTube",src:"https://www.youtube-nocookie.com/embed/"+m[1]+"?rel=0"};
+    if((m=/^https:\/\/(?:www\.)?vimeo\.com\/(\d{5,12})/.exec(u)))return {kind:"Vimeo",src:"https://player.vimeo.com/video/"+m[1]};
+    if(/^https:\/\/(?:www\.)?hudl\.com\//.test(u))return {kind:"Hudl",src:null};
+    return {kind:"Video link",src:null};
+  }
+  function photosOnly(){return cur.photos.filter(function(p){return (p.media_type||"photo")==="photo"})}
+  var cur={id:null,a:null,photos:[],teams:[],box:0,loading:null};
+
+  function find(id){var L=window.ALData?window.ALData.athletes():[];for(var i=0;i<L.length;i++)if(String(L[i].id)===id)return L[i];return null}
+  function parse(){var p=(location.hash||"").slice(1).split("/");return p[0]==="athlete"&&p[1]?decodeURIComponent(p[1]):null}
+
+  function render(){
+    var id=parse();if(!id)return;
+    var a=find(id);
+    if(!a){$("apName").textContent=window.ALData?"Athlete not found":"Loading…";["apMeta","apCollege","apBadges","apBio","apGallery","apTeams"].forEach(function(k){$(k).textContent=""});$("apEx").hidden=true;$("apActions").hidden=true;return}
+    var changed=cur.id!==id;cur.id=id;cur.a=a;
+    paintHead(a);
+    if(changed){cur.photos=[];cur.teams=[];load(a)}
+    paintGallery();paintTeams();
+  }
+  window.addEventListener("hashchange",function(){cur.id=null;render()});   // always fetch fresh photos and tags when a profile opens
+  document.addEventListener("al:data",function(){if(parse())render()});
+
+  function load(a){
+    cur.loading=a.id;
+    if(!real(a)){paintGallery();paintTeams();return}
+    AL.sb.from("athlete_photos").select("id,media_type,image_path,video_url,caption,credit,sort,created_at").eq("athlete_id",a.id).order("sort").order("created_at").then(function(r){
+      if(cur.loading!==a.id)return;cur.photos=(r&&r.data)||[];paintGallery();paintHead(a);
+    });
+    if(!a.school_slug||!a.sport){cur.teams=[];paintTeams();return}
+    AL.sb.from("team_slides").select("*").eq("school_slug",a.school_slug).eq("sport_slug",slugify(a.sport)).order("season_year").then(function(r){
+      if(cur.loading!==a.id)return;
+      var gy=a.gradYear||0;
+      cur.teams=((r&&r.data)||[]).filter(function(p){
+        var tagged=(p.athletes||[]).some(function(x){return String(x.id)===String(a.id)});
+        p.tagged=tagged;return tagged||(gy&&p.season_year>=gy-3&&p.season_year<=gy);
+      });
+      paintTeams();
+    });
+  }
+
+  function paintHead(a){
+    var D=window.ALData;
+    $("apEx").hidden=!/^ex/.test(String(a.id));
+    $("apEyebrow").textContent=[a.sport,a.position].filter(Boolean).join(" \u00b7 ");
+    $("apName").textContent=a.name;
+    var m=$("apMeta");m.textContent="";
+    if(a.school){var s=a.school_slug?el("a",null,a.school):el("b",null,a.school);if(a.school_slug)s.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);m.appendChild(s)}
+    if(a.city)m.appendChild(el("span",null,a.city+", AZ"));
+    if(a.gradYear)m.appendChild(el("span",null,"Class of "+a.gradYear));
+    var c=$("apCollege");c.textContent="";if(D)c.appendChild(D.collegeCell(a));
+    var b=$("apBadges");b.textContent="";if(D)b.appendChild(D.badgeList(a.awards));
+    var vt=$("apVitals");vt.textContent="";
+    if(a.heightIn){var d1=el("div");d1.appendChild(el("b",null,Math.floor(a.heightIn/12)+"\u2032"+(a.heightIn%12)+"\u2033"));d1.appendChild(el("span",null,"Height"));vt.appendChild(d1)}
+    if(a.weightLb){var d2=el("div");d2.appendChild(el("b",null,String(a.weightLb)));d2.appendChild(el("span",null,"Weight (lb)"));vt.appendChild(d2)}
+    vt.hidden=!vt.children.length;
+    var so=$("apSocials");so.textContent="";var NAMES={instagram:"Instagram",x:"X",tiktok:"TikTok",youtube:"YouTube",hudl:"Hudl",facebook:"Facebook",website:"Website"};
+    Object.keys(NAMES).forEach(function(k){var u=a.socials&&a.socials[k];if(!u||!/^https:\/\//.test(u))return;var l=el("a",null,NAMES[k]);l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow ugc";so.appendChild(l)});
+    so.hidden=!so.children.length;
+    var ph=$("apPhoto");ph.textContent="";
+    var first=photosOnly()[0],main=first&&AL.mediaUrl(first.image_path)||(a.photoPath&&AL.mediaUrl(a.photoPath));
+    if(main){var im=el("img");im.src=main;im.alt=a.name;ph.appendChild(im);ph.onclick=function(){if(first)openBox(cur.photos.indexOf(first))};ph.classList.add("has")}
+    else{ph.appendChild(el("span",null,initials(a.name)));ph.onclick=null;ph.classList.remove("has")}
+    var bio=$("apBio");bio.textContent="";
+    if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){bio.appendChild(el("p",null,par.trim()))});
+    else bio.appendChild(el("p","muted",real(a)?"No bio yet.":"Bios appear here once athletes are added to the database."));
+    var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul=$("apSrcs");ul.textContent="";
+    srcs.slice(0,8).forEach(function(u){var li=el("li"),l=el("a",null,u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""));l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow";li.appendChild(l);ul.appendChild(li)});
+    $("apVerify").textContent=a.verification?"Record based on: "+a.verification+".":"";
+    $("apNotes").textContent=a.recordNotes||"";
+    $("apRecord").hidden=!(srcs.length||a.verification||a.recordNotes);
+    $("apActions").hidden=!real(a);
+  }
+
+  function paintGallery(){
+    var g=$("apGallery");g.textContent="";var a=cur.a;if(!a)return;
+    var np=photosOnly().length,nv=cur.photos.length-np;
+    $("apPhotoCount").textContent=[np?np+(np===1?" photo":" photos"):"",nv?nv+(nv===1?" video":" videos"):""].filter(Boolean).join(" \u00b7 ");
+    if(!cur.photos.length){g.appendChild(el("p","muted",real(a)?"No photos or videos yet. Add game, signing-day or college photos, highlight videos or YouTube links.":"Photos and videos appear here once athletes are added to the database."));return}
+    cur.photos.forEach(function(p,i){
+      var t=p.media_type||"photo";
+      var f=el("figure","ap-tile"),btn=el("button","ap-open");btn.type="button";btn.setAttribute("aria-label","Open "+(t==="photo"?"photo":"video")+" "+(i+1)+(p.caption?": "+p.caption:""));
+      if(t==="photo"){var im=el("img");im.loading="lazy";im.src=AL.mediaUrl(p.image_path);im.alt=p.caption||a.name;btn.appendChild(im)}
+      else if(t==="video"){var vd=el("video");vd.preload="metadata";vd.muted=true;vd.playsInline=true;vd.src=AL.mediaUrl(p.image_path)+"#t=0.5";btn.appendChild(vd);btn.appendChild(el("span","ap-play","\u25B6"))}
+      else{var e=embedFor(p.video_url),lt=el("span","ap-linktile");lt.appendChild(el("span",null,"\u25B6 "+e.kind));lt.appendChild(el("small",null,e.src?"Plays here":"Opens on "+e.kind));btn.appendChild(lt)}
+      btn.onclick=function(){openBox(i)};f.appendChild(btn);
+      if(p.caption)f.appendChild(el("figcaption",null,p.caption));
+      if(AL.isAdmin){
+        var tools=el("div","ap-tools");
+        if(i>0){var mk=el("button","btn small",t==="photo"?"Make main photo":"Move to front");mk.type="button";mk.onclick=function(){setMain(p)};tools.appendChild(mk)}
+        var rm=el("button","btn small ghost","Remove");rm.type="button";rm.onclick=function(){if(confirm("Remove this "+(t==="photo"?"photo":"video")+" from "+a.name+"'s profile?"))removePhoto(p)};tools.appendChild(rm);
+        f.appendChild(tools);
+      }
+      g.appendChild(f);
+    });
+  }
+  function setMain(p){
+    var min=Math.min.apply(null,cur.photos.map(function(x){return x.sort||0}));
+    AL.sb.from("athlete_photos").update({sort:min-1}).eq("id",p.id).then(function(r){if(!r.error){cur.id=null;render()}});
+  }
+  function removePhoto(p){
+    AL.sb.from("athlete_photos").delete().eq("id",p.id).then(function(r){
+      if(r.error)return;if(p.image_path)AL.sb.storage.from("media").remove([p.image_path]);cur.id=null;render();
+    });
+  }
+
+  function paintTeams(){
+    var box=$("apTeams");box.textContent="";var a=cur.a;if(!a)return;
+    $("apTeamsNote").textContent=a.school&&a.gradYear?"Team photos from "+a.school+" "+(a.sport||"")+" during "+(a.gradYear-3)+"\u2013"+a.gradYear+", and any photo this athlete is tagged in.":"";
+    if(!real(a)){box.appendChild(el("p","muted","Team photos appear here once schools add them."));return}
+    if(!a.school_slug){box.appendChild(el("p","muted","This athlete's school isn't linked to a school page yet, so team photos can't be matched."));return}
+    if(!cur.teams.length){var p=el("p","muted","No team photos from these seasons yet. ");var l=el("a",null,"Add one on the school page");l.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);p.appendChild(l);box.appendChild(p);return}
+    cur.teams.slice().reverse().forEach(function(t){
+      var c=el("a","ap-team");c.href="#school/"+encodeURIComponent(t.school_slug)+"/"+t.sport_slug+"/"+t.season_year;
+      var im=el("img");im.loading="lazy";im.src=AL.mediaUrl(t.image_path);im.alt=(t.caption||t.sport+" team, "+t.season_year+" season");c.appendChild(im);
+      var cap=el("span","ap-team-cap");cap.appendChild(el("b","num",String(t.season_year)));cap.appendChild(el("span",null,t.tagged?"In this photo":"Team photo"));c.appendChild(cap);
+      box.appendChild(c);
+    });
+  }
+
+  /* ---------- lightbox ---------- */
+  function openBox(i){
+    var p=cur.photos[i];if(!p)return;
+    var e=(p.media_type==="link")?embedFor(p.video_url):null;
+    if(e&&!e.src){window.open(p.video_url,"_blank","noopener");return}
+    cur.box=i;paintBox();$("apBox").hidden=false;$("apBoxClose").focus();
+  }
+  function closeBox(){$("apBox").hidden=true;$("apStage").textContent=""}
+  function paintBox(){
+    var p=cur.photos[cur.box];if(!p)return;
+    var st=$("apStage");st.textContent="";var t=p.media_type||"photo";
+    if(t==="photo"){var im=el("img");im.src=AL.mediaUrl(p.image_path);im.alt=p.caption||(cur.a?cur.a.name:"");st.appendChild(im)}
+    else if(t==="video"){var v=el("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=AL.mediaUrl(p.image_path);st.appendChild(v)}
+    else{var e=embedFor(p.video_url);
+      if(e.src){var f=el("iframe");f.src=e.src;f.title=(p.caption||"Video")+" ("+e.kind+")";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";st.appendChild(f)}
+      else{var l=el("a","btn primary","Open on "+e.kind);l.href=p.video_url;l.target="_blank";l.rel="noopener noreferrer nofollow";st.appendChild(l)}}
+    $("apBoxCap").textContent=[p.caption,p.credit?"Photo: "+p.credit:""].filter(Boolean).join(" \u00b7 ");
+    $("apBoxN").textContent=(cur.box+1)+" / "+cur.photos.length;
+    $("apBoxPrev").hidden=$("apBoxNext").hidden=cur.photos.length<2;
+  }
+  function step(d){var n=cur.photos.length;if(!n)return;
+    for(var k=1;k<=n;k++){var j=(cur.box+d*k+n*k)%n,q=cur.photos[j];if(q.media_type!=="link"||embedFor(q.video_url).src){cur.box=j;break}}
+    paintBox()}
+  $("apBoxClose").onclick=closeBox;$("apBoxPrev").onclick=function(){step(-1)};$("apBoxNext").onclick=function(){step(1)};
+  $("apBox").addEventListener("click",function(e){if(e.target===$("apBox"))closeBox()});
+  document.addEventListener("keydown",function(e){
+    if($("apBox").hidden)return;
+    if(e.key==="Escape")closeBox();else if(e.key==="ArrowLeft")step(-1);else if(e.key==="ArrowRight")step(1);
+  });
+
+  /* ---------- edit and add photos ---------- */
+  $("apEdit").onclick=function(){if(cur.a&&window.ALData&&window.ALData.openForm)window.ALData.openForm(cur.a)};
+  function pmsg(t,k){var m=$("apMsg");m.textContent=t;m.className="form-msg"+(k?" "+k:"")}
+  $("apAdd").onclick=function(){
+    var a=cur.a;if(!real(a))return;
+    if(!AL.session){AL.openSignIn("Sign in or create an account to add photos. Photos are reviewed by a league admin before they appear.");return}
+    $("apFiles").value="";$("apLink").value="";$("apCap").value="";$("apCredit").value="";$("apOk").checked=false;
+    $("apWho").textContent=a.name;$("apNote").textContent=AL.isAdmin?"You're an admin, so they go live right away.":"Everything is reviewed by the league before it appears.";
+    pmsg("");$("apDrawer").hidden=false;setTimeout(function(){$("apFiles").focus()},30);
+  };
+  function closeDrawer(){$("apDrawer").hidden=true}
+  $("apClose").onclick=closeDrawer;$("apCancel").onclick=closeDrawer;
+  $("apDrawer").addEventListener("click",function(e){if(e.target===$("apDrawer"))closeDrawer()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("apDrawer").hidden)closeDrawer()});
+  function shrink(file){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file),img=new Image();
+      img.onload=function(){var m=2400,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,m/Math.max(w,h));var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(function(b){b?res(b):rej(new Error("resize"))},"image/jpeg",0.86)};
+      img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("read"))};img.src=url;
+    });
+  }
+  $("apForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var a=cur.a,files=[].slice.call($("apFiles").files||[]),link=$("apLink").value.trim();
+    if(!real(a))return;
+    if(!files.length&&!link){pmsg("Choose photos or videos, or paste a video link.","err");return}
+    if(files.length>12){pmsg("Add up to 12 files at a time.","err");return}
+    if(link&&!/^https:\/\/[^\s<>"]+$/.test(link)){pmsg("Video links must start with https://","err");return}
+    var big=files.filter(function(f){return /^video\//.test(f.type)&&f.size>MAXV})[0];
+    if(big){pmsg(big.name+" is over 50 MB. Trim it, or upload it to YouTube and paste the link instead.","err");return}
+    var odd=files.filter(function(f){return !/^(image\/(jpeg|png|webp)|video\/(mp4|webm|quicktime))$/.test(f.type)})[0];
+    if(odd){pmsg(odd.name+" isn't a supported type. Use JPEG, PNG or WebP photos, or MP4, WebM or MOV videos.","err");return}
+    if(!$("apOk").checked){pmsg("Please confirm you have permission to share these.","err");return}
+    var admin=AL.isAdmin,cap=$("apCap").value.trim(),credit=$("apCredit").value.trim(),done=0,failed=0;
+    var base=cur.photos.length?Math.max.apply(null,cur.photos.map(function(x){return x.sort||0}))+1:0;
+    $("apSave").disabled=true;
+    var chain=Promise.resolve();
+    var total=files.length+(link?1:0);
+    files.forEach(function(file,i){
+      chain=chain.then(function(){
+        pmsg("Uploading "+(i+1)+" of "+files.length+"…");
+        var isVid=/^video\//.test(file.type),ext=isVid?(file.type==="video/webm"?"webm":file.type==="video/quicktime"?"mov":"mp4"):"jpg";
+        var path=(admin?"athletes/"+a.id+"/":AL.session.user.id+"/")+uuid()+"."+ext;
+        return (isVid?Promise.resolve(file):shrink(file)).then(function(blob){return AL.sb.storage.from(admin?"media":"inbox").upload(path,blob,{contentType:isVid?file.type:"image/jpeg"})})
+          .then(function(r){
+            if(r.error)throw r.error;
+            var type=isVid?"video":"photo";
+            if(admin)return AL.sb.from("athlete_photos").insert({athlete_id:a.id,media_type:type,image_path:path,caption:cap||null,credit:credit||null,sort:base+i,created_by:AL.session.user.id});
+            return AL.sb.from("submissions").insert({kind:"athlete_photo",target_id:a.id,payload:{athlete_id:a.id,athlete:a.name,media_type:type,image_path:path,caption:cap,credit:credit,rights_confirmed:true},
+              summary:a.name+" · "+type,origin:"user",submitted_by:AL.session.user.id});
+          }).then(function(r){if(r&&r.error)throw r.error;done++}).catch(function(){failed++});
+      });
+    });
+    if(link)chain=chain.then(function(){
+      var q=admin?AL.sb.from("athlete_photos").insert({athlete_id:a.id,media_type:"link",video_url:link,caption:cap||null,credit:credit||null,sort:base+files.length,created_by:AL.session.user.id}):
+        AL.sb.from("submissions").insert({kind:"athlete_photo",target_id:a.id,payload:{athlete_id:a.id,athlete:a.name,media_type:"link",video_url:link,caption:cap,credit:credit,rights_confirmed:true},
+          summary:a.name+" · video link",origin:"user",submitted_by:AL.session.user.id});
+      return q.then(function(r){if(r.error)throw r.error;done++}).catch(function(){failed++});
+    });
+    chain.then(function(){
+      $("apSave").disabled=false;
+      if(!done){pmsg("Couldn't upload those. Check the files and your connection, and try again.","err");return}
+      pmsg((admin?"Added "+done+" of "+total+".":"Thanks! "+done+" sent to the league for review.")+(failed?" "+failed+" couldn't be uploaded.":""),failed?"err":"ok");
+      if(admin){cur.id=null;render();if(AL.refresh)AL.refresh("athletes")}
+      if(!failed)setTimeout(closeDrawer,1800);
+    });
+  });
+
+  render();
+})();

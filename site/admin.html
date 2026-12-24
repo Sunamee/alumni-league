@@ -71,7 +71,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="preview">Preview access</button></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -87,7 +87,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   <section id="t-queue" hidden style="display:grid;gap:14px">
     <div class="stats" id="qStats"></div>
     <div class="bar">
-      <label for="fKind">Type<select id="fKind"><option value="">All types</option><option value="school">Schools</option><option value="athlete">Athletes</option><option value="award">Awards</option><option value="team_photo">Team photos</option><option value="news">News</option><option value="correction">Corrections</option><option value="removal">Removal requests</option></select></label>
+      <label for="fKind">Type<select id="fKind"><option value="">All types</option><option value="school">Schools</option><option value="athlete">Athletes</option><option value="award">Awards</option><option value="team_photo">Team photos</option><option value="athlete_photo">Athlete photos</option><option value="news">News</option><option value="correction">Corrections</option><option value="removal">Removal requests</option></select></label>
       <label for="fOrigin">From<select id="fOrigin"><option value="">Everyone</option><option value="ai_research">AI research</option><option value="scrape">Scraped pages</option><option value="user">Site visitors</option></select></label>
       <label for="fStatus">Status<select id="fStatus"><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
       <button class="btn" type="button" id="reload">Refresh</button>
@@ -113,6 +113,25 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       <p class="msg" id="srcMsg" aria-live="polite"></p>
     </div>
     <table><thead><tr><th>Page</th><th>Type</th><th>School</th><th>Last read</th><th>Active</th><th></th></tr></thead><tbody id="srcRows"></tbody></table>
+  </section>
+
+  <!-- IMPORT -->
+  <section id="t-import" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Import athletes from a spreadsheet</h2>
+      <p class="muted" style="margin:0">Choose a CSV file in the Alumni League import format: <code>name, school, city, sport, position, grad_year, path, college, college_level, pro_team, height, weight_lb, bio, all_state_years, all_league_years, honorable_mention_years, sources, verification, notes</code>. Only name, school and sport are required. Athletes already in the database (same name, sport and school) are updated instead of duplicated, and missing schools are created. Imports go live right away, and each one can be undone below.</p>
+      <label for="impFile" style="max-width:420px">CSV file<input id="impFile" type="file" accept=".csv,text/csv"></label>
+      <div id="impCheck" hidden style="display:grid;gap:10px">
+        <div class="stats" id="impStats"></div>
+        <div id="impProblems"></div>
+        <div class="acts"><button class="btn ok" type="button" id="impGo">Import</button><span class="msg" id="impMsg" aria-live="polite"></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Past imports</h2>
+      <table><thead><tr><th>Import</th><th>Athletes</th><th>New schools</th><th>When</th><th></th></tr></thead><tbody id="impRows"></tbody></table>
+      <p class="msg" id="impUndoMsg" aria-live="polite"></p>
+    </div>
   </section>
 
   <!-- PREVIEW ACCESS -->
@@ -152,7 +171,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   if(!window.AL||AL.demo||!AL.sb){$("gateText").textContent="The database isn't connected. Fill in config.js with your Supabase project address and anon key.";return}
   var sb=AL.sb;
   var session=null,PAGE=25,shown=0,schools=[];
-  var KIND={school:"School",athlete:"Athlete",award:"Award",team_photo:"Team photo",news:"News story",correction:"Correction",removal:"Removal request"};
+  var KIND={school:"School",athlete:"Athlete",award:"Award",team_photo:"Team photo",athlete_photo:"Athlete photo",news:"News story",correction:"Correction",removal:"Removal request"};
   var ORIGIN={ai_research:["AI research","ai"],scrape:["Scraped page","scrape"],user:["Site visitor","user"]};
 
   $("signIn").onclick=function(){AL.openSignIn("Sign in with your admin account's email and password.")};
@@ -168,8 +187,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview()}
+  function show(t){["queue","sources","runs","preview","import"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){show(b.getAttribute("data-tab"))}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -203,8 +222,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       rows.forEach(function(s){$("qList").appendChild(item(s))});
     });
   }
-  var SHOW={school:["name","city","conference","region","mascot","colors","website"],athlete:["name","school","sport","position","gradYear","path","college","collegeLevel","proTeam"],
-    correction:["name","school","sport","gradYear","path","college","collegeLevel","proTeam"],award:["athlete","type","year"],team_photo:["school","sport","season_year","caption","credit"],
+  var SHOW={school:["name","city","conference","region","mascot","colors","website"],athlete:["name","school","sport","position","gradYear","path","college","collegeLevel","proTeam","bio"],
+    correction:["name","school","sport","gradYear","path","college","collegeLevel","proTeam","bio"],award:["athlete","type","year"],team_photo:["school","sport","season_year","caption","credit"],athlete_photo:["athlete","caption","credit"],
     news:["title","cat","date","summary"],removal:["reason"]};
   function item(s){
     var c=el("article","card"),h=el("div","item-h"),o=ORIGIN[s.origin]||[s.origin,""];
@@ -222,7 +241,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     else if(s.origin!=="user")c.appendChild(el("p","muted","No source links. Check this one carefully."));
     var img=photoPath(s);
     if(img){var im=el("img","preview");im.alt="Submitted photo";c.appendChild(im);
-      (/^(news|teams)\//.test(img)?Promise.resolve({data:{signedUrl:sb.storage.from("media").getPublicUrl(img).data.publicUrl}}):sb.storage.from("inbox").createSignedUrl(img,600)).then(function(r){if(r.data)im.src=r.data.signedUrl})}
+      (/^(news|teams|athletes)\//.test(img)?Promise.resolve({data:{signedUrl:sb.storage.from("media").getPublicUrl(img).data.publicUrl}}):sb.storage.from("inbox").createSignedUrl(img,600)).then(function(r){if(r.data)im.src=r.data.signedUrl})}
     if(s.status!=="pending"){c.appendChild(el("p","muted",(s.status==="approved"?"Approved":"Rejected")+(s.reviewed_at?" "+new Date(s.reviewed_at).toLocaleString():"")+(s.review_note?" · "+s.review_note:"")));return c}
     var ed=el("textarea");ed.hidden=true;ed.value=JSON.stringify(p,null,2);ed.setAttribute("aria-label","Edit before approving");c.appendChild(ed);
     var acts=el("div","acts"),m=el("span","msg");
@@ -236,11 +255,11 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     };
     no.onclick=function(){var note=prompt("Reason (optional, only admins see it):")||null;ok.disabled=no.disabled=true;
       sb.rpc("reject_submission",{p_id:s.id,p_note:note}).then(function(r){if(r.error){m.className="msg err";m.textContent=r.error.message;ok.disabled=no.disabled=false;return}
-        var path=photoPath(s);if(path&&!/^(news|teams)\//.test(path))sb.storage.from("inbox").remove([path]);c.remove();loadStats()})};
+        var path=photoPath(s);if(path&&!/^(news|teams|athletes)\//.test(path))sb.storage.from("inbox").remove([path]);c.remove();loadStats()})};
     acts.appendChild(ok);acts.appendChild(edit);acts.appendChild(no);acts.appendChild(m);c.appendChild(acts);
     return c;
   }
-  function photoPath(s){var p=s.payload||{};return s.kind==="team_photo"?p.image_path:(s.kind==="news"?p.photoId:null)}
+  function photoPath(s){var p=s.payload||{};return s.kind==="team_photo"||s.kind==="athlete_photo"?p.image_path:(s.kind==="news"?p.photoId:null)}
   function slug(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
   /* photos sent by visitors sit in the private inbox; move them to public media before applying */
   function movePhoto(from,to){
@@ -250,9 +269,10 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   function approve(s,payload){
     var p=Object.assign({},payload),moved=null,step=Promise.resolve();
     var path=photoPath(s);
-    if(path&&!/^(news|teams)\//.test(path)){
-      var to=s.kind==="team_photo"?"teams/"+(p.school_slug||slug(p.school))+"/"+slug(p.sport)+"/"+(p.season_year||"x")+"-"+s.id+".jpg":"news/"+s.id+".jpg";
-      step=movePhoto(path,to).then(function(t){moved=path;if(s.kind==="team_photo")p.image_path=t;else p.photoId=t});
+    if(path&&!/^(news|teams|athletes)\//.test(path)){
+      var to=s.kind==="team_photo"?"teams/"+(p.school_slug||slug(p.school))+"/"+slug(p.sport)+"/"+(p.season_year||"x")+"-"+s.id+".jpg":
+        s.kind==="athlete_photo"?"athletes/"+(p.athlete_id||s.target_id)+"/"+s.id+".jpg":"news/"+s.id+".jpg";
+      step=movePhoto(path,to).then(function(t){moved=path;if(s.kind==="team_photo"||s.kind==="athlete_photo")p.image_path=t;else p.photoId=t});
     }
     return step.then(function(){return sb.rpc("approve_submission",{p_id:s.id,p_payload:p})}).then(function(r){
       if(r.error)throw r.error;if(moved)sb.storage.from("inbox").remove([moved]);if(s.kind==="school")loadSchools();
@@ -281,6 +301,80 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       if(r.error){msg("srcMsg",r.error.code==="23505"?"That page is already on the list.":r.error.message,"err");return}
       msg("srcMsg","Added. The worker reads it on its next run.","ok");$("srcForm").reset();loadSources()});
   });
+
+  /* ---------- import ---------- */
+  function parseCSV(text){
+    var rows=[],row=[],f="",q=false,i=0,c;text=String(text).replace(/^\uFEFF/,"");
+    for(;i<text.length;i++){c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+      else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(f);f="";if(row.length>1||row[0]!=="")rows.push(row);row=[]}else f+=c}
+    if(f!==""||row.length){row.push(f);rows.push(row)}
+    return rows;
+  }
+  var impRows=[],impName="";
+  var PATHS=["College","Pro","Coaching","Other"],THIS_YEAR=new Date().getFullYear();
+  function years(v,label,probs,n){if(!v||!v.trim())return [];return v.split(/[;,]/).map(function(x){x=x.trim();if(!x)return null;var y=parseInt(x,10);if(!(y>=1900&&y<=THIS_YEAR)){probs.push([n,label+" year '"+x+"' ignored"]);return undefined}return y}).filter(function(y){return y!==undefined})}
+  function toRow(o,n,probs){
+    var g=function(k){return (o[k]||"").trim()};
+    var name=g("name"),school=g("school"),sport=g("sport");
+    if(!name||!school||!sport){probs.push([n,"missing "+(!name?"name":!school?"school":"sport")+" (row skipped)"]);return null}
+    var gy=g("grad_year");if(gy&&!(+gy>=1900&&+gy<=THIS_YEAR)){probs.push([n,name+": graduation year '"+gy+"' isn't a past year (row skipped)"]);return null}
+    var hIn=null,h=g("height")||g("height_in");
+    if(h){var m=/^(\d)\s*(?:-|'|ft|\u2032)\s*(\d{1,2})/.exec(h);hIn=m?(+m[1])*12+(+m[2]):(/^\d{2}$/.test(h)?+h:null);if(!(hIn>=48&&hIn<=96)){probs.push([n,name+": height '"+h+"' not understood (left blank)"]);hIn=null}}
+    var w=g("weight_lb")?parseInt(g("weight_lb"),10):null;if(w!==null&&!(w>=70&&w<=450)){probs.push([n,name+": weight '"+g("weight_lb")+"' out of range (left blank)"]);w=null}
+    var path=g("path");if(path&&PATHS.indexOf(path)<0){probs.push([n,name+": path '"+path+"' isn't College, Pro, Coaching or Other (left blank)"]);path=""}
+    return {name:name,school:school,city:g("city"),sport:sport,position:g("position"),gradYear:gy?+gy:null,path:path,college:g("college"),collegeLevel:g("college_level"),
+      proTeam:g("pro_team"),heightIn:hIn,weightLb:w,bio:g("bio"),allState:years(g("all_state_years"),"All-State",probs,n),allLeague:years(g("all_league_years"),"All-League",probs,n),
+      honorableMention:years(g("honorable_mention_years"),"Honorable Mention",probs,n),sources:g("sources").split(/\s+/).filter(function(u){return /^https:\/\//.test(u)}),
+      verification:g("verification"),notes:g("notes")};
+  }
+  $("impFile").addEventListener("change",function(){
+    var f=this.files[0];$("impCheck").hidden=true;msg("impMsg","");if(!f)return;
+    impName=f.name.replace(/\.csv$/i,"");
+    var rd=new FileReader();rd.onload=function(){
+      var all=parseCSV(rd.result);if(all.length<2){msg("impUndoMsg","That file has no rows.","err");return}
+      var head=all[0].map(function(h){return h.trim().toLowerCase().replace(/\s+/g,"_")}),probs=[],seen={};
+      if(head.indexOf("name")<0||head.indexOf("school")<0||head.indexOf("sport")<0){$("impCheck").hidden=false;$("impStats").textContent="";$("impProblems").textContent="";$("impGo").hidden=true;msg("impMsg","This file doesn't have name, school and sport columns. Use the Alumni League import template.","err");return}
+      impRows=[];
+      all.slice(1).forEach(function(cells,i){var o={};head.forEach(function(h,k){o[h]=cells[k]||""});var r=toRow(o,i+2,probs);if(!r)return;
+        var key=[r.name.toLowerCase(),r.sport.toLowerCase(),r.school.toLowerCase()].join("|");if(seen[key]){probs.push([i+2,r.name+": repeats an earlier row (skipped)"]);return}seen[key]=1;impRows.push(r)});
+      var st=$("impStats");st.textContent="";
+      var schools={},sports={};impRows.forEach(function(r){schools[r.school]=1;sports[r.sport]=(sports[r.sport]||0)+1});
+      [[impRows.length,"athletes ready"],[Object.keys(schools).length,"schools"],[Object.keys(sports).length,"sports"],[impRows.filter(function(r){return r.bio}).length,"with a bio"],[probs.length,"notes"]].forEach(function(p){var s=el("span");s.appendChild(el("b",null,String(p[0])));s.appendChild(document.createTextNode(p[1]));st.appendChild(s)});
+      var pb=$("impProblems");pb.textContent="";
+      if(probs.length){var ul=el("ul","srcs");probs.slice(0,40).forEach(function(p){ul.appendChild(el("li",null,"Row "+p[0]+": "+p[1]))});if(probs.length>40)ul.appendChild(el("li","muted","…and "+(probs.length-40)+" more"));pb.appendChild(ul)}
+      $("impGo").hidden=!impRows.length;$("impGo").disabled=false;$("impGo").textContent="Import "+impRows.length+" athletes";$("impCheck").hidden=false;
+    };rd.readAsText(f);
+  });
+  $("impGo").onclick=function(){
+    if(!impRows.length)return;
+    var batch="import "+new Date().toISOString().slice(0,16).replace("T"," ")+" · "+impName.slice(0,60),b=$("impGo"),tot={added:0,updated:0,failed:0,schools_added:0},errs=[],i=0,N=200;
+    b.disabled=true;
+    (function next(){
+      if(i>=impRows.length){
+        msg("impMsg","Done: "+tot.added+" added, "+tot.updated+" updated, "+tot.schools_added+" new schools"+(tot.failed?", "+tot.failed+" failed":"")+".",tot.failed?"err":"ok");
+        if(errs.length){var ul=el("ul","srcs");errs.slice(0,30).forEach(function(e){ul.appendChild(el("li",null,e.name+": "+e.error))});$("impProblems").appendChild(ul)}
+        b.textContent="Imported";loadImports();loadSchools();return;
+      }
+      msg("impMsg","Importing "+Math.min(i+N,impRows.length)+" of "+impRows.length+"…");
+      sb.rpc("import_athletes",{p_batch:batch,p_rows:impRows.slice(i,i+N)}).then(function(r){
+        if(r.error){msg("impMsg","Stopped at row "+(i+1)+": "+r.error.message+". Rows before this were imported; you can undo the import below.","err");b.disabled=false;loadImports();return}
+        ["added","updated","failed","schools_added"].forEach(function(k){tot[k]+=r.data[k]||0});errs=errs.concat(r.data.errors||[]);i+=N;next();
+      });
+    })();
+  };
+  function loadImports(){
+    sb.rpc("list_imports").then(function(r){
+      var tb=$("impRows");tb.textContent="";
+      (r.data||[]).forEach(function(x){var tr=el("tr");
+        [x.batch,String(x.athletes),String(x.schools),new Date(x.started).toLocaleString()].forEach(function(v){tr.appendChild(el("td",null,v))});
+        var td=el("td"),u=el("button","btn small ghost","Undo");u.type="button";
+        u.onclick=function(){if(!confirm("Remove the "+x.athletes+" athletes this import added? Athletes it only updated are kept."))return;u.disabled=true;
+          sb.rpc("undo_import",{p_batch:x.batch}).then(function(q){if(q.error){msg("impUndoMsg",q.error.message,"err");u.disabled=false;return}msg("impUndoMsg","Removed "+q.data.athletes_removed+" athletes and "+q.data.schools_removed+" schools.","ok");loadImports();loadSchools()})};
+        td.appendChild(u);tr.appendChild(td);tb.appendChild(tr)});
+      if(!(r.data||[]).length){var tr=el("tr"),td=el("td","muted","No imports yet.");td.colSpan=5;tr.appendChild(td);tb.appendChild(tr)}
+    });
+  }
 
   /* ---------- preview access ---------- */
   function loadPreview(){

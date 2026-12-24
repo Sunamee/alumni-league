@@ -91,7 +91,9 @@ insert into public.sports (slug, name, sort) values
   ('track-field','Track & Field',7),('cross-country','Cross Country',8),
   ('wrestling','Wrestling',9),('swimming-diving','Swimming & Diving',10),
   ('tennis','Tennis',11),('golf','Golf',12),('beach-volleyball','Beach Volleyball',13),
-  ('lacrosse','Lacrosse',14)
+  ('lacrosse','Lacrosse',14),('gymnastics','Gymnastics',15),('field-hockey','Field Hockey',16),('ice-hockey','Ice Hockey',17),
+  ('cycling','Cycling',18),('archery','Archery',19),('judo','Judo',20),('boxing','Boxing',21),
+  ('mixed-martial-arts','Mixed Martial Arts',22),('badminton','Badminton',23)
 on conflict (slug) do nothing;
 
 create or replace function public.sport_slug_for(t text) returns text
@@ -165,6 +167,17 @@ create table if not exists public.athletes (
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
+-- profile details (added later; safe on existing databases)
+alter table public.athletes add column if not exists height_in int check (height_in between 48 and 96);
+alter table public.athletes add column if not exists weight_lb int check (weight_lb between 70 and 450);
+alter table public.athletes add column if not exists socials jsonb not null default '{}'::jsonb;
+-- where a record came from (shown on the profile) and which bulk import added it (for undo)
+alter table public.athletes add column if not exists sources jsonb not null default '[]'::jsonb;
+alter table public.athletes add column if not exists verification text;
+alter table public.athletes add column if not exists record_notes text;
+alter table public.athletes add column if not exists import_batch text;
+alter table public.schools  add column if not exists import_batch text;
+create index if not exists athletes_import_idx on public.athletes (import_batch) where import_batch is not null;
 create index if not exists athletes_school_idx on public.athletes (school_id, sport_slug);
 create index if not exists athletes_name_idx on public.athletes (lower(name));
 
@@ -177,6 +190,38 @@ create table if not exists public.awards (
   source_url text,
   unique (athlete_id, type, year)
 );
+
+-- Any number of photos and videos per athlete. Files live in the "media" bucket under athletes/;
+-- video links (YouTube, Vimeo, Hudl) are stored as addresses.
+create table if not exists public.athlete_photos (
+  id          uuid primary key default gen_random_uuid(),
+  athlete_id  uuid not null references public.athletes(id) on delete cascade,
+  image_path  text,
+  caption     text,
+  credit      text,
+  sort        int  not null default 0,
+  status      text not null default 'published' check (status in ('published','hidden')),
+  created_by  uuid,
+  created_at  timestamptz not null default now()
+);
+alter table public.athlete_photos add column if not exists media_type text not null default 'photo';
+alter table public.athlete_photos add column if not exists video_url text;
+alter table public.athlete_photos alter column image_path drop not null;
+alter table public.athlete_photos drop constraint if exists athlete_photos_image_path_check;
+alter table public.athlete_photos drop constraint if exists athlete_media_check;
+alter table public.athlete_photos add constraint athlete_media_check check (
+  (media_type in ('photo','video') and image_path ~ '^athletes/' and video_url is null) or
+  (media_type = 'link' and image_path is null and video_url ~ '^https://[^\s]+$' and length(video_url) <= 500));
+create index if not exists athlete_photos_athlete_idx on public.athlete_photos (athlete_id, sort, created_at);
+
+-- Which athletes appear in which team photo
+create table if not exists public.team_photo_athletes (
+  team_photo_id uuid not null references public.team_photos(id) on delete cascade,
+  athlete_id    uuid not null references public.athletes(id) on delete cascade,
+  created_at    timestamptz not null default now(),
+  primary key (team_photo_id, athlete_id)
+);
+create index if not exists team_photo_athletes_athlete_idx on public.team_photo_athletes (athlete_id);
 
 -- ---------- news -------------------------------------------------------
 create table if not exists public.news (
@@ -225,7 +270,7 @@ create table if not exists public.research_runs (
 
 create table if not exists public.submissions (
   id           uuid primary key default gen_random_uuid(),
-  kind         text not null check (kind in ('school','athlete','award','news','team_photo','correction','removal')),
+  kind         text not null,
   target_id    uuid,            -- existing record this updates, if any
   payload      jsonb not null,
   sources      jsonb not null default '[]'::jsonb,   -- [{url,title}]
@@ -243,6 +288,9 @@ create table if not exists public.submissions (
   created_at   timestamptz not null default now()
 );
 create index if not exists submissions_status_idx on public.submissions (status, created_at desc);
+alter table public.submissions drop constraint if exists submissions_kind_check;
+alter table public.submissions add constraint submissions_kind_check
+  check (kind in ('school','athlete','award','news','team_photo','athlete_photo','correction','removal'));
 
 -- Pages the scraper reads (school athletics news pages, RSS feeds). Admin managed.
 create table if not exists public.sources (
@@ -284,6 +332,8 @@ alter table public.sources       enable row level security;
 alter table public.research_runs enable row level security;
 alter table public.app_settings  enable row level security;
 alter table public.testers       enable row level security;
+alter table public.athlete_photos      enable row level security;
+alter table public.team_photo_athletes enable row level security;
 
 do $$
 declare t text;
@@ -314,6 +364,13 @@ create policy athletes_admin on public.athletes for all using (private.is_admin(
 create policy awards_read   on public.awards   for select using (private.is_admin() or (private.can_view() and exists (select 1 from public.athletes a where a.id = athlete_id and a.status = 'published')));
 create policy awards_admin  on public.awards   for all using (private.is_admin()) with check (private.is_admin());
 
+create policy aphotos_read  on public.athlete_photos for select using (private.is_admin() or (status = 'published' and private.can_view()
+  and exists (select 1 from public.athletes a where a.id = athlete_id and a.status = 'published')));
+create policy aphotos_admin on public.athlete_photos for all using (private.is_admin()) with check (private.is_admin());
+
+create policy tags_read     on public.team_photo_athletes for select using (private.can_view());
+create policy tags_admin    on public.team_photo_athletes for all using (private.is_admin()) with check (private.is_admin());
+
 create policy news_read     on public.news     for select using ((status = 'published' and private.can_view()) or private.is_admin());
 create policy news_admin    on public.news     for all using (private.is_admin()) with check (private.is_admin());
 
@@ -341,9 +398,10 @@ grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to service_role;
 grant all on all functions in schema public to service_role;
 grant select on public.sports, public.schools, public.teams, public.team_photos,
-                public.athletes, public.awards, public.news to anon, authenticated;
+                public.athletes, public.awards, public.news, public.athlete_photos, public.team_photo_athletes to anon, authenticated;
 grant insert, update, delete on public.sports, public.schools, public.teams, public.team_photos,
-                public.athletes, public.awards, public.news, public.sources to authenticated;
+                public.athletes, public.awards, public.news, public.sources,
+                public.athlete_photos, public.team_photo_athletes to authenticated;
 grant select on public.sources, public.research_runs, public.admins to authenticated;
 grant select, insert, update, delete on public.tickets to authenticated;
 grant select, insert on public.submissions to authenticated;
@@ -367,7 +425,16 @@ select a.id,
        a.pro_team                      as "proTeam",
        a.updated_at                    as "updatedAt",
        coalesce((select jsonb_agg(jsonb_build_object('type', w.type, 'year', w.year) order by w.year desc nulls last)
-                 from public.awards w where w.athlete_id = a.id), '[]'::jsonb) as awards
+                 from public.awards w where w.athlete_id = a.id), '[]'::jsonb) as awards,
+       a.bio,
+       (select ph.image_path from public.athlete_photos ph
+         where ph.athlete_id = a.id and ph.status = 'published' and ph.media_type = 'photo' order by ph.sort, ph.created_at limit 1) as "photoPath",
+       a.height_in                     as "heightIn",
+       a.weight_lb                     as "weightLb",
+       a.socials,
+       a.sources,
+       a.verification,
+       a.record_notes                  as "recordNotes"
 from public.athletes a
 left join public.schools s on s.id = a.school_id
 left join public.sports sp on sp.slug = a.sport_slug;
@@ -380,7 +447,10 @@ from public.news n left join public.schools s on s.id = n.school_id;
 
 create or replace view public.team_slides with (security_invoker = true) as
 select p.id, s.slug as school_slug, t.sport_slug, sp.name as sport, p.season_year, p.image_path,
-       p.caption, p.credit, p.source_url
+       p.caption, p.credit, p.source_url,
+       coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'name', a.name) order by a.name)
+                 from public.team_photo_athletes x join public.athletes a on a.id = x.athlete_id
+                 where x.team_photo_id = p.id and a.status = 'published'), '[]'::jsonb) as athletes
 from public.team_photos p
 join public.teams t on t.id = p.team_id
 join public.schools s on s.id = t.school_id
@@ -426,6 +496,17 @@ begin
   return v;
 end $$;
 
+-- Keep only known social networks with https addresses
+create or replace function private.clean_socials(p jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+  select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
+  from jsonb_each_text(case when jsonb_typeof(p) = 'object' then p else '{}'::jsonb end) e
+  where e.key in ('instagram','x','tiktok','youtube','hudl','facebook','website')
+    and e.value ~ '^https://[^\s<>"]+$' and length(e.value) <= 300
+$$;
+revoke all on function private.clean_socials(jsonb) from public;
+grant execute on function private.clean_socials(jsonb) to authenticated, service_role;
+
 -- Save an athlete and replace their awards. p uses the page's field names.
 create or replace function private.save_athlete(p_id uuid, p jsonb) returns uuid
 language plpgsql security definer set search_path = private, public as $$
@@ -434,17 +515,23 @@ begin
   perform require_admin();
   sch := resolve_school(p);
   if v is null then
-    insert into athletes (name, school_id, school_name, city, sport_slug, position, grad_year, path, college, college_level, pro_team, bio, created_by)
+    insert into athletes (name, school_id, school_name, city, sport_slug, position, grad_year, path, college, college_level, pro_team, bio,
+                          height_in, weight_lb, socials, created_by)
     values (trim(p->>'name'), sch, nullif(trim(p->>'school'),''), nullif(p->>'city',''), sport_slug_for(p->>'sport'),
             nullif(p->>'position',''), nullif(p->>'gradYear','')::int, nullif(p->>'path',''), nullif(p->>'college',''),
-            nullif(p->>'collegeLevel',''), nullif(p->>'proTeam',''), nullif(p->>'bio',''), auth.uid())
+            nullif(p->>'collegeLevel',''), nullif(p->>'proTeam',''), nullif(left(trim(p->>'bio'), 4000),''),
+            nullif(p->>'heightIn','')::int, nullif(p->>'weightLb','')::int, clean_socials(coalesce(p->'socials','{}'::jsonb)), auth.uid())
     returning id into v;
   else
     update athletes set name = coalesce(nullif(trim(p->>'name'),''), name), school_id = coalesce(sch, school_id),
       school_name = coalesce(nullif(trim(p->>'school'),''), school_name), city = nullif(p->>'city',''),
       sport_slug = coalesce(sport_slug_for(p->>'sport'), sport_slug), position = nullif(p->>'position',''),
       grad_year = nullif(p->>'gradYear','')::int, path = nullif(p->>'path',''), college = nullif(p->>'college',''),
-      college_level = nullif(p->>'collegeLevel',''), pro_team = coalesce(nullif(p->>'proTeam',''), pro_team)
+      college_level = nullif(p->>'collegeLevel',''), pro_team = coalesce(nullif(p->>'proTeam',''), pro_team),
+      bio = case when p ? 'bio' then nullif(left(trim(p->>'bio'), 4000), '') else bio end,
+      height_in = case when p ? 'heightIn' then nullif(p->>'heightIn','')::int else height_in end,
+      weight_lb = case when p ? 'weightLb' then nullif(p->>'weightLb','')::int else weight_lb end,
+      socials = case when p ? 'socials' then clean_socials(p->'socials') else socials end
     where id = v;
     if not found then raise exception 'athlete % not found', v; end if;
   end if;
@@ -527,6 +614,23 @@ begin
     values (tm, (p->>'season_year')::int, p->>'image_path', nullif(p->>'caption',''), nullif(p->>'credit',''),
             nullif(p->>'source_url',''), s.submitted_by)
     returning id into v;
+
+  elsif s.kind = 'athlete_photo' then
+    ath := coalesce(s.target_id, nullif(p->>'athlete_id','')::uuid);
+    if ath is null then raise exception 'athlete photo needs an athlete'; end if;
+    if coalesce(p->>'media_type','photo') = 'link' then
+      if coalesce(p->>'video_url','') !~ '^https://' then raise exception 'video link must start with https://'; end if;
+      insert into athlete_photos (athlete_id, media_type, video_url, caption, credit, sort, created_by)
+      values (ath, 'link', p->>'video_url', nullif(p->>'caption',''), nullif(p->>'credit',''),
+              coalesce((select max(sort) + 1 from athlete_photos where athlete_id = ath), 0), s.submitted_by)
+      returning id into v;
+    else
+      if coalesce(p->>'image_path','') !~ '^athletes/' then raise exception 'move the file into the media bucket (athletes/...) before approving'; end if;
+      insert into athlete_photos (athlete_id, media_type, image_path, caption, credit, sort, created_by)
+      values (ath, case when p->>'media_type' = 'video' then 'video' else 'photo' end, p->>'image_path', nullif(p->>'caption',''), nullif(p->>'credit',''),
+              coalesce((select max(sort) + 1 from athlete_photos where athlete_id = ath), 0), s.submitted_by)
+      returning id into v;
+    end if;
 
   elsif s.kind = 'correction' then
     if s.target_id is null then raise exception 'correction needs a target athlete'; end if;
@@ -611,6 +715,100 @@ grant execute on function private.site_access() to anon, authenticated, service_
 grant execute on function private.set_dev_lock(boolean), private.add_tester(text), private.remove_tester(uuid),
   private.list_testers() to authenticated, service_role;
 
+-- ---------- bulk import (admin page, Import tab) ---------------------
+-- p_rows: [{name, school, city, sport, position, gradYear, path, college, collegeLevel, proTeam, heightIn,
+--           weightLb, bio, allState:[years], allLeague:[years], honorableMention:[years], sources:[urls],
+--           verification, notes}]
+-- Existing athletes (same name, sport and school) are updated, filling in what's given; new ones are
+-- tagged with p_batch so the whole import can be undone.
+create or replace function private.import_athletes(p_batch text, p_rows jsonb) returns jsonb
+language plpgsql security definer set search_path = private, public as $$
+declare r jsonb; sch uuid; sp text; aid uuid; t text; y jsonb; yr int; ins int := 0; upd int := 0; bad int := 0; newsch int := 0; errs jsonb := '[]'::jsonb;
+begin
+  perform require_admin();
+  if coalesce(p_batch, '') = '' then raise exception 'an import needs a batch name'; end if;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    begin
+      if coalesce(trim(r->>'name'), '') = '' or coalesce(trim(r->>'school'), '') = '' or coalesce(trim(r->>'sport'), '') = '' then
+        raise exception 'name, school and sport are required';
+      end if;
+      if nullif(r->>'gradYear','')::int > extract(year from now())::int then raise exception 'graduation year is in the future'; end if;
+      sp := sport_slug_for(r->>'sport');
+      if sp is null then
+        insert into sports (slug, name, sort) values (slugify(r->>'sport'), trim(r->>'sport'), 100) on conflict do nothing;
+        sp := sport_slug_for(r->>'sport');
+      end if;
+      select id into sch from schools where slug = slugify(r->>'school');
+      if sch is null then
+        insert into schools (slug, name, city, import_batch) values (slugify(r->>'school'), trim(r->>'school'), nullif(trim(r->>'city'),''), p_batch)
+        returning id into sch;
+        newsch := newsch + 1;
+      end if;
+      select id into aid from athletes where school_id = sch and sport_slug = sp and lower(name) = lower(trim(r->>'name')) limit 1;
+      if aid is null then
+        insert into athletes (name, school_id, school_name, city, sport_slug, position, grad_year, path, college, college_level, pro_team,
+                              bio, height_in, weight_lb, sources, verification, record_notes, import_batch, created_by)
+        values (trim(r->>'name'), sch, trim(r->>'school'), nullif(trim(r->>'city'),''), sp, nullif(trim(r->>'position'),''),
+                nullif(r->>'gradYear','')::int, nullif(r->>'path',''), nullif(trim(r->>'college'),''), nullif(r->>'collegeLevel',''),
+                nullif(left(trim(r->>'proTeam'),90),''), nullif(left(trim(r->>'bio'),4000),''), nullif(r->>'heightIn','')::int,
+                nullif(r->>'weightLb','')::int,
+                coalesce((select jsonb_agg(u) from jsonb_array_elements_text(coalesce(r->'sources','[]'::jsonb)) u where u ~ '^https://[^\s<>"]+$'), '[]'::jsonb),
+                nullif(left(trim(r->>'verification'),300),''), nullif(left(trim(r->>'notes'),300),''), p_batch, auth.uid())
+        returning id into aid;
+        ins := ins + 1;
+      else
+        update athletes set
+          city = coalesce(nullif(trim(r->>'city'),''), city), position = coalesce(nullif(trim(r->>'position'),''), position),
+          grad_year = coalesce(nullif(r->>'gradYear','')::int, grad_year), path = coalesce(nullif(r->>'path',''), path),
+          college = coalesce(nullif(trim(r->>'college'),''), college), college_level = coalesce(nullif(r->>'collegeLevel',''), college_level),
+          pro_team = coalesce(nullif(left(trim(r->>'proTeam'),90),''), pro_team), bio = coalesce(nullif(left(trim(r->>'bio'),4000),''), bio),
+          height_in = coalesce(nullif(r->>'heightIn','')::int, height_in), weight_lb = coalesce(nullif(r->>'weightLb','')::int, weight_lb),
+          sources = case when jsonb_array_length(coalesce(r->'sources','[]'::jsonb)) > 0 then
+            coalesce((select jsonb_agg(distinct u) from (select jsonb_array_elements_text(sources) u union select jsonb_array_elements_text(r->'sources')) x
+                      where u ~ '^https://[^\s<>"]+$'), '[]'::jsonb) else sources end,
+          verification = coalesce(nullif(left(trim(r->>'verification'),300),''), verification),
+          record_notes = coalesce(nullif(left(trim(r->>'notes'),300),''), record_notes)
+        where id = aid;
+        upd := upd + 1;
+      end if;
+      foreach t in array array['All-State','All-League','Honorable Mention'] loop
+        for y in select * from jsonb_array_elements(coalesce(r->(case t when 'All-State' then 'allState' when 'All-League' then 'allLeague' else 'honorableMention' end), '[]'::jsonb)) loop
+          yr := nullif(y #>> '{}', '')::int;
+          if not exists (select 1 from awards where athlete_id = aid and type = t and year is not distinct from yr) then
+            insert into awards (athlete_id, type, year) values (aid, t, yr);
+          end if;
+        end loop;
+      end loop;
+    exception when others then
+      bad := bad + 1;
+      if jsonb_array_length(errs) < 50 then errs := errs || jsonb_build_object('name', r->>'name', 'error', sqlerrm); end if;
+    end;
+  end loop;
+  return jsonb_build_object('added', ins, 'updated', upd, 'failed', bad, 'schools_added', newsch, 'errors', errs);
+end $$;
+
+create or replace function private.list_imports()
+returns table (batch text, athletes bigint, schools bigint, started timestamptz)
+language plpgsql stable security definer set search_path = private, public as $$
+begin
+  perform require_admin();
+  return query select a.import_batch, count(*), (select count(*) from schools s where s.import_batch = a.import_batch), min(a.created_at)
+    from athletes a where a.import_batch is not null group by a.import_batch order by min(a.created_at) desc;
+end $$;
+
+create or replace function private.undo_import(p_batch text) returns jsonb
+language plpgsql security definer set search_path = private, public as $$
+declare na int; ns int;
+begin
+  perform require_admin();
+  delete from athletes where import_batch = p_batch; get diagnostics na = row_count;
+  delete from schools s where s.import_batch = p_batch and not exists (select 1 from athletes a where a.school_id = s.id)
+    and not exists (select 1 from teams t where t.school_id = s.id); get diagnostics ns = row_count;
+  return jsonb_build_object('athletes_removed', na, 'schools_removed', ns);
+end $$;
+revoke all on function private.import_athletes(text, jsonb), private.list_imports(), private.undo_import(text) from public, anon;
+grant execute on function private.import_athletes(text, jsonb), private.list_imports(), private.undo_import(text) to authenticated, service_role;
+
 revoke all on function private.save_athlete(uuid, jsonb), private.save_news(uuid, jsonb),
   private.approve_submission(uuid, jsonb), private.reject_submission(uuid, text), private.approve_run(uuid, text),
   private.resolve_school(jsonb), private.require_admin() from public, anon;
@@ -643,6 +841,15 @@ language sql security invoker set search_path = '' as $$ select private.remove_t
 create or replace function public.list_testers()
 returns table (user_id uuid, email text, added_at timestamptz, confirmed boolean, last_sign_in timestamptz)
 language sql stable security invoker set search_path = '' as $$ select * from private.list_testers() $$;
+create or replace function public.import_athletes(p_batch text, p_rows jsonb) returns jsonb
+language sql security invoker set search_path = '' as $$ select private.import_athletes(p_batch, p_rows) $$;
+create or replace function public.list_imports()
+returns table (batch text, athletes bigint, schools bigint, started timestamptz)
+language sql stable security invoker set search_path = '' as $$ select * from private.list_imports() $$;
+create or replace function public.undo_import(p_batch text) returns jsonb
+language sql security invoker set search_path = '' as $$ select private.undo_import(p_batch) $$;
+revoke all on function public.import_athletes(text, jsonb), public.list_imports(), public.undo_import(text) from public, anon;
+grant execute on function public.import_athletes(text, jsonb), public.list_imports(), public.undo_import(text) to authenticated;
 revoke all on function public.set_dev_lock(boolean), public.add_tester(text), public.remove_tester(uuid), public.list_testers() from public, anon;
 grant execute on function public.set_dev_lock(boolean), public.add_tester(text), public.remove_tester(uuid), public.list_testers() to authenticated;
 grant execute on function public.site_access() to anon, authenticated;

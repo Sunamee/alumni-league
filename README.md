@@ -20,6 +20,23 @@ The site starts **locked**. Until you open it, visitors see a "Private preview" 
 - **To launch:** on `admin.html`, go to **Preview access → Open the site to everyone**. You can lock it again the same way.
 - **What the lock doesn't hide:** the site's HTML, styles and scripts are public files on GitHub Pages, and so is the repository if it's public. They contain the design and the publishable key, but no records. Photos in the public `media` bucket can be opened by anyone who has a photo's exact address. The addresses are long and hard to guess, and they're never shown to locked-out visitors.
 
+## Athlete profiles
+Every athlete has a profile page, reached from the Alumni Database, the Awards and College Bound lists, and school pages. A profile can hold:
+- a bio, height, weight and social media links (Instagram, X, TikTok, YouTube, Hudl, website)
+- any number of photos and videos: uploaded files (videos up to 50 MB) and YouTube, Vimeo or Hudl links
+- team photos: profiles automatically show the school's team photos from the athlete's last four high school seasons; admins can also tag athletes in any team photo with **Tag athletes** on the slideshow
+- the record's sources and how it was verified (from imports)
+
+Admins' additions go live right away; everyone else's wait in the review queue.
+
+## Bulk import
+On `admin.html`, the **Import** tab loads a CSV in the format of `supabase/athletes-import-template.csv`:
+1. It checks the file first and lists anything it had to skip.
+2. It then imports in batches. Existing athletes (same name, sport and school) are updated rather than duplicated, and missing schools are created.
+3. Every import can be undone from the same tab.
+
+`build/clean_all_time_sheet.py` converts the "Arizona High School Athletes All Time" sheet into that format.
+
 ## How updates happen
 
 All three sources feed one **review queue**. An admin approves or rejects each item on `admin.html`, and can edit it first.

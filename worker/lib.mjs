@@ -3,8 +3,10 @@
 import { createHash } from "node:crypto";
 
 export const SPORTS = ["Basketball", "Football", "Baseball", "Softball", "Soccer", "Volleyball", "Track & Field", "Cross Country",
-  "Wrestling", "Swimming & Diving", "Tennis", "Golf", "Beach Volleyball", "Lacrosse"];
-export const LEVELS = ["NCAA Division I", "NCAA Division II", "NCAA Division III", "NAIA", "NJCAA (Junior College)", "Professional", "Not playing in college"];
+  "Wrestling", "Swimming & Diving", "Tennis", "Golf", "Beach Volleyball", "Lacrosse", "Gymnastics", "Field Hockey", "Ice Hockey",
+  "Cycling", "Archery", "Judo", "Boxing", "Mixed Martial Arts", "Badminton"];
+export const LEVELS = ["NCAA Division I", "NCAA Division II", "NCAA Division III", "NCAA (division not listed)", "NAIA", "NJCAA (Junior College)",
+  "College (level not listed)", "Professional", "Not playing in college"];
 export const CONFERENCES = ["6A", "5A", "4A", "3A", "2A", "1A"];
 
 export function slugify(t) {

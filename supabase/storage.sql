@@ -1,12 +1,12 @@
 -- =====================================================================
--- Alumni League Arizona: photo storage. Run after schema.sql.
+-- Alumni League Arizona: photo and video storage (files up to 50 MB). Run after schema.sql.
 --   media  (public)  approved photos: news/..., teams/..., logos/...
 --   inbox  (private) photos people submit, waiting for review: <user id>/...
 -- =====================================================================
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('media', 'media', true, 8388608, array['image/jpeg','image/png','image/webp']),
-       ('inbox', 'inbox', false, 8388608, array['image/jpeg','image/png','image/webp'])
+values ('media', 'media', true, 52428800, array['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime']),
+       ('inbox', 'inbox', false, 52428800, array['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
