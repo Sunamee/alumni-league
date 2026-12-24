@@ -1,0 +1,18 @@
+{
+  "name": "alumni-league-worker",
+  "private": true,
+  "type": "module",
+  "description": "Weekly AI research for Alumni League Arizona: finds schools, alumni honors, college and pro athletes, and queues them for admin review.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "discover": "node research.mjs discover-schools",
+    "research": "node research.mjs research",
+    "sources": "node research.mjs sources",
+    "weekly": "node research.mjs weekly",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@supabase/supabase-js": "^2.121.0"
+  }
+}

@@ -1,0 +1,98 @@
+# Alumni League Arizona
+
+A public website for Arizona high school alumni athletics, backed by a real database. AI does most of the updating, and nothing goes live until an admin approves it.
+
+| Folder | What it is |
+|---|---|
+| `site/` | The public website (`index.html`), the admin review page (`admin.html`), and `config.js` for your keys |
+| `supabase/` | The database: `schema.sql` (tables, access rules, approval functions) and `storage.sql` (photo storage) |
+| `worker/` | The AI research worker: finds schools, alumni honors, college and pro athletes, and news |
+| `.github/workflows/` | Runs the AI research every Monday, and deploys the site to GitHub Pages |
+| `build/` | The script that made `site/index.html` from the Claude prototype (you don't need it to run the site) |
+
+## How updates happen
+
+All three sources feed one **review queue**. An admin approves or rejects each item on `admin.html`, and can edit it first.
+
+1. **AI research (weekly).** Every Monday the worker picks the next 25 schools (configurable) and asks Claude, with web search, for graduated alumni who earned All-State, All-League (All-Region) or Honorable Mention honors, played in college or turned pro, plus recent alumni news. The worker compares what it finds with the database, so the queue only gets *new* athletes, *new* honors and *changed* colleges or pro teams. All 270-odd schools are covered every 11 weeks or so.
+2. **Page reading (weekly).** On the admin **Sources** tab you list pages you have permission to read, such as school athletics news pages, booster pages and RSS feeds. The worker checks `robots.txt`, reads each page, skips pages that haven't changed, and queues what it finds.
+3. **Visitors (any time).** Visitors with an account (email and password) can add an athlete, suggest a correction, request a removal, post a story or send a team photo for any school, sport and season. Every one of these needs an admin's approval before it appears.
+
+Safeguards built into the worker and the database:
+- **Alumni only.** Anyone with a graduation year after the current year is dropped, so current students never appear.
+- **Real sources.** Each AI item must cite a page that the search actually returned. Made-up links are discarded before they reach the queue.
+- **Athletic facts only.** No contact details, family, health or discipline.
+- **No repeats.** Every suggestion has a fingerprint, so the AI never suggests the same thing twice, even after a rejection.
+- **Admins only.** Only admins can publish. Visitors' photos sit in a private inbox until they're approved.
+- **Removals.** Approving a removal request hides the athlete right away.
+
+## Setup (about 45 minutes)
+
+### 1. Create the database
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it. Then do the same with `supabase/storage.sql`.
+3. Go to **Authentication → URL Configuration**. Set **Site URL** to your site's address (e.g. `https://alumnileagueaz.com`) and add it to **Redirect URLs**, along with `https://alumnileagueaz.com/admin.html`. Confirmation and password-reset emails link back to these.
+4. Set up password accounts under **Authentication → Sign In / Providers → Email**:
+   - Keep **Email** turned on.
+   - Keep **Confirm email** turned on, so nobody can submit from an address they don't own.
+   - Set the **minimum password length** to at least 10. The site asks for 10.
+   - If your plan offers **leaked password protection**, turn it on.
+5. Supabase's built-in email is meant for testing and sends only a few emails an hour, and every new account and password reset sends one. Before launch, connect your own email service under **Authentication → Emails → SMTP Settings**.
+
+### 2. Connect the website
+1. In Supabase go to **Project Settings → API Keys**. Copy the **publishable key** (`sb_publishable_…`) into `site/config.js` as `supabaseAnonKey`, and the **Project URL** (Project Settings → Data API) as `supabaseUrl`. The publishable key is safe to publish, because the access rules protect your data. **Never put a secret key (`sb_secret_…`) in the site.**
+2. Put this whole folder in a GitHub repository and push it to `main`.
+3. In the repository go to **Settings → Pages** and set **Source** to **GitHub Actions**. The **Deploy site** workflow publishes `site/` every time it changes. To use your own domain, add it under **Settings → Pages → Custom domain** and point your DNS at GitHub (the same steps you used for sunamee.com).
+
+### 3. Make yourself an admin
+1. On your site, select **Sign in**, then **Create an account**. Confirm your email from the message you get.
+2. Open `https://your-site/admin.html` and sign in with that email and password.
+3. The page shows a line of SQL with your account id. Run it in the Supabase SQL editor. It looks like this:
+   `insert into admins (user_id, email) values ('…your id…', 'you@example.com');`
+4. Reload `admin.html`. You'll see the review queue. Add other admins the same way. Anyone else who signs in can only send things for review.
+
+### 4. Turn on the AI research
+1. Get an API key at [console.anthropic.com](https://console.anthropic.com). Web search must be enabled for your organization there.
+2. In the GitHub repository go to **Settings → Secrets and variables → Actions** and add three **secrets**:
+   - `SUPABASE_URL`: your Project URL
+   - `SUPABASE_SECRET_KEY`: a secret key (`sb_secret_…`) from Project Settings → API Keys. It bypasses the access rules, so keep it only here.
+   - `ANTHROPIC_API_KEY`
+3. Optional **variables** on the same page:
+   - `BATCH_SCHOOLS`: schools per week, default 25
+   - `MAX_SEARCHES`: web searches per school, default 8
+   - `MODEL`: default `claude-sonnet-5-5`
+   - `SITE_URL`: shown in the page reader's user agent
+4. Open **Actions → AI research → Run workflow**, choose **discover-schools** and run it. This finds the AIA member schools, conference by conference.
+5. On `admin.html` the schools appear with an **Approve all** button. Spot-check a few, then approve. The school directory and school pages fill in.
+6. From then on, the **weekly** job runs every Monday by itself. Run **discover-schools** again each summer to pick up new schools.
+
+### 5. Team photos
+Each school page has sport tabs and a slideshow that moves through that team's photos season by season. Photos come from:
+- **Admins:** use **Submit a team photo** or **+ Add a season** on the school page. Admin photos go live right away.
+- **Coaches, parents and alumni:** they use the same buttons. Their photos wait in the queue with a permission checkbox.
+
+The AI does not copy photos from other websites, because team photos belong to their photographers and schools. Ask schools and booster clubs for their archives instead.
+
+## Costs and usage
+- **Supabase:** the free plan is enough to start. Check Supabase's pricing page for its current limits on database size, photo storage and monthly users.
+- **Claude API:** you pay per token and per web search. Every run's searches and tokens are logged on the admin **AI runs** tab. To control cost, change `BATCH_SCHOOLS`, `MAX_SEARCHES` or `MODEL`. Run a small batch first (Run workflow, batch `3`) to see the cost per school.
+
+## Good practice for a public site about real people
+- Accounts are only for sending things for review: visitors never need an account to browse. Each submission is tied to the account that sent it (the `submitted_by` column), so admins can follow up or deal with abuse. Visitors never see anyone else's account.
+- Publish a short privacy page and a contact address for corrections and removals. Act on removal requests quickly.
+- Only list pages on the Sources tab whose terms allow automated reading. Don't add MaxPreps, Hudl or similar sites unless you have their permission. The AI research reads public search results and links to them instead.
+- Keep a person approving AI items, especially early on, while you learn how reliable each kind is.
+
+## Testing
+- `cd worker && npm install && npm test` runs the worker's cleaning and matching tests.
+- Before delivery, everything was also tested end to end on a local Postgres with PostgREST and a stand-in Claude API:
+  - access rules for anonymous visitors, signed-in fans and admins
+  - accounts: create an account, confirm the email first, wrong password, password reset, sign in, and choosing a new password from the reset email
+  - forms ask for sign-in before they open, so nothing typed is lost
+  - school discovery, then bulk approval
+  - weekly research, with current students and made-up links dropped and no duplicates on repeat runs
+  - a visitor's submission, then admin approval, then the record showing on the public site
+  - school pages and the team photo slideshow
+
+## Example mode
+With `config.js` left blank, the site runs on clearly labeled example athletes, stories and schools, so you can preview the design. After the database is connected, examples show only while it's empty. Set `showExamples: false` to turn them off completely.

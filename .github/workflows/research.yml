@@ -1,0 +1,50 @@
+name: AI research
+
+on:
+  schedule:
+    - cron: "17 13 * * 1"   # Mondays at 6:17 AM Arizona time (13:17 UTC; Arizona has no daylight saving)
+  workflow_dispatch:
+    inputs:
+      job:
+        description: What to run
+        type: choice
+        options: [weekly, research, sources, discover-schools]
+        default: weekly
+      batch:
+        description: Schools to research in this run
+        default: "25"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Run research
+        run: node research.mjs "$JOB"
+        env:
+          JOB: ${{ inputs.job || 'weekly' }}
+          BATCH_SCHOOLS: ${{ inputs.batch || vars.BATCH_SCHOOLS || '25' }}
+          MODEL: ${{ vars.MODEL }}
+          MAX_SEARCHES: ${{ vars.MAX_SEARCHES }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

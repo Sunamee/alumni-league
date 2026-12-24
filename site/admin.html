@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Alumni League Arizona</title>
+<style>
+:root{--bg:#F4F5F7;--raised:#FFFFFF;--ink:#0E1B33;--muted:#5A6478;--line:#DDE1E8;--copper:#C0682C;--red:#C8322B;--sage:#2F7D57;--blue:#13336B;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#0A1322;--raised:#15233B;--ink:#EDF1F7;--muted:#A3AEC2;--line:#26354F;--copper:#E08A4C;--red:#E2625C;--sage:#7CC09B;--blue:#7FA4E8;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 var(--f-body);background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1;font-weight:800}
+a{color:var(--copper)}
+.top{background:#16181B;color:#FFFFFF}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:58px}
+.top h1{font-size:24px;text-transform:uppercase;letter-spacing:.01em}
+.top nav{display:flex;gap:2px;margin-left:12px}
+.top nav button{font:inherit;font-weight:700;font-size:14px;color:#E4E7EB;background:none;border:0;padding:19px 12px 16px;border-bottom:3px solid transparent;cursor:pointer}
+.top nav button.on{color:#FFFFFF;border-bottom-color:#E0312B}
+.top .who{margin-left:auto;font-size:13px;color:#AEB4BD;display:flex;gap:10px;align-items:center}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+main.wrap{padding-top:24px;padding-bottom:60px;display:grid;gap:18px}
+.btn{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border-radius:10px;padding:9px 16px;border:1px solid var(--line);background:var(--raised);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--copper);border-color:var(--copper);color:#FFFFFF}
+.btn.ok{background:var(--sage);border-color:var(--sage);color:#FFFFFF}
+.btn.small{padding:6px 11px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn.dark{background:transparent;color:#FFFFFF;border-color:#3A3E44}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+label{display:grid;gap:5px;font-size:13px;font-weight:700}
+input,select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;min-height:160px;resize:vertical}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.bar label{flex:0 1 200px}
+.muted{color:var(--muted)}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:10px}
+.item-h{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.ai{background:#E9F0FF;border-color:#BFD0F5;color:#153C8A}
+.chip.scrape{background:#F2ECFF;border-color:#D7C8F7;color:#4A2C8C}
+.chip.user{background:#FFF1E6;border-color:#F3CDB0;color:#8A3E0F}
+@media (prefers-color-scheme: dark){.chip.ai,.chip.scrape,.chip.user{background:transparent;color:var(--ink)}}
+.item-h b{font-size:16px}
+.item-h .when{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.srcs{display:flex;flex-direction:column;gap:2px;font-size:13px;margin:0;padding-left:18px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 18px;font-size:13.5px;margin:0}
+.fields div{display:flex;gap:6px;min-width:0}
+.fields dt{color:var(--muted);flex:none}
+.fields dd{margin:0;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.preview{max-width:360px;max-height:220px;border-radius:10px;border:1px solid var(--line);object-fit:cover}
+.msg{font-size:13.5px;font-weight:600;min-height:1.2em}
+.msg.err{color:var(--red)}.msg.ok{color:var(--sage)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stats span{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.stats b{font-family:var(--f-display);font-size:22px;margin-right:4px}
+table{width:100%;border-collapse:collapse;background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.gate{max-width:440px;margin:60px auto}
+#bulk:empty,#qMsg:empty{display:none}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="al-backend.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Alumni League · Admin</h1>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button></nav>
+  <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
+</div></header>
+
+<main class="wrap">
+  <section class="card gate" id="gate">
+    <h2 style="font-size:32px;text-transform:uppercase">Admin sign in</h2>
+    <p class="muted" id="gateText" style="margin:0">Loading…</p>
+    <div class="acts" id="signBox" hidden><button class="btn primary" type="button" id="signIn">Sign in</button></div>
+    <p class="msg" id="gateMsg" aria-live="polite"></p>
+  </section>
+
+  <!-- QUEUE -->
+  <section id="t-queue" hidden style="display:grid;gap:14px">
+    <div class="stats" id="qStats"></div>
+    <div class="bar">
+      <label for="fKind">Type<select id="fKind"><option value="">All types</option><option value="school">Schools</option><option value="athlete">Athletes</option><option value="award">Awards</option><option value="team_photo">Team photos</option><option value="news">News</option><option value="correction">Corrections</option><option value="removal">Removal requests</option></select></label>
+      <label for="fOrigin">From<select id="fOrigin"><option value="">Everyone</option><option value="ai_research">AI research</option><option value="scrape">Scraped pages</option><option value="user">Site visitors</option></select></label>
+      <label for="fStatus">Status<select id="fStatus"><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+      <button class="btn" type="button" id="reload">Refresh</button>
+    </div>
+    <div id="bulk"></div>
+    <p class="msg" id="qMsg" aria-live="polite"></p>
+    <div id="qList" style="display:grid;gap:12px"></div>
+    <button class="btn" type="button" id="more" hidden>Load more</button>
+  </section>
+
+  <!-- SOURCES -->
+  <section id="t-sources" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Pages the AI reads each week</h2>
+      <p class="muted" style="margin:0">Add school athletics news pages, booster club pages or RSS feeds that you have permission to read. The worker checks robots.txt, reads each page once a week and queues anything new it finds. Don't add pages whose terms forbid automated reading.</p>
+      <form class="bar" id="srcForm">
+        <label style="flex:2 1 320px">Page address<input id="srcUrl" type="url" placeholder="https://school.org/athletics/news" required></label>
+        <label>Type<select id="srcKind"><option value="news_page">News page</option><option value="rss">RSS feed</option><option value="roster">Roster or honors page</option><option value="other">Other</option></select></label>
+        <label>School (optional)<input id="srcSchool" list="schoolSlugs" placeholder="school name"></label>
+        <button class="btn primary" type="submit">Add page</button>
+      </form>
+      <datalist id="schoolSlugs"></datalist>
+      <p class="msg" id="srcMsg" aria-live="polite"></p>
+    </div>
+    <table><thead><tr><th>Page</th><th>Type</th><th>School</th><th>Last read</th><th>Active</th><th></th></tr></thead><tbody id="srcRows"></tbody></table>
+  </section>
+
+  <!-- RUNS -->
+  <section id="t-runs" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">AI research runs</h2>
+      <p class="muted" style="margin:0">The worker runs every Monday on GitHub Actions. To run it now, open your repository's <b>Actions</b> tab, choose <b>AI research</b>, and select <b>Run workflow</b>.</p>
+      <p id="ghLink" hidden style="margin:0"></p>
+    </div>
+    <table><thead><tr><th>Started</th><th>Job</th><th>Schools</th><th>Queued</th><th>Searches</th><th>Tokens in / out</th><th>Result</th></tr></thead><tbody id="runRows"></tbody></table>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function msg(id,t,k){var m=$(id);m.textContent=t||"";m.className="msg"+(k?" "+k:"")}
+  var cfg=window.AL_CONFIG||{};
+  if(!window.AL||AL.demo||!AL.sb){$("gateText").textContent="The database isn't connected. Fill in config.js with your Supabase project address and anon key.";return}
+  var sb=AL.sb;
+  var session=null,PAGE=25,shown=0,schools=[];
+  var KIND={school:"School",athlete:"Athlete",award:"Award",team_photo:"Team photo",news:"News story",correction:"Correction",removal:"Removal request"};
+  var ORIGIN={ai_research:["AI research","ai"],scrape:["Scraped page","scrape"],user:["Site visitor","user"]};
+
+  $("signIn").onclick=function(){AL.openSignIn("Sign in with your admin account's email and password.")};
+  AL.ready.then(function(){
+    session=AL.session;
+    if(!session){$("gateText").textContent="Sign in with your admin account's email and password.";$("signBox").hidden=false;return}
+    $("who").textContent=session.user.email||"";$("signOut").hidden=false;
+    return Promise.resolve({data:AL.isAdmin}).then(function(x){
+      if(x.data!==true){$("gateText").textContent="";var p=$("gateText");p.appendChild(document.createTextNode("This account isn't an admin yet. An existing admin, or you in the Supabase SQL editor, can add it with: "));p.appendChild(el("code",null,"insert into admins (user_id, email) values ('"+session.user.id+"', '"+(session.user.email||"").replace(/'/g,"")+"');"));return}
+      $("gate").hidden=true;$("tabs").hidden=false;show("queue");loadSchools();
+    });
+  });
+  $("signOut").onclick=function(){sb.auth.signOut()};
+
+  /* ---------- tabs ---------- */
+  function show(t){["queue","sources","runs"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns()}
+  [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){show(b.getAttribute("data-tab"))}});
+  function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
+
+  /* ---------- queue ---------- */
+  ["fKind","fOrigin","fStatus"].forEach(function(id){$(id).onchange=function(){loadQueue(true)}});
+  $("reload").onclick=function(){loadQueue(true)};
+  $("more").onclick=function(){loadQueue(false)};
+  function loadStats(){
+    sb.from("submissions").select("kind,origin,run_id").eq("status","pending").limit(5000).then(function(r){
+      var rows=r.data||[],by={},runs={};rows.forEach(function(x){by[x.kind]=(by[x.kind]||0)+1;if(x.run_id&&x.kind==="school")runs[x.run_id]=(runs[x.run_id]||0)+1});
+      var st=$("qStats");st.textContent="";var t=el("span");t.appendChild(el("b",null,String(rows.length)));t.appendChild(document.createTextNode("waiting"));st.appendChild(t);
+      Object.keys(by).forEach(function(k){var s=el("span");s.appendChild(el("b",null,String(by[k])));s.appendChild(document.createTextNode(KIND[k]||k));st.appendChild(s)});
+      var bulk=$("bulk");bulk.textContent="";
+      Object.keys(runs).forEach(function(id){
+        var c=el("div","card"),h=el("div","acts");h.appendChild(el("span",null,runs[id]+" schools found by one AI run are waiting. Spot-check a few below, then approve them together."));
+        var b=el("button","btn ok small","Approve all "+runs[id]+" schools");b.type="button";
+        b.onclick=function(){b.disabled=true;sb.rpc("approve_run",{p_run:id,p_kind:"school"}).then(function(x){if(x.error){msg("qMsg",x.error.message,"err");b.disabled=false;return}msg("qMsg","Approved "+x.data.approved+" schools"+(x.data.failed?", "+x.data.failed+" couldn't be applied":"")+".","ok");loadSchools();loadQueue(true)})};
+        h.appendChild(b);c.appendChild(h);bulk.appendChild(c);
+      });
+    });
+  }
+  function loadQueue(reset){
+    if(reset){shown=0;$("qList").textContent="";loadStats()}
+    var q=sb.from("submissions").select("*").eq("status",$("fStatus").value).order("created_at",{ascending:$("fStatus").value==="pending"}).range(shown,shown+PAGE-1);
+    if($("fKind").value)q=q.eq("kind",$("fKind").value);
+    if($("fOrigin").value)q=q.eq("origin",$("fOrigin").value);
+    q.then(function(r){
+      if(r.error){msg("qMsg","Couldn't load the queue: "+r.error.message,"err");return}
+      var rows=r.data||[];shown+=rows.length;$("more").hidden=rows.length<PAGE;
+      if(!shown){$("qList").appendChild(el("p","muted","Nothing here."));return}
+      rows.forEach(function(s){$("qList").appendChild(item(s))});
+    });
+  }
+  var SHOW={school:["name","city","conference","region","mascot","colors","website"],athlete:["name","school","sport","position","gradYear","path","college","collegeLevel","proTeam"],
+    correction:["name","school","sport","gradYear","path","college","collegeLevel","proTeam"],award:["athlete","type","year"],team_photo:["school","sport","season_year","caption","credit"],
+    news:["title","cat","date","summary"],removal:["reason"]};
+  function item(s){
+    var c=el("article","card"),h=el("div","item-h"),o=ORIGIN[s.origin]||[s.origin,""];
+    h.appendChild(el("span","chip",KIND[s.kind]||s.kind));h.appendChild(el("span","chip "+o[1],o[0]));
+    if(s.confidence!=null)h.appendChild(el("span","chip","Confidence "+Math.round(s.confidence*100)+"%"));
+    h.appendChild(el("b",null,s.summary||s.payload.name||s.payload.title||""));
+    h.appendChild(el("span","when",new Date(s.created_at).toLocaleString()));c.appendChild(h);
+    var p=s.payload||{},dl=el("dl","fields");
+    (SHOW[s.kind]||Object.keys(p)).forEach(function(k){if(p[k]==null||p[k]==="")return;var d=el("div");d.appendChild(el("dt",null,k));d.appendChild(el("dd",null,typeof p[k]==="object"?JSON.stringify(p[k]):String(p[k])));dl.appendChild(d)});
+    if(Array.isArray(p.awards)&&p.awards.length){var d=el("div");d.appendChild(el("dt",null,"awards"));d.appendChild(el("dd",null,p.awards.map(function(w){return w.type+" "+(w.year||"")}).join(", ")));dl.appendChild(d)}
+    c.appendChild(dl);
+    if(p.evidence)c.appendChild(el("p","muted",p.evidence));
+    var srcs=(s.sources||[]).filter(function(x){return x&&/^https:\/\//.test(x.url||"")});
+    if(srcs.length){var ul=el("ul","srcs");srcs.slice(0,6).forEach(function(x){var li=el("li"),a=el("a",null,x.title||x.url);a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";li.appendChild(a);ul.appendChild(li)});c.appendChild(ul)}
+    else if(s.origin!=="user")c.appendChild(el("p","muted","No source links. Check this one carefully."));
+    var img=photoPath(s);
+    if(img){var im=el("img","preview");im.alt="Submitted photo";c.appendChild(im);
+      (/^(news|teams)\//.test(img)?Promise.resolve({data:{signedUrl:sb.storage.from("media").getPublicUrl(img).data.publicUrl}}):sb.storage.from("inbox").createSignedUrl(img,600)).then(function(r){if(r.data)im.src=r.data.signedUrl})}
+    if(s.status!=="pending"){c.appendChild(el("p","muted",(s.status==="approved"?"Approved":"Rejected")+(s.reviewed_at?" "+new Date(s.reviewed_at).toLocaleString():"")+(s.review_note?" · "+s.review_note:"")));return c}
+    var ed=el("textarea");ed.hidden=true;ed.value=JSON.stringify(p,null,2);ed.setAttribute("aria-label","Edit before approving");c.appendChild(ed);
+    var acts=el("div","acts"),m=el("span","msg");
+    var ok=el("button","btn ok small","Approve");ok.type="button";
+    var edit=el("button","btn small","Edit first");edit.type="button";edit.onclick=function(){ed.hidden=!ed.hidden;edit.textContent=ed.hidden?"Edit first":"Hide editor"};
+    var no=el("button","btn small ghost","Reject");no.type="button";
+    ok.onclick=function(){
+      var payload=null;if(!ed.hidden){try{payload=JSON.parse(ed.value)}catch(e){m.className="msg err";m.textContent="That isn't valid JSON.";return}}
+      ok.disabled=no.disabled=true;m.className="msg";m.textContent="Applying…";
+      approve(s,payload||p).then(function(){c.remove();loadStats()}).catch(function(err){m.className="msg err";m.textContent=(err&&err.message)||"Couldn't apply this.";ok.disabled=no.disabled=false});
+    };
+    no.onclick=function(){var note=prompt("Reason (optional, only admins see it):")||null;ok.disabled=no.disabled=true;
+      sb.rpc("reject_submission",{p_id:s.id,p_note:note}).then(function(r){if(r.error){m.className="msg err";m.textContent=r.error.message;ok.disabled=no.disabled=false;return}
+        var path=photoPath(s);if(path&&!/^(news|teams)\//.test(path))sb.storage.from("inbox").remove([path]);c.remove();loadStats()})};
+    acts.appendChild(ok);acts.appendChild(edit);acts.appendChild(no);acts.appendChild(m);c.appendChild(acts);
+    return c;
+  }
+  function photoPath(s){var p=s.payload||{};return s.kind==="team_photo"?p.image_path:(s.kind==="news"?p.photoId:null)}
+  function slug(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  /* photos sent by visitors sit in the private inbox; move them to public media before applying */
+  function movePhoto(from,to){
+    return sb.storage.from("inbox").download(from).then(function(r){if(r.error)throw r.error;return sb.storage.from("media").upload(to,r.data,{contentType:r.data.type||"image/jpeg",upsert:true})})
+      .then(function(r){if(r.error)throw r.error;return to});
+  }
+  function approve(s,payload){
+    var p=Object.assign({},payload),moved=null,step=Promise.resolve();
+    var path=photoPath(s);
+    if(path&&!/^(news|teams)\//.test(path)){
+      var to=s.kind==="team_photo"?"teams/"+(p.school_slug||slug(p.school))+"/"+slug(p.sport)+"/"+(p.season_year||"x")+"-"+s.id+".jpg":"news/"+s.id+".jpg";
+      step=movePhoto(path,to).then(function(t){moved=path;if(s.kind==="team_photo")p.image_path=t;else p.photoId=t});
+    }
+    return step.then(function(){return sb.rpc("approve_submission",{p_id:s.id,p_payload:p})}).then(function(r){
+      if(r.error)throw r.error;if(moved)sb.storage.from("inbox").remove([moved]);if(s.kind==="school")loadSchools();
+    });
+  }
+
+  /* ---------- sources ---------- */
+  function loadSources(){
+    sb.from("sources").select("*,schools(name)").order("created_at",{ascending:false}).limit(1000).then(function(r){
+      var tb=$("srcRows");tb.textContent="";
+      (r.data||[]).forEach(function(x){
+        var tr=el("tr"),a=el("a",null,x.url);a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";var td=el("td");td.appendChild(a);tr.appendChild(td);
+        tr.appendChild(el("td",null,x.kind));tr.appendChild(el("td",null,x.schools?x.schools.name:""));tr.appendChild(el("td",null,x.last_fetched_at?new Date(x.last_fetched_at).toLocaleDateString():"Not yet"));
+        var t2=el("td"),cb=el("input");cb.type="checkbox";cb.checked=x.active;cb.style.width="auto";cb.setAttribute("aria-label","Active");cb.onchange=function(){sb.from("sources").update({active:cb.checked}).eq("id",x.id).then(function(){})};t2.appendChild(cb);tr.appendChild(t2);
+        var t3=el("td"),del=el("button","btn small ghost","Remove");del.type="button";del.onclick=function(){sb.from("sources").delete().eq("id",x.id).then(loadSources)};t3.appendChild(del);tr.appendChild(t3);
+        tb.appendChild(tr);
+      });
+      if(!(r.data||[]).length){var tr=el("tr"),td=el("td","muted","No pages yet.");td.colSpan=6;tr.appendChild(td);tb.appendChild(tr)}
+    });
+  }
+  $("srcForm").addEventListener("submit",function(e){
+    e.preventDefault();var url=$("srcUrl").value.trim();if(!/^https:\/\//.test(url)){msg("srcMsg","Use an https:// address.","err");return}
+    var nm=$("srcSchool").value.trim().toLowerCase(),sch=schools.filter(function(s){return s.name.toLowerCase()===nm})[0];
+    if(nm&&!sch){msg("srcMsg","That school isn't in the database yet. Pick one from the list or leave it blank.","err");return}
+    sb.from("sources").insert({url:url,kind:$("srcKind").value,school_id:sch?sch.id:null}).then(function(r){
+      if(r.error){msg("srcMsg",r.error.code==="23505"?"That page is already on the list.":r.error.message,"err");return}
+      msg("srcMsg","Added. The worker reads it on its next run.","ok");$("srcForm").reset();loadSources()});
+  });
+
+  /* ---------- runs ---------- */
+  if(cfg.githubRepo&&/^[\w.-]+\/[\w.-]+$/.test(cfg.githubRepo)){var a=el("a",null,"Open the AI research workflow on GitHub");a.href="https://github.com/"+cfg.githubRepo+"/actions/workflows/research.yml";a.target="_blank";a.rel="noopener";$("ghLink").appendChild(a);$("ghLink").hidden=false}
+  function loadRuns(){
+    sb.from("research_runs").select("*").order("started_at",{ascending:false}).limit(30).then(function(r){
+      var tb=$("runRows");tb.textContent="";
+      (r.data||[]).forEach(function(x){var tr=el("tr");
+        [new Date(x.started_at).toLocaleString(),x.kind,x.schools_processed,x.items_queued,x.web_searches,(x.input_tokens||0).toLocaleString()+" / "+(x.output_tokens||0).toLocaleString(),x.error?"Error: "+x.error:(x.finished_at?"Finished":"Running")].forEach(function(v){tr.appendChild(el("td",null,String(v)))});tb.appendChild(tr)});
+      if(!(r.data||[]).length){var tr=el("tr"),td=el("td","muted","No runs yet.");td.colSpan=7;tr.appendChild(td);tb.appendChild(tr)}
+    });
+  }
+})();
+</script>
+</body>
+</html>
