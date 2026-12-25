@@ -306,6 +306,71 @@ head = """<!doctype html>
 @media (max-width:1400px) and (min-width:1101px){.nav a{padding-inline:7px}.nav-caret{padding:0 6px 0 0}.regbtn{padding:0 12px}.top .wrap{gap:10px}.top .hsearch button{display:none}}
 @media (max-width:1240px) and (min-width:1101px){.top .hsearch{display:none}.top .regbtn{margin-left:auto}}
 @media (max-width:1100px) and (min-width:761px){.top .regbtn,.top .authbtn{order:3}.top nav{order:9}}
+/* quick-pick program dropdowns */
+.pk-wrap{position:relative;display:block}
+.pk-wrap.has-chip input{padding-left:46px}
+.pk-chosen{position:absolute;left:7px;top:50%;transform:translateY(-50%);pointer-events:none;display:flex}
+.pk-logo{width:30px;height:30px;flex:none;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;overflow:hidden;font-family:var(--f-display);font-weight:800;font-size:11px;color:#FFFFFF}
+.pk-logo img{width:84%;height:84%;object-fit:contain;display:block}
+.pk-logo.none{background:var(--c1,#1D3B6E);box-shadow:none}
+.pk-list{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(8,14,28,.22);max-height:330px;overflow:auto}
+.pk-opt{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer}
+.pk-opt:hover,.pk-opt.on{background:var(--surface)}
+.pk-t{display:grid;min-width:0}
+.pk-t b{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-t small{font-size:12px;color:var(--muted);font-weight:500}
+.pk-note{padding:8px 10px;font-size:12.5px;color:var(--muted)}
+/* All-Time Top 25 */
+.rk{display:grid;gap:14px}
+.rk-pickrow{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+.rk-pickrow label{display:grid;gap:4px;font-size:13px;font-weight:600;min-width:190px}
+.rk-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.rk .card-h small{font-size:12.5px;color:var(--muted);font-weight:600}
+.rk-list,.rk-mine-list,.rk-hits{list-style:none;margin:0;padding:0}
+.rk-row+.rk-row{border-top:1px solid var(--line)}
+.rk-res,.rk-hit{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px 38px minmax(0,1fr) 38px auto;gap:10px;align-items:center;width:100%;padding:10px 16px;cursor:pointer}
+.rk-res:hover,.rk-hit:hover{background:var(--surface)}
+.rk-res:focus-visible,.rk-hit:focus-visible{outline:3px solid var(--copper);outline-offset:-3px}
+.rk-hit{grid-template-columns:38px minmax(0,1fr) auto;padding:8px 10px;border-radius:10px}
+.rk-n{font-family:var(--f-display);font-weight:800;font-size:22px;text-align:center}
+.rk-row:nth-child(-n+3) .rk-n{color:var(--copper)}
+.rk-logo{width:38px;height:38px;font-size:12px}
+.rk-sp{width:38px}
+.rk-who{display:grid;min-width:0}
+.rk-who b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-who small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-pts{display:grid;justify-items:end;text-align:right}
+.rk-pts b{font-size:14px}
+.rk-pts small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.rk-addt{font-size:12.5px;font-weight:800;color:var(--copper)}
+.rk-why{padding:4px 16px 14px 60px;display:grid;gap:8px}
+.rk-why blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--copper);background:var(--surface);border-radius:0 8px 8px 0}
+.rk-why blockquote p{margin:0 0 4px;font-size:14px;line-height:1.45}
+.rk-why cite{font-size:12px;color:var(--muted);font-style:normal;margin-right:10px}
+.rk-prof{font-size:13px;font-weight:700;color:var(--copper);text-decoration:none}
+.rk-empty{padding:14px 16px;color:var(--muted);font-size:14px}
+.rk-gate{padding:12px 16px;display:grid;gap:10px}
+.rk-gate p{margin:0}
+#rkBallot{padding:4px 16px 16px;display:grid;gap:12px}
+.rk-who-line{margin:0;font-size:13px;color:var(--muted)}
+.rk-pick{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;margin-bottom:8px}
+.rk-ph{display:grid;grid-template-columns:30px 38px minmax(0,1fr) auto;gap:10px;align-items:center}
+.rk-tools{display:flex;gap:4px}
+.rk-mv{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.rk-mv:disabled{opacity:.35;cursor:default}
+.rk-mv:hover:not(:disabled){background:var(--surface)}
+.rk-reason{display:grid;gap:4px;font-size:12.5px;font-weight:600}
+.rk-reason small{justify-self:end;font-weight:500;color:var(--muted)}
+.rk-add{position:relative;display:grid;gap:4px}
+.rk-add label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rk-hits{position:absolute;z-index:40;top:calc(100% - 14px);left:0;right:0;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(8,14,28,.22);padding:4px;max-height:340px;overflow:auto}
+.rk-msg{margin:0;font-size:14px}
+.rk-msg.err{color:var(--red);font-weight:600}
+.rk-msg.ok{color:#1E7A46;font-weight:700}
+.rk-rules{margin:0;font-size:12px;color:var(--muted)}
+.rk-leave{padding:10px 14px;border-radius:10px;background:#FFF4E5;border:1px solid #F2C38B;color:#5A3510;font-size:14px}
+@media (max-width:900px){.rk-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.rk-res{grid-template-columns:28px 32px minmax(0,1fr) auto;padding:10px 12px}.rk-res>.clogo:nth-of-type(2),.rk-res>.rk-sp{display:none}.rk-logo{width:32px;height:32px}.rk-why{padding-left:16px}}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
@@ -696,8 +761,10 @@ events = open(teams_js.replace("teams.js", "events.js"), encoding="utf-8").read(
 forum = open(teams_js.replace("teams.js", "forum.js"), encoding="utf-8").read()
 sportsmenu = open(teams_js.replace("teams.js", "sportsmenu.js"), encoding="utf-8").read()
 register = open(teams_js.replace("teams.js", "register.js"), encoding="utf-8").read()
+picker = open(teams_js.replace("teams.js", "picker.js"), encoding="utf-8").read()
+rank = open(teams_js.replace("teams.js", "rank.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n" + s[last:]
 
 # ---------- aligned program cells (high school, college, pro) ----------
 def swap_final(a, b):
@@ -929,6 +996,62 @@ swap_final(r'''      <button class="btn primary" type="button" id="newsWrite2" h
 swap_final(r'''  ["newsWrite","newsWrite2"].forEach(function(id){$(id).onclick=function(){openEditor(null)}});''', r'''  ["newsWrite2"].forEach(function(id){$(id).onclick=function(){openEditor(null)}});''')
 swap_final(r'''$("newsWrite").hidden=!canEdit;$("newsWrite2").hidden=!canEdit;''', r'''$("newsWrite2").hidden=!canEdit;''')
 swap_final(r'''var m=el("div","smeta");meta(s,m);b.appendChild(m);''', r'''var m=el("div","smeta");meta(s,m);if(canEdit){var ab=el("button","btn small primary story-add","+ Story");ab.type="button";ab.setAttribute("aria-label","Write a new story");ab.onclick=function(){openEditor(null)};m.insertBefore(ab,m.firstChild)}b.appendChild(m);''')
+
+# ---------- quick-pick programs in the athlete form ----------
+swap_final(r'''      <label for="aLevel">College level<select id="aLevel"></select></label>
+    </div>''', r'''      <label for="aLevel">College level<select id="aLevel"></select></label>
+    </div>
+    <div class="row2">
+      <label for="aPro">Pro team(s)<input id="aPro" maxlength="120" placeholder="e.g. Arizona Cardinals; Phoenix Suns"></label>
+      <span></span>
+    </div>''')
+swap_final(r'''$("aCity").value=a?a.city||"":"";''', r'''$("aCity").value=a?a.city||"":"";$("aPro").value=a?a.proTeam||"":"";if(window.ALPick&&ALPick.refresh)setTimeout(ALPick.refresh,0);''')
+swap_final(r'''collegeLevel:$("aLevel").value,bio:''', r'''collegeLevel:$("aLevel").value,proTeam:$("aPro").value.replace(/[;,\s]+$/,"").trim(),bio:''')
+
+# ---------- All-Time Top 25 voting page ----------
+swap_final(r'''<!-- REGISTER -->''', r'''<!-- ALL-TIME TOP 25 -->
+<main class="wrap view" id="v-vote" hidden>
+  <section class="sec rk">
+    <div class="sec-head"><span class="eyebrow">All-Time Top 25</span><h2 id="rkTitle">Top 25</h2><p>Who are the greatest Arizona high school athletes ever? Build your own Top 25 for a sport and position, say why each pick belongs, and see how the community ranks them. A #1 vote earns 25 points, #25 earns 1.</p></div>
+    <div class="empty-note" id="rkEx" hidden><span class="example-flag">Example athletes</span><span>Voting uses the athletes on record. These are examples until real alumni are added.</span></div>
+    <div class="rk-pickrow">
+      <label for="rkSport">Sport<select id="rkSport"></select></label>
+      <div class="aw-tabs" id="rkCats" role="group" aria-label="Position group"></div>
+    </div>
+    <div class="rk-leave" id="rkLeave" hidden role="alert">You have unsaved changes to your ballot. <button class="rt-link danger" type="button" id="rkLeaveYes">Leave without saving</button> <button class="rt-link" type="button" id="rkLeaveNo">Keep editing</button></div>
+    <div class="rk-grid">
+      <section class="card rk-comm" aria-labelledby="rkCommH">
+        <div class="card-h"><span id="rkCommH">Community Top 25</span><small id="rkVoters"></small></div>
+        <ol class="rk-list" id="rkList"></ol>
+      </section>
+      <section class="card rk-mine" aria-labelledby="rkMineH">
+        <div class="card-h"><span id="rkMineH">Your Top 25</span><small id="rkCount"></small></div>
+        <div class="rk-gate" id="rkGate"></div>
+        <div id="rkBallot" hidden>
+          <p class="rk-who-line" id="rkWho"></p>
+          <ol class="rk-mine-list" id="rkMine"></ol>
+          <div class="rk-add" id="rkAddWrap">
+            <label for="rkFind">Add an athlete<input id="rkFind" type="search" autocomplete="off" placeholder="Search by name, school or college"></label>
+            <small class="muted" id="rkPool"></small>
+            <ul class="rk-hits" id="rkHits" hidden></ul>
+          </div>
+          <div class="acts">
+            <button class="btn primary" type="button" id="rkSave">Submit my Top 25</button>
+            <button class="btn ghost" type="button" id="rkDel" hidden>Remove my ballot</button>
+            <span id="rkDelC" hidden>Remove your ballot for this list? <button class="rt-link danger" type="button" id="rkDelYes">Remove</button> <button class="rt-link" type="button" id="rkDelNo">Keep it</button></span>
+          </div>
+          <p class="rk-msg" id="rkMsg" role="status"></p>
+          <p class="rk-rules">Keep reasons clean: profanity, sexual or NSFW content and slurs are blocked, and violators are banned.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<!-- REGISTER -->''')
+swap_final(r'''"rivalry","athlete","register"];''', r'''"rivalry","athlete","register","vote"];''')
+swap_final(r'''      <li><a href="#awards" data-nav="awards">Awards</a></li>''', r'''      <li><a href="#awards" data-nav="awards">Awards</a></li>
+      <li><a href="#vote" data-nav="vote">Top 25</a></li>''')
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

@@ -676,6 +676,71 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media (max-width:1400px) and (min-width:1101px){.nav a{padding-inline:7px}.nav-caret{padding:0 6px 0 0}.regbtn{padding:0 12px}.top .wrap{gap:10px}.top .hsearch button{display:none}}
 @media (max-width:1240px) and (min-width:1101px){.top .hsearch{display:none}.top .regbtn{margin-left:auto}}
 @media (max-width:1100px) and (min-width:761px){.top .regbtn,.top .authbtn{order:3}.top nav{order:9}}
+/* quick-pick program dropdowns */
+.pk-wrap{position:relative;display:block}
+.pk-wrap.has-chip input{padding-left:46px}
+.pk-chosen{position:absolute;left:7px;top:50%;transform:translateY(-50%);pointer-events:none;display:flex}
+.pk-logo{width:30px;height:30px;flex:none;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;overflow:hidden;font-family:var(--f-display);font-weight:800;font-size:11px;color:#FFFFFF}
+.pk-logo img{width:84%;height:84%;object-fit:contain;display:block}
+.pk-logo.none{background:var(--c1,#1D3B6E);box-shadow:none}
+.pk-list{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(8,14,28,.22);max-height:330px;overflow:auto}
+.pk-opt{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer}
+.pk-opt:hover,.pk-opt.on{background:var(--surface)}
+.pk-t{display:grid;min-width:0}
+.pk-t b{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-t small{font-size:12px;color:var(--muted);font-weight:500}
+.pk-note{padding:8px 10px;font-size:12.5px;color:var(--muted)}
+/* All-Time Top 25 */
+.rk{display:grid;gap:14px}
+.rk-pickrow{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+.rk-pickrow label{display:grid;gap:4px;font-size:13px;font-weight:600;min-width:190px}
+.rk-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.rk .card-h small{font-size:12.5px;color:var(--muted);font-weight:600}
+.rk-list,.rk-mine-list,.rk-hits{list-style:none;margin:0;padding:0}
+.rk-row+.rk-row{border-top:1px solid var(--line)}
+.rk-res,.rk-hit{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px 38px minmax(0,1fr) 38px auto;gap:10px;align-items:center;width:100%;padding:10px 16px;cursor:pointer}
+.rk-res:hover,.rk-hit:hover{background:var(--surface)}
+.rk-res:focus-visible,.rk-hit:focus-visible{outline:3px solid var(--copper);outline-offset:-3px}
+.rk-hit{grid-template-columns:38px minmax(0,1fr) auto;padding:8px 10px;border-radius:10px}
+.rk-n{font-family:var(--f-display);font-weight:800;font-size:22px;text-align:center}
+.rk-row:nth-child(-n+3) .rk-n{color:var(--copper)}
+.rk-logo{width:38px;height:38px;font-size:12px}
+.rk-sp{width:38px}
+.rk-who{display:grid;min-width:0}
+.rk-who b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-who small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-pts{display:grid;justify-items:end;text-align:right}
+.rk-pts b{font-size:14px}
+.rk-pts small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.rk-addt{font-size:12.5px;font-weight:800;color:var(--copper)}
+.rk-why{padding:4px 16px 14px 60px;display:grid;gap:8px}
+.rk-why blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--copper);background:var(--surface);border-radius:0 8px 8px 0}
+.rk-why blockquote p{margin:0 0 4px;font-size:14px;line-height:1.45}
+.rk-why cite{font-size:12px;color:var(--muted);font-style:normal;margin-right:10px}
+.rk-prof{font-size:13px;font-weight:700;color:var(--copper);text-decoration:none}
+.rk-empty{padding:14px 16px;color:var(--muted);font-size:14px}
+.rk-gate{padding:12px 16px;display:grid;gap:10px}
+.rk-gate p{margin:0}
+#rkBallot{padding:4px 16px 16px;display:grid;gap:12px}
+.rk-who-line{margin:0;font-size:13px;color:var(--muted)}
+.rk-pick{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;margin-bottom:8px}
+.rk-ph{display:grid;grid-template-columns:30px 38px minmax(0,1fr) auto;gap:10px;align-items:center}
+.rk-tools{display:flex;gap:4px}
+.rk-mv{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.rk-mv:disabled{opacity:.35;cursor:default}
+.rk-mv:hover:not(:disabled){background:var(--surface)}
+.rk-reason{display:grid;gap:4px;font-size:12.5px;font-weight:600}
+.rk-reason small{justify-self:end;font-weight:500;color:var(--muted)}
+.rk-add{position:relative;display:grid;gap:4px}
+.rk-add label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rk-hits{position:absolute;z-index:40;top:calc(100% - 14px);left:0;right:0;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(8,14,28,.22);padding:4px;max-height:340px;overflow:auto}
+.rk-msg{margin:0;font-size:14px}
+.rk-msg.err{color:var(--red);font-weight:600}
+.rk-msg.ok{color:#1E7A46;font-weight:700}
+.rk-rules{margin:0;font-size:12px;color:var(--muted)}
+.rk-leave{padding:10px 14px;border-radius:10px;background:#FFF4E5;border:1px solid #F2C38B;color:#5A3510;font-size:14px}
+@media (max-width:900px){.rk-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.rk-res{grid-template-columns:28px 32px minmax(0,1fr) auto;padding:10px 12px}.rk-res>.clogo:nth-of-type(2),.rk-res>.rk-sp{display:none}.rk-logo{width:32px;height:32px}.rk-why{padding-left:16px}}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
@@ -757,6 +822,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       <li><a href="#home" data-nav="home">Home</a></li>
       <li class="has-menu"><a href="#sports" data-nav="sports">Sports</a><button class="nav-caret" type="button" id="sportsMenuBtn" aria-expanded="false" aria-controls="sportsMenu" aria-label="Show all sports"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
       <li><a href="#awards" data-nav="awards">Awards</a></li>
+      <li><a href="#vote" data-nav="vote">Top 25</a></li>
       <li><a href="#college" data-nav="college">College Bound</a></li>
       <li><a href="#athletes" data-nav="athletes">Alumni Database</a></li>
       <li><a href="#school" data-nav="school">School Page</a></li>
@@ -1199,6 +1265,10 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       <label for="aCollege">College<input id="aCollege" maxlength="70" placeholder="e.g. Northern Arizona University"></label>
       <label for="aLevel">College level<select id="aLevel"></select></label>
     </div>
+    <div class="row2">
+      <label for="aPro">Pro team(s)<input id="aPro" maxlength="120" placeholder="e.g. Arizona Cardinals; Phoenix Suns"></label>
+      <span></span>
+    </div>
     <div class="row3">
       <label for="aFt">Height (ft)<input id="aFt" type="number" min="4" max="7" placeholder="6" inputmode="numeric"></label>
       <label for="aInch">Height (in)<input id="aInch" type="number" min="0" max="11" placeholder="2" inputmode="numeric"></label>
@@ -1228,6 +1298,45 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="submit" id="aSave">Save athlete</button><button class="btn ghost" type="button" id="aCancel">Cancel</button></div>
   </form>
 </div>
+
+<!-- ALL-TIME TOP 25 -->
+<main class="wrap view" id="v-vote" hidden>
+  <section class="sec rk">
+    <div class="sec-head"><span class="eyebrow">All-Time Top 25</span><h2 id="rkTitle">Top 25</h2><p>Who are the greatest Arizona high school athletes ever? Build your own Top 25 for a sport and position, say why each pick belongs, and see how the community ranks them. A #1 vote earns 25 points, #25 earns 1.</p></div>
+    <div class="empty-note" id="rkEx" hidden><span class="example-flag">Example athletes</span><span>Voting uses the athletes on record. These are examples until real alumni are added.</span></div>
+    <div class="rk-pickrow">
+      <label for="rkSport">Sport<select id="rkSport"></select></label>
+      <div class="aw-tabs" id="rkCats" role="group" aria-label="Position group"></div>
+    </div>
+    <div class="rk-leave" id="rkLeave" hidden role="alert">You have unsaved changes to your ballot. <button class="rt-link danger" type="button" id="rkLeaveYes">Leave without saving</button> <button class="rt-link" type="button" id="rkLeaveNo">Keep editing</button></div>
+    <div class="rk-grid">
+      <section class="card rk-comm" aria-labelledby="rkCommH">
+        <div class="card-h"><span id="rkCommH">Community Top 25</span><small id="rkVoters"></small></div>
+        <ol class="rk-list" id="rkList"></ol>
+      </section>
+      <section class="card rk-mine" aria-labelledby="rkMineH">
+        <div class="card-h"><span id="rkMineH">Your Top 25</span><small id="rkCount"></small></div>
+        <div class="rk-gate" id="rkGate"></div>
+        <div id="rkBallot" hidden>
+          <p class="rk-who-line" id="rkWho"></p>
+          <ol class="rk-mine-list" id="rkMine"></ol>
+          <div class="rk-add" id="rkAddWrap">
+            <label for="rkFind">Add an athlete<input id="rkFind" type="search" autocomplete="off" placeholder="Search by name, school or college"></label>
+            <small class="muted" id="rkPool"></small>
+            <ul class="rk-hits" id="rkHits" hidden></ul>
+          </div>
+          <div class="acts">
+            <button class="btn primary" type="button" id="rkSave">Submit my Top 25</button>
+            <button class="btn ghost" type="button" id="rkDel" hidden>Remove my ballot</button>
+            <span id="rkDelC" hidden>Remove your ballot for this list? <button class="rt-link danger" type="button" id="rkDelYes">Remove</button> <button class="rt-link" type="button" id="rkDelNo">Keep it</button></span>
+          </div>
+          <p class="rk-msg" id="rkMsg" role="status"></p>
+          <p class="rk-rules">Keep reasons clean: profanity, sexual or NSFW content and slurs are blocked, and violators are banned.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
 
 <!-- REGISTER -->
 <main class="wrap view" id="v-register" hidden>
@@ -1362,7 +1471,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
   function usingExamples(){return real.length===0&&SHOW_EX}
 
   /* ---------- routing ---------- */
-  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register"];
+  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register","vote"];
   function route(){
     var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";if(h==="athletes"){var sl=decodeURIComponent((location.hash.split("/")[1]||""));var spn=sl?SPORTS.filter(function(x){return sportSlug(x)===sl})[0]:null;if(spn&&$("fSport").value!==spn){$("fSport").value=spn;renderTable()}}
     VIEWS.forEach(function(v){$("v-"+v).hidden=(v!==h)});
@@ -1648,7 +1757,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     if(window.AL&&!AL.demo&&!AL.session){AL.openSignIn("Sign in or create an account to add or update athletes. Everything is reviewed by a league admin before it appears.");return}
     editingId=a?a.id:null;
     $("formTitle").textContent=a?"Edit athlete":"Add an athlete";
-    $("aName").value=a?a.name||"":"";$("aSchool").value=a?a.school||"":"";$("aCity").value=a?a.city||"":"";
+    $("aName").value=a?a.name||"":"";$("aSchool").value=a?a.school||"":"";$("aCity").value=a?a.city||"":"";$("aPro").value=a?a.proTeam||"":"";if(window.ALPick&&ALPick.refresh)setTimeout(ALPick.refresh,0);
     $("aSport").value=a&&a.sport?a.sport:"Basketball";$("aPos").value=a?a.position||"":"";$("aYear").value=a?a.gradYear||"":"";
     $("aPath").value=a&&a.path?a.path:"College";$("aCollege").value=a?a.college||"":"";$("aLevel").value=a&&a.collegeLevel?a.collegeLevel:LEVELS[0];$("aBio").value=a?a.bio||"":"";fillProfile(a);
     draftAwards=a&&a.awards?a.awards.map(function(w){return {type:w.type,year:w.year}}):[];
@@ -1694,7 +1803,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     if(!(year>=1950&&year<=2035)){msg("aMsg","Add a class year between 1950 and 2035.","err");return}
     var pf=profileFields();if(pf.error){msg("aMsg",pf.error,"err");return}
     var body={heightIn:pf.heightIn,weightLb:pf.weightLb,socials:pf.socials,name:name,school:school,city:$("aCity").value.trim(),sport:$("aSport").value,position:$("aPos").value.trim(),gradYear:year,
-      path:$("aPath").value,college:$("aCollege").value.trim(),collegeLevel:$("aLevel").value,bio:$("aBio").value.trim(),awards:draftAwards.slice(),updatedAt:new Date().toISOString()};
+      path:$("aPath").value,college:$("aCollege").value.trim(),collegeLevel:$("aLevel").value,proTeam:$("aPro").value.replace(/[;,\s]+$/,"").trim(),bio:$("aBio").value.trim(),awards:draftAwards.slice(),updatedAt:new Date().toISOString()};
     if(!editingId){body.createdAt=body.updatedAt;if(uid)body.createdBy=uid}
     $("aSave").disabled=true;
     var ref=editingId?db.doc("athletes/"+editingId):db.collection("athletes").doc();
@@ -1942,7 +2051,12 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   var map={},loaded=false;
   function key(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
   function src(p){if(p.logo_path&&window.AL&&AL.mediaUrl)return AL.mediaUrl(p.logo_path);return p.logo_url||null}
-  function find(kind,k){return map[kind+":"+k]||null}
+  function find(kind,k){
+    if(!k)return null;var tries=kind==="school"?[k,k+"-high-school"]:kind==="college"?[k,k+"-university","university-of-"+k,k+"-college"]:[k];
+    for(var i=0;i<tries.length;i++){var p=map[kind+":"+tries[i]]||alias[kind+":"+tries[i]];if(p)return p}
+    return null;
+  }
+  var alias={};
   function get(kind,name){var p=find(kind,key(name));return p?src(p):null}
   function proFor(team){
     var parts=String(team||"").split(";");
@@ -1966,7 +2080,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   }
   window.ALLogos={key:key,get:get,apply:apply,applyKey:applyKey,proBadge:proBadge,ready:function(){return loaded}};
   function done(rows){
-    map={};(rows||[]).forEach(function(p){map[p.kind+":"+p.key]=p});loaded=true;
+    map={};alias={};(rows||[]).forEach(function(p){map[p.kind+":"+p.key]=p;if(p.label)alias[p.kind+":"+key(p.label)]=p});loaded=true;
     if(window.ALData&&ALData.rerender)ALData.rerender();else document.dispatchEvent(new Event("al:data"));
   }
   function load(){
@@ -2903,7 +3017,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     setRadio("rgPlay",r.play_game);setRadio("rgCoach",r.coach_game);setRadio("rgFund",r.share_fundraising);
     $("rgContact").checked=!!r.contact_ok;
     $("regInvites").textContent="";(r.invites||[]).forEach(addRow);while($("regInvites").children.length<3)addRow();
-    $("regGo").textContent="Save changes";
+    $("regGo").textContent="Save changes";if(window.ALPick&&ALPick.refresh)ALPick.refresh();
   }
   form.addEventListener("submit",function(e){
     e.preventDefault();
@@ -2939,6 +3053,309 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   });
   window.addEventListener("hashchange",function(){if(location.hash==="#register")schools()});
   if(location.hash==="#register")setTimeout(schools,500);
+})();
+</script>
+
+<script>
+/* Quick-pick dropdowns for high schools, colleges and pro teams, drawn from the global programs list,
+   each with its logo. Free typing still works for a program that isn't listed yet. */
+(function(){
+  var progs=null,schools=null,loading=null;
+  function key(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function initials(n){var w=String(n||"").replace(/\b(high|school|university|college|of|the|community)\b/gi," ").trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||"?").slice(0,3)).toUpperCase()}
+  function logo(p){if(!p)return null;if(p.logo_path&&window.AL&&AL.mediaUrl)return AL.mediaUrl(p.logo_path);return p.logo_url||null}
+  function load(){
+    if(loading)return loading;
+    if(!window.AL||!AL.sb||AL.demo){progs=[];schools=[];return loading=Promise.resolve()}
+    var all=[];
+    function page(from){return AL.sb.from("programs").select("kind,key,name,label,level,logo_url,logo_path,athlete_count").order("athlete_count",{ascending:false}).range(from,from+999).then(function(r){
+      var d=(r&&r.data)||[];all=all.concat(d);return d.length===1000?page(from+1000):null})}
+    loading=Promise.all([page(0),AL.sb.from("schools").select("slug,name,city").limit(2000).then(function(r){schools=(r&&r.data)||[]})]).then(function(){progs=all}).catch(function(){progs=progs||[];schools=schools||[]});
+    return loading;
+  }
+  function list(kind){
+    var L=(progs||[]).filter(function(p){return p.kind===kind});
+    if(kind==="school"){var city={};(schools||[]).forEach(function(s){city[s.slug]=s.city});L.forEach(function(p){p.city=city[p.key]||""})}
+    return L;
+  }
+  /* a lookup that also understands short names: "Peoria" -> Peoria High School, "Arizona State" -> Arizona State University */
+  function find(kind,name){
+    var k=key(name);if(!k)return null;var L=list(kind);
+    var tries=kind==="school"?[k,k+"-high-school"]:kind==="college"?[k,k+"-university","university-of-"+k,k+"-college"]:[k];
+    for(var i=0;i<tries.length;i++){var hit=L.filter(function(p){return p.key===tries[i]})[0];if(hit)return hit}
+    var lab=L.filter(function(p){return p.label&&key(p.label)===k})[0];return lab||null;
+  }
+  function score(p,q){
+    var n=(p.label||p.name).toLowerCase(),m=p.name.toLowerCase(),c=(p.city||"").toLowerCase();
+    if(n===q||m===q)return 1000;if(n.indexOf(q)===0||m.indexOf(q)===0)return 500+(p.athlete_count||0)/100;
+    var words=q.split(/\s+/).filter(Boolean),hay=n+" "+m+" "+c+" "+(p.level||"").toLowerCase();
+    if(words.every(function(w){return hay.indexOf(w)>=0}))return 100+(p.athlete_count||0)/100;return -1;
+  }
+  function badge(p,name){
+    var b=el("span","pk-logo");b.setAttribute("aria-hidden","true");var u=logo(p);
+    if(u){var im=new Image();im.alt="";im.src=u;im.referrerPolicy="no-referrer";im.onerror=function(){b.textContent=initials(name);b.classList.add("none")};b.appendChild(im)}
+    else{b.textContent=initials(name);b.classList.add("none")}
+    return b;
+  }
+  var uid=0;
+  /* attach(input,{kind:"school"|"college"|"pro", multi:bool, onPick:function(program)}) */
+  function attach(input,opt){
+    if(!input||input._pk)return;input._pk=true;opt=opt||{};var kind=opt.kind,multi=!!opt.multi;
+    input.removeAttribute("list");input.setAttribute("autocomplete","off");
+    var id="pk"+(++uid),wrap=el("span","pk-wrap");input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+    var chip=el("span","pk-chosen");chip.hidden=true;wrap.insertBefore(chip,input);
+    var box=el("ul","pk-list");box.id=id;box.setAttribute("role","listbox");box.hidden=true;wrap.appendChild(box);
+    input.setAttribute("role","combobox");input.setAttribute("aria-autocomplete","list");input.setAttribute("aria-expanded","false");input.setAttribute("aria-controls",id);
+    var items=[],act=-1;
+    function token(){if(!multi)return input.value;var parts=input.value.split(/[;,]/);return parts[parts.length-1]}
+    function showChosen(){
+      if(multi){chip.hidden=true;wrap.classList.remove("has-chip");return}
+      var p=find(kind,input.value);chip.textContent="";
+      if(p&&logo(p)){chip.appendChild(badge(p,p.name));chip.hidden=false;wrap.classList.add("has-chip");chip.title=(p.label||p.name)}
+      else{chip.hidden=true;wrap.classList.remove("has-chip")}
+    }
+    function close(){box.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");act=-1}
+    function choose(p){
+      if(multi){var parts=input.value.split(/[;,]/).map(function(s){return s.trim()}).filter(Boolean);parts.pop();
+        var nm=p.label||p.name;if(parts.map(key).indexOf(key(nm))<0&&parts.map(key).indexOf(p.key)<0)parts.push(nm);input.value=parts.join("; ")+"; "}
+      else input.value=p.name;
+      close();showChosen();if(opt.onPick)opt.onPick(p);input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();
+    }
+    function render(){
+      var q=token().trim().toLowerCase();box.textContent="";items=[];act=-1;
+      if(!progs){var w=el("li","pk-note","Loading…");box.appendChild(w);box.hidden=false;return}
+      var L=list(kind);
+      var hits=(q?L.map(function(p){return [score(p,q),p]}).filter(function(x){return x[0]>=0}).sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]}):L.slice().sort(function(a,b){return (b.athlete_count||0)-(a.athlete_count||0)})).slice(0,8);
+      hits.forEach(function(p,i){
+        var li=el("li","pk-opt");li.id=id+"-"+i;li.setAttribute("role","option");li.setAttribute("aria-selected","false");
+        li.appendChild(badge(p,p.name));var t=el("span","pk-t");t.appendChild(el("b",null,p.label||p.name));
+        var sub=[kind==="school"?(p.city?p.city+", AZ":""):p.label&&p.label!==p.name?p.name:"",p.level,p.athlete_count?(p.athlete_count===1?"1 alum":p.athlete_count+" alumni"):""].filter(Boolean).join(" · ");
+        if(sub)t.appendChild(el("small",null,sub));li.appendChild(t);
+        li.addEventListener("mousedown",function(e){e.preventDefault();choose(p)});box.appendChild(li);items.push(p);
+      });
+      if(!hits.length&&q)box.appendChild(el("li","pk-note","Not in the list yet. Keep typing to add it as written."));
+      box.hidden=!box.children.length;input.setAttribute("aria-expanded",box.hidden?"false":"true");
+    }
+    function move(d){if(!items.length)return;act=(act+d+items.length)%items.length;[].forEach.call(box.querySelectorAll(".pk-opt"),function(li,i){li.classList.toggle("on",i===act);li.setAttribute("aria-selected",i===act?"true":"false");if(i===act){input.setAttribute("aria-activedescendant",li.id);li.scrollIntoView({block:"nearest"})}})}
+    input.addEventListener("focus",function(){load().then(render)});
+    input.addEventListener("input",function(e){if(e.isTrusted===false&&box.hidden)return;load().then(function(){render();showChosen()})});
+    input.addEventListener("keydown",function(e){
+      if(e.key==="ArrowDown"){e.preventDefault();if(box.hidden)render();move(1)}
+      else if(e.key==="ArrowUp"){e.preventDefault();move(-1)}
+      else if(e.key==="Enter"&&!box.hidden&&act>=0){e.preventDefault();choose(items[act])}
+      else if(e.key==="Escape"&&!box.hidden){e.stopPropagation();e.preventDefault();close()}
+      else if(e.key==="Tab")close();
+    });
+    input.addEventListener("blur",function(){setTimeout(close,120);showChosen()});
+    load().then(showChosen);
+    input._pkRefresh=function(){load().then(showChosen)};
+  }
+  window.ALPick={attach:attach,find:find,load:load,logo:logo};
+  /* wire up the athlete form and the Register form */
+  function $(id){return document.getElementById(id)}
+  function levelPick(sel){return function(p){var s=$(sel);if(!s||!p.level)return;if([].some.call(s.options,function(o){return o.value===p.level}))s.value=p.level}}
+  attach($("aSchool"),{kind:"school",onPick:function(p){var c=$("aCity");if(c&&p.city)c.value=p.city}});
+  attach($("aCollege"),{kind:"college",onPick:levelPick("aLevel")});
+  attach($("aPro"),{kind:"pro",multi:true});
+  attach($("rgSchool"),{kind:"school"});
+  attach($("rgCollege"),{kind:"college"});
+  attach($("rgPro"),{kind:"pro",multi:true});
+  window.ALPick.refresh=function(){["aSchool","aCollege","rgSchool","rgCollege"].forEach(function(id){var i=$(id);if(i&&i._pkRefresh)i._pkRefresh()})};
+})();
+</script>
+
+<script>
+/* All-Time Top 25: pick a sport and position group, see the community ranking, and build your own ballot.
+   #1 earns 25 points, #25 earns 1. Voting needs an account; every pick needs a reason. */
+(function(){
+  var root=document.getElementById("v-vote");if(!root)return;
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function slug(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  function msg(t,k){var m=$("rkMsg");m.textContent=t||"";m.className="rk-msg"+(k?" "+k:"")}
+  var ALL="All positions";
+  var CATS={
+    "Football":[["Quarterbacks",["QB"]],["Running backs",["RB","HB","FB","TB"]],["Wide receivers",["WR"]],["Tight ends",["TE"]],["Offensive line",["OL","OT","OG","T","G","C","LT","RT"]],["Defensive line",["DL","DE","DT","NT"]],["Linebackers",["LB","ILB","OLB","MLB"]],["Defensive backs",["DB","CB","S","FS","SS"]],["Kickers & punters",["K","P","PK","LS"]]],
+    "Basketball":[["Guards",["G","PG","SG"]],["Forwards",["F","SF","PF"]],["Centers",["C"]]],
+    "Baseball":[["Pitchers",["P","RHP","LHP","SP","RP"]],["Catchers",["C"]],["Infielders",["IF","INF","1B","2B","3B","SS"]],["Outfielders",["OF","LF","CF","RF"]]],
+    "Softball":[["Pitchers",["P"]],["Catchers",["C"]],["Infielders",["IF","INF","1B","2B","3B","SS"]],["Outfielders",["OF","LF","CF","RF"]]],
+    "Soccer":[["Goalkeepers",["GK"]],["Defenders",["D","DF","CB","FB"]],["Midfielders",["M","MF","CM","DM","AM"]],["Forwards",["F","FW","ST"]]],
+    "Volleyball":[["Setters",["S"]],["Hitters",["OH","OPP","MB","RS"]],["Liberos & defensive specialists",["L","DS"]]]
+  };
+  function cats(sport){return [[ALL,null]].concat(CATS[sport]||[])}
+  function fits(a,codes){if(!codes)return true;var t=String(a.position||"").toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);return t.some(function(x){return codes.indexOf(x)>=0})}
+  var D=function(){return window.ALData},sb=window.AL&&AL.sb&&!AL.demo?AL.sb:null;
+  var pendingHash=null,lastKey=null;
+  var state={sport:"Football",cat:"Quarterbacks"},me=null,name=null,banned=false,admin=false,ballot=[],saved=null,dirty=false;
+
+  function sportsList(){var D0=D(),L=D0?D0.athletes():[],n={};L.forEach(function(a){if(a.sport)n[a.sport]=(n[a.sport]||0)+1});return Object.keys(n).sort(function(a,b){return n[b]-n[a]})}
+  function pool(){var D0=D(),c=cats(state.sport).filter(function(x){return x[0]===state.cat})[0];var codes=c?c[1]:null;return (D0?D0.athletes():[]).filter(function(a){return a.sport===state.sport&&fits(a,codes)})}
+  function byId(id){var D0=D();return (D0?D0.athletes():[]).filter(function(a){return a.id===id})[0]}
+  function sub(a){return [a.position,a.school,a.gradYear?"Class of "+a.gradYear:""].filter(Boolean).join(" · ")}
+  function logoBox(kind,name){var b=el("span","clogo rk-logo",String(name||"?").replace(/\b(high|school|university|college|of|the)\b/gi," ").trim().split(/\s+/).map(function(w){return w[0]||""}).slice(0,3).join("").toUpperCase());b.setAttribute("aria-hidden","true");if(name&&window.ALLogos)ALLogos.apply(b,kind,name);return b}
+
+  /* ---------- picker row: sport and category ---------- */
+  function paintPick(){
+    var ss=$("rkSport");ss.textContent="";var L=sportsList();if(L.indexOf(state.sport)<0&&L.length)L.unshift(state.sport);
+    L.forEach(function(sp){var o=el("option",null,sp);o.value=sp;if(sp===state.sport)o.selected=true;ss.appendChild(o)});
+    var tabs=$("rkCats");tabs.textContent="";
+    cats(state.sport).forEach(function(c){var b=el("button","aw-tab"+(c[0]===state.cat?" on":""),c[0]);b.type="button";b.setAttribute("aria-pressed",c[0]===state.cat?"true":"false");b.onclick=function(){go(state.sport,c[0])};tabs.appendChild(b)});
+    $("rkTitle").textContent=state.sport+" \u2192 Top 25 \u2192 "+state.cat;
+  }
+  $("rkSport").onchange=function(){var sp=this.value;go(sp,cats(sp)[1]?cats(sp)[1][0]:ALL)};
+  function go(sport,cat){
+    var h="#vote/"+slug(sport)+"/"+slug(cat);
+    if(dirty){pendingHash=h;$("rkLeave").hidden=false;return}
+    if(location.hash!==h)location.hash=h;else load(true);
+  }
+  function fromHash(){
+    var p=location.hash.split("/");if(p[0]!=="#vote")return false;
+    var sp=sportsList().concat(Object.keys(CATS)).filter(function(s){return slug(s)===p[1]})[0]||state.sport;
+    var c=cats(sp).filter(function(x){return slug(x[0])===p[2]})[0];
+    state.sport=sp;state.cat=c?c[0]:(cats(sp)[1]?cats(sp)[1][0]:ALL);return true;
+  }
+
+  /* ---------- community Top 25 ---------- */
+  function paintResults(){
+    var box=$("rkList");box.textContent="";
+    if(!sb){box.appendChild(el("li","rk-empty","Voting opens once the site's database is connected."));return}
+    box.appendChild(el("li","rk-empty","Loading…"));
+    Promise.all([sb.rpc("rank_results",{p_sport:state.sport,p_category:state.cat}),sb.rpc("rank_counts")]).then(function(r){
+      box.textContent="";
+      if(r[0].error){box.appendChild(el("li","rk-empty",/does not exist|schema cache|404/i.test(r[0].error.message||"")?"Voting is being set up. Check back soon.":"Couldn't load the rankings. Try again in a moment."));return}
+      var n=((r[1].data||[]).filter(function(x){return x.sport===state.sport&&x.category===state.cat})[0]||{}).ballots||0;
+      $("rkVoters").textContent=n?(n===1?"1 fan has voted":n+" fans have voted"):"No votes yet";
+      var rows=(r[0].data||[]).map(function(x){x.a=byId(x.athlete_id);return x}).filter(function(x){return x.a});
+      if(!rows.length){box.appendChild(el("li","rk-empty","No ballots yet for this list. Be the first: build your Top 25 and say why each pick belongs."));return}
+      rows.forEach(function(x,i){
+        var li=el("li","rk-row"),btn=el("button","rk-res");btn.type="button";btn.setAttribute("aria-expanded","false");
+        btn.appendChild(el("span","rk-n num",String(i+1)));
+        btn.appendChild(logoBox("school",x.a.school));
+        var t=el("span","rk-who");var nm=el("b",null,x.a.name);t.appendChild(nm);t.appendChild(el("small",null,sub(x.a)));btn.appendChild(t);
+        if(x.a.college)btn.appendChild(logoBox("college",x.a.college));else btn.appendChild(el("span","rk-sp"));
+        var pts=el("span","rk-pts");pts.appendChild(el("b",null,x.points+" pts"));pts.appendChild(el("small",null,(x.ballots===1?"1 ballot":x.ballots+" ballots")+(x.first_place?" · "+x.first_place+" first":"")));btn.appendChild(pts);
+        var why=el("div","rk-why");why.hidden=true;
+        btn.onclick=function(){var open=why.hidden;why.hidden=!open;btn.setAttribute("aria-expanded",open?"true":"false");if(open&&!why.children.length)reasons(x.a,why)};
+        li.appendChild(btn);li.appendChild(why);box.appendChild(li);
+      });
+    });
+  }
+  function reasons(a,box){
+    box.appendChild(el("p","muted","Loading why fans picked "+a.name+"…"));
+    sb.from("rank_picks").select("rank,reason,ballot_id,rank_ballots!inner(voter_name,sport,category,status,updated_at)").eq("athlete_id",a.id).eq("rank_ballots.sport",state.sport).eq("rank_ballots.category",state.cat).eq("rank_ballots.status","visible").limit(50).then(function(r){
+      box.textContent="";
+      var L=(r.data||[]).sort(function(x,y){return x.rank-y.rank});
+      if(!L.length){box.appendChild(el("p","muted","No reasons yet."));return}
+      L.slice(0,8).forEach(function(p){var q=el("blockquote");q.appendChild(el("p",null,p.reason));var c=el("cite",null,p.rank_ballots.voter_name+" ranked "+a.name+" #"+p.rank);q.appendChild(c);
+        if(admin){var h=el("button","rt-link danger","Hide this ballot");h.type="button";h.onclick=function(){sb.rpc("rank_moderate",{p_ballot:p.ballot_id,p_hide:true}).then(function(){paintResults()})};q.appendChild(h)}
+        box.appendChild(q)});
+      if(L.length>8)box.appendChild(el("p","muted","…and "+(L.length-8)+" more."));
+      var l=el("a","rk-prof","Open "+a.name+"'s profile \u2192");l.href="#athlete/"+encodeURIComponent(a.id);box.appendChild(l);
+    });
+  }
+
+  /* ---------- your ballot ---------- */
+  function paintGate(){
+    var g=$("rkGate");g.textContent="";$("rkBallot").hidden=true;
+    if(!sb){return}
+    if(!me){g.appendChild(el("p",null,"Sign in to vote. You'll rank up to 25 athletes and say why each one belongs."));var b=el("button","btn primary","Sign in to vote");b.type="button";b.onclick=function(){AL.openSignIn("Sign in to vote in the All-Time Top 25.")};g.appendChild(b);return}
+    if(banned){g.appendChild(el("p","rt-banned","This account is banned from voting and Rivalry Talk for breaking the language rules."));return}
+    if(!name){
+      var f=el("form","rt-name");f.noValidate=true;f.appendChild(el("b",null,"Choose the name shown with your ballot"));
+      var lab=el("label",null,"Display name");var inp=el("input");inp.maxLength=30;inp.placeholder="e.g. Coyotes Class of '09";lab.appendChild(inp);f.appendChild(lab);
+      var ck=el("label","rt-agree");var cb=el("input");cb.type="checkbox";ck.appendChild(cb);ck.appendChild(document.createTextNode(" I'll keep my reasons clean: no profanity, sexual or NSFW content, or slurs. Violators are banned."));f.appendChild(ck);
+      var go=el("button","btn primary small","Continue");go.type="submit";f.appendChild(go);var m=el("p","rt-msg");f.appendChild(m);
+      f.onsubmit=function(e){e.preventDefault();if(!cb.checked){m.textContent="Check the box to agree.";m.className="rt-msg err";return}
+        sb.rpc("forum_set_name",{p_name:inp.value}).then(function(r){if(r.error){m.textContent=r.error.message;m.className="rt-msg err";return}name=r.data;paintGate()})};
+      g.appendChild(f);return;
+    }
+    $("rkBallot").hidden=false;$("rkWho").textContent="Voting as "+name;paintBallot();
+  }
+  function loadBallot(){
+    saved=null;ballot=[];dirty=false;
+    if(!sb||!me){paintGate();return}
+    sb.from("rank_ballots").select("id,updated_at,rank_picks(rank,athlete_id,reason)").eq("user_id",me).eq("sport",state.sport).eq("category",state.cat).maybeSingle().then(function(r){
+      saved=r.data||null;
+      if(saved)ballot=(saved.rank_picks||[]).sort(function(a,b){return a.rank-b.rank}).map(function(p){return {id:p.athlete_id,reason:p.reason}});
+      paintGate();
+    });
+  }
+  function paintBallot(){
+    var ol=$("rkMine");ol.textContent="";
+    $("rkCount").textContent=ballot.length+" of 25";
+    $("rkDel").hidden=!saved;$("rkSave").textContent=saved?"Save changes":"Submit my Top 25";
+    if(!ballot.length)ol.appendChild(el("li","rk-empty","Add athletes below, then put them in order."));
+    ballot.forEach(function(p,i){
+      var a=byId(p.id);if(!a)return;
+      var li=el("li","rk-pick"),h=el("div","rk-ph");
+      h.appendChild(el("span","rk-n num",String(i+1)));h.appendChild(logoBox("school",a.school));
+      var t=el("span","rk-who");t.appendChild(el("b",null,a.name));t.appendChild(el("small",null,sub(a)));h.appendChild(t);
+      var tools=el("span","rk-tools");
+      var up=el("button","rk-mv","\u2191");up.type="button";up.disabled=i===0;up.setAttribute("aria-label","Move "+a.name+" up");up.onclick=function(){swap(i,i-1)};
+      var dn=el("button","rk-mv","\u2193");dn.type="button";dn.disabled=i===ballot.length-1;dn.setAttribute("aria-label","Move "+a.name+" down");dn.onclick=function(){swap(i,i+1)};
+      var rm=el("button","rk-mv","\u00d7");rm.type="button";rm.setAttribute("aria-label","Remove "+a.name);rm.onclick=function(){ballot.splice(i,1);dirty=true;paintBallot()};
+      tools.appendChild(up);tools.appendChild(dn);tools.appendChild(rm);h.appendChild(tools);li.appendChild(h);
+      var lab=el("label","rk-reason");lab.appendChild(document.createTextNode("Why "+a.name+" is Top 25"));
+      var ta=el("textarea");ta.rows=2;ta.maxLength=500;ta.value=p.reason||"";ta.placeholder="e.g. Four-year starter, state title in 2009, still holds the school passing record.";
+      ta.oninput=function(){p.reason=ta.value;dirty=true;cnt.textContent=ta.value.trim().length+"/500"};
+      var cnt=el("small",null,(p.reason||"").trim().length+"/500");lab.appendChild(ta);lab.appendChild(cnt);li.appendChild(lab);
+      ol.appendChild(li);
+    });
+    $("rkAddWrap").hidden=ballot.length>=25;
+  }
+  function swap(i,j){var t=ballot[i];ballot[i]=ballot[j];ballot[j]=t;dirty=true;paintBallot();var b=$("rkMine").children[j];if(b){var q=b.querySelectorAll(".rk-mv")[j<i?0:1];if(q&&!q.disabled)q.focus()}}
+  /* search to add */
+  $("rkFind").addEventListener("input",function(){
+    var q=this.value.trim().toLowerCase(),box=$("rkHits");box.textContent="";if(q.length<2){box.hidden=true;return}
+    var have={};ballot.forEach(function(p){have[p.id]=1});
+    var L=pool().filter(function(a){return !have[a.id]&&[a.name,a.school,a.college,a.city].join(" ").toLowerCase().indexOf(q)>=0}).slice(0,8);
+    if(!L.length){box.appendChild(el("li","rk-empty","No "+state.sport.toLowerCase()+" athletes in "+state.cat.toLowerCase()+" match. Try another name."))}
+    L.forEach(function(a){var li=el("li"),b=el("button","rk-hit");b.type="button";b.appendChild(logoBox("school",a.school));var t=el("span","rk-who");t.appendChild(el("b",null,a.name));t.appendChild(el("small",null,sub(a)));b.appendChild(t);b.appendChild(el("span","rk-addt","+ Add"));
+      b.onclick=function(){if(ballot.length>=25)return;ballot.push({id:a.id,reason:""});dirty=true;$("rkFind").value="";box.hidden=true;paintBallot();var last=$("rkMine").lastChild;if(last){var ta=last.querySelector("textarea");if(ta)ta.focus()}};li.appendChild(b);box.appendChild(li)});
+    box.hidden=false;
+  });
+  $("rkSave").onclick=function(){
+    if(!ballot.length){msg("Add at least one athlete.","err");return}
+    for(var i=0;i<ballot.length;i++){if((ballot[i].reason||"").trim().length<10){msg("Say why #"+(i+1)+" "+byId(ballot[i].id).name+" belongs (at least 10 characters).","err");var ta=$("rkMine").children[i].querySelector("textarea");if(ta)ta.focus();return}}
+    var b=this;b.disabled=true;msg("Saving your ballot…");
+    sb.rpc("rank_save",{p_sport:state.sport,p_category:state.cat,p_picks:ballot.map(function(p){return {athlete_id:p.id,reason:p.reason.trim()}})}).then(function(r){
+      b.disabled=false;
+      if(r.error){msg(r.error.message||"Couldn't save your ballot. Try again.","err");return}
+      if(!r.data.ok){msg(r.data.banned?"That ballot broke the language rules again. This account is now banned from voting and Rivalry Talk.":"One of your reasons uses language that isn't allowed (profanity, sexual or NSFW content, or slurs). Please rewrite it."+(r.data.left?" "+(r.data.left===1?"One more blocked post":r.data.left+" more blocked posts")+" in 24 hours and this account will be banned.":""),"err");if(r.data.banned){banned=true;paintGate()}return}
+      dirty=false;saved={id:r.data.id};msg("Your Top 25 is in. Thanks for voting!","ok");paintBallot();paintResults();
+    });
+  };
+  $("rkDel").onclick=function(){
+    var c=$("rkDelC");if(c.hidden){c.hidden=false;return}
+  };
+  $("rkDelYes").onclick=function(){sb.rpc("rank_delete",{p_sport:state.sport,p_category:state.cat}).then(function(){$("rkDelC").hidden=true;msg("Your ballot was removed.","ok");loadBallot();paintResults()})};
+  $("rkDelNo").onclick=function(){$("rkDelC").hidden=true};
+  $("rkLeaveYes").onclick=function(){dirty=false;$("rkLeave").hidden=true;if(pendingHash)location.hash=pendingHash;paintPick()};
+  $("rkLeaveNo").onclick=function(){$("rkLeave").hidden=true;paintPick()};
+
+  function meta(){var D0=D();$("rkEx").hidden=!(D0&&D0.usingExamples&&D0.usingExamples());var n=pool().length;$("rkPool").textContent=n===1?"1 athlete in this list":n+" athletes in this list"}
+  function load(force){
+    if(!fromHash())return;
+    var k=state.sport+"|"+state.cat;
+    if(!force&&k===lastKey){paintPick();paintResults();meta();if(!dirty)paintGate();return}
+    lastKey=k;
+    paintPick();msg("");$("rkDelC").hidden=true;
+    meta();paintResults();loadBallot();
+  }
+  function who(){
+    if(!sb)return Promise.resolve();
+    return AL.ready.then(function(){
+      me=AL.session&&AL.session.user?AL.session.user.id:null;admin=AL.isAdmin===true;if(!me)return;
+      return Promise.all([sb.from("forum_names").select("display_name").eq("user_id",me).maybeSingle(),sb.from("forum_bans").select("user_id").eq("user_id",me).maybeSingle()]).then(function(r){name=r[0].data?r[0].data.display_name:null;banned=!!r[1].data});
+    }).catch(function(){});
+  }
+  var ready=who();
+  function onRoute(){if(location.hash.split("/")[0]==="#vote"){if(location.hash==="#vote"){history.replaceState(null,"","#vote/"+slug(state.sport)+"/"+slug(state.cat))}ready.then(load)}}
+  window.addEventListener("hashchange",function(){if(dirty&&location.hash.split("/")[0]==="#vote"&&location.hash!=="#vote/"+slug(state.sport)+"/"+slug(state.cat)){/* category changed from the address bar: keep their work */dirty=false}onRoute()});
+  document.addEventListener("al:data",function(){if(location.hash.split("/")[0]==="#vote")ready.then(load)});
+  window.addEventListener("beforeunload",function(e){if(dirty&&location.hash.split("/")[0]==="#vote"){e.preventDefault();e.returnValue=""}});
+  onRoute();
 })();
 </script>
 <!-- pic-nav -->

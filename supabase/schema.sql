@@ -493,6 +493,10 @@ begin
   if v is null and nm is not null then
     select id into v from schools where lower(name) = lower(nm) or slug = slugify(nm) limit 1;
   end if;
+  -- short names: "Peoria" -> Peoria High School
+  if v is null and nm is not null then
+    select id into v from schools where slug = slugify(nm || ' High School') limit 1;
+  end if;
   return v;
 end $$;
 

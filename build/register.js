@@ -52,7 +52,7 @@
     setRadio("rgPlay",r.play_game);setRadio("rgCoach",r.coach_game);setRadio("rgFund",r.share_fundraising);
     $("rgContact").checked=!!r.contact_ok;
     $("regInvites").textContent="";(r.invites||[]).forEach(addRow);while($("regInvites").children.length<3)addRow();
-    $("regGo").textContent="Save changes";
+    $("regGo").textContent="Save changes";if(window.ALPick&&ALPick.refresh)ALPick.refresh();
   }
   form.addEventListener("submit",function(e){
     e.preventDefault();

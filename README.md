@@ -56,11 +56,19 @@ With no ad running, each place shows an original sample ad (a sportswear-style a
 
 ## Rivalry Talk forum
 
-A discussion forum on the Rivalry Games page. Anyone who can view the site can read; posting needs an account and a display name, and people must agree to the rules first. Every topic, reply and display name is checked in the database against a blocked-language list (profanity, sexual or NSFW content, slurs), including look-alike spellings (`sh1t`, `f*ck`, `f u c k`). Blocked posts are refused with a warning, and **3 blocked posts in 24 hours ban the account automatically**. Anyone signed in can report a post. Admins can hide posts, pin or hide topics and ban authors right on the forum, and manage reports, bans and the word list on **admin.html → Forum**. Set up with `supabase/forum.sql` (run after `schema.sql`; safe to re-run).
+A discussion forum on the Rivalry Games page. Anyone who can view the site can read; posting needs an account and a display name, and people must agree to the rules first. Every topic, reply and display name is checked in the database against a blocked-language list (profanity, sexual or NSFW content, slurs), including look-alike spellings (`sh1t`, `f*ck`, `f u c k`). Blocked posts are refused with a warning, and **3 blocked posts in 24 hours ban the account automatically**. Anyone signed in can report a post. Admins can hide posts, pin or hide topics and ban authors right on the forum, and manage reports, bans and the word list on **admin.html → Forum**. Set up with `supabase/forum.sql` (run after `schema.sql`; safe to re-run). Re-running `schema.sql` resets access rules, so run `forum.sql`, `registrations.sql` and `rankings.sql` again after it.
 
 ## Registration
 
 The **Register** button in the header opens `#register`, where coaches, players and school administrators answer: role, title, email (from their account), high school, graduation year, college, pro teams, awards and honors, whether they'd play or coach in an alumni game or share fundraising information, and up to 10 alumni players to invite. Registering needs an account so people can come back and update their answers. Only the person and admins can read a registration. Admins see them on **admin.html → Registrations** and can download the registrations and the invite list as CSV files to send invitations from an email tool (the site doesn't send email itself). Set up with `supabase/registrations.sql`.
+
+## All-Time Top 25 voting
+
+`#vote/<sport>/<position-group>` (for example `#vote/football/quarterbacks`; **Top 25** in the main menu). Signed-in fans build their own Top 25 for a sport and position group, give a reason (10–500 characters) for every pick, and can update or remove their ballot later. The community list adds ballots up: #1 earns 25 points, #25 earns 1. Reasons use the same language filter, strikes and bans as Rivalry Talk, and admins can hide a ballot from the reasons list. Position groups come from the athletes' position codes (QB, WR, P, OF…). Set up with `supabase/rankings.sql` (after `forum.sql`).
+
+## Quick-pick programs
+
+The athlete form's high school, college and new pro team(s) fields, and the Register form's high school, college and pro team(s) fields, are quick-pick dropdowns drawn from the programs list on /program, each with its logo. Picking a school also fills the city; picking a college sets its level. Typing a name that isn't listed still works. Logos also match short names now ("Peoria" uses Peoria High School's logo, "Arizona State" uses Arizona State University's), and the database links a school typed as "Peoria" to Peoria High School when it's saved.
 
 ## How updates happen
 

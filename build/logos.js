@@ -4,7 +4,12 @@
   var map={},loaded=false;
   function key(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
   function src(p){if(p.logo_path&&window.AL&&AL.mediaUrl)return AL.mediaUrl(p.logo_path);return p.logo_url||null}
-  function find(kind,k){return map[kind+":"+k]||null}
+  function find(kind,k){
+    if(!k)return null;var tries=kind==="school"?[k,k+"-high-school"]:kind==="college"?[k,k+"-university","university-of-"+k,k+"-college"]:[k];
+    for(var i=0;i<tries.length;i++){var p=map[kind+":"+tries[i]]||alias[kind+":"+tries[i]];if(p)return p}
+    return null;
+  }
+  var alias={};
   function get(kind,name){var p=find(kind,key(name));return p?src(p):null}
   function proFor(team){
     var parts=String(team||"").split(";");
@@ -28,7 +33,7 @@
   }
   window.ALLogos={key:key,get:get,apply:apply,applyKey:applyKey,proBadge:proBadge,ready:function(){return loaded}};
   function done(rows){
-    map={};(rows||[]).forEach(function(p){map[p.kind+":"+p.key]=p});loaded=true;
+    map={};alias={};(rows||[]).forEach(function(p){map[p.kind+":"+p.key]=p;if(p.label)alias[p.kind+":"+key(p.label)]=p});loaded=true;
     if(window.ALData&&ALData.rerender)ALData.rerender();else document.dispatchEvent(new Event("al:data"));
   }
   function load(){
