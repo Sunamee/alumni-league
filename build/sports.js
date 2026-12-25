@@ -3,7 +3,7 @@
   function tintOf(sp){return TINT[sp]||"#3B4A66"}
   function sportSlug(sp){return String(sp).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
   function openSport(sp){$("fSport").value=sp;renderTable();location.hash="#athletes/"+sportSlug(sp)}
-  function sportStats(a){return [[a.length,"Alumni"],[countAwards(a,"All-State"),"All-State"],[inCollege(a),"In college"],[inPros(a),"Pros"]]}
+  function sportStats(a){return [[a.length,"Alumni"],[countAwards(a,"All-State"),"All-State"],[inCollege(a),"College Athletes"],[inPros(a),"Pros"]]}
   function renderSports(){
     var box=$("sportGrid");box.textContent="";var L=athletes();
     SPORTS.map(function(sp){var a=L.filter(function(x){return x.sport===sp});return {sp:sp,a:a}})

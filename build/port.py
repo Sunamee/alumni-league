@@ -231,6 +231,41 @@ a.ad-frame:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
 .aw-list li{grid-template-columns:64px minmax(0,1fr) minmax(0,250px) minmax(0,290px)!important}
 @media (max-width:900px){.aw-list li{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)!important}.aw-list li .aw-who{grid-column:2/4}.aw-list li .hs-cell{grid-column:2}.aw-list li .college{grid-column:3}}
 @media (max-width:600px){.aw-list li .aw-yr{font-size:20px}.aw-list li{grid-template-columns:52px minmax(0,1fr)!important}.aw-list li .aw-who,.aw-list li .hs-cell,.aw-list li .college{grid-column:2}}
+/* school page: stats row, then team photos (left) and a 3x3 grid of player cards (right) */
+#schoolPage .school-hero{gap:14px;padding-top:16px}
+#schoolPage .school-id{gap:14px}
+#schoolPage .crest{width:64px;height:64px;border-radius:16px;font-size:26px}
+#schoolPage .school-id h1{font-size:clamp(32px,4.2vw,52px);line-height:1}
+#schoolPage .sp-tab{padding:9px 14px 8px}
+.sp-glance div{padding:10px 14px;display:flex;align-items:baseline;gap:10px}
+.sp-glance b{font-size:28px}
+.sp-glance span{font-size:13px}
+@media (max-width:640px){.sp-glance div{display:grid;gap:2px}}
+.sp-split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.sp-split .team-hero{grid-template-rows:minmax(0,1fr) auto}
+.sp-split .th-frame{aspect-ratio:auto;height:100%;min-height:340px}
+.sp-players{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-width:0}
+.spp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.spp-h h2{font-size:22px;text-transform:uppercase}
+.spp-h a{font-size:13px;font-weight:700;color:var(--copper);text-decoration:none}
+.spp-h a:hover{text-decoration:underline}
+.spp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+.spp{position:relative;display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--pc,#1D2B45);color:#FFFFFF;text-decoration:none;isolation:isolate}
+.spp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.spp .spp-in{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:clamp(26px,3vw,40px);font-weight:800;color:rgba(255,255,255,.9);z-index:-2;padding-bottom:22%}
+.spp::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,10,20,.88) 0%,rgba(5,10,20,.35) 42%,rgba(5,10,20,0) 62%);z-index:-1}
+.spp-t{position:absolute;left:8px;right:8px;bottom:7px;display:grid;gap:1px}
+.spp-t b{font-size:13px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spp-t small{font-size:11px;color:rgba(255,255,255,.82);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spp-as{position:absolute;top:6px;left:6px;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--state);color:var(--state-ink);padding:2px 6px;border-radius:999px}
+a.spp:hover{outline:3px solid var(--copper);outline-offset:-3px}
+a.spp:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.spp.empty{background:transparent;border:1.5px dashed var(--line)}
+.spp.empty::after{display:none}
+button.spp.add{font:inherit;cursor:pointer;color:var(--muted);font-weight:700;font-size:12.5px;display:grid;place-items:center;text-align:center;padding:8px;width:100%}
+button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
+@media (max-width:900px){.sp-split{grid-template-columns:1fr}.sp-split .th-frame{aspect-ratio:16/9;height:auto;min-height:0}.spp-t b{font-size:14px}}
+@media (max-width:640px){.sp-split .th-frame{aspect-ratio:4/3}}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -443,6 +478,8 @@ s = s[:a] + """<!-- SCHOOLS -->
         <div><h1 id="spName"></h1><div class="school-meta" id="spMeta"></div></div>
       </div>
       <nav class="sp-tabs" id="spTabs" aria-label="Sports at this school"></nav>
+      <div class="glance sp-glance" id="spGlance" aria-label="This program at a glance"></div>
+      <div class="sp-split">
       <section class="team-hero" id="teamHero" aria-roledescription="carousel" aria-label="Team photos, year by year">
         <div class="th-frame">
           <div class="th-stage" id="thStage"></div>
@@ -451,9 +488,11 @@ s = s[:a] + """<!-- SCHOOLS -->
         <div class="th-years" id="thYears" role="group" aria-label="Choose a season"></div>
         <p class="sr-only" id="thLive" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
       </section>
-    </section>
-    <section class="sec">
-      <div class="glance" id="spGlance"></div>
+      <section class="sp-players" aria-labelledby="spPlH">
+        <div class="spp-h"><h2 id="spPlH">Players</h2><a href="#" id="spPlAll">All alumni ↓</a></div>
+        <div class="spp-grid" id="spPlayers"></div>
+      </section>
+      </div>
     </section>
     <section class="sec">
       <div class="sec-head"><span class="eyebrow">Alumni</span><h2 id="spAlumniH">Alumni</h2></div>
@@ -644,5 +683,12 @@ swap_final(r'''      <div class="slides" id="newsSlides" tabindex="0" aria-live=
 s = s.replace('</body>', '', 0)
 if '<!-- pic-nav -->' not in s:
     s = s.rstrip() + '\n<!-- pic-nav -->\n'+'<script>\n/* keep the slideshow arrows centered on the story photo, whatever the layout */\n(function(){\n  var wrap=document.querySelector(".slides-wrap"),nav=wrap&&wrap.querySelector(".pic-nav"),box=document.getElementById("newsSlides");\n  if(!wrap||!nav||!box)return;\n  function place(){\n    var pic=box.querySelector(".slide-pic");if(!pic)return;\n    var w=wrap.getBoundingClientRect(),p=pic.getBoundingClientRect();\n    nav.style.top=Math.round(p.top-w.top)+"px";nav.style.height=Math.round(p.height)+"px";nav.style.aspectRatio="auto";\n  }\n  place();\n  if(window.ResizeObserver)new ResizeObserver(place).observe(box);else window.addEventListener("resize",place);\n  new MutationObserver(function(){requestAnimationFrame(place)}).observe(box,{childList:true});\n})();\n</script>\n'
+# ---------- "College Athletes" replaces "Playing in college" / "In college" ----------
+for a, b in [('<span>Playing in college</span>', '<span>College Athletes</span>'),
+             ('<p>Alumni playing in college, grouped by level.</p>', '<p>College athletes, grouped by level.</p>'),
+             ('every alumnus playing in college', 'every college athlete')]:
+    assert a in s, a
+    s = s.replace(a, b)
+
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

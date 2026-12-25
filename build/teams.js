@@ -113,7 +113,8 @@
   function paintSchool(){
     var s=cur.school;if(!s)return;
     var sports=sportsFor(s);
-    var sport=cur.sport&&sports.indexOf(cur.sport)>=0?cur.sport:(cur.sport||sports.filter(function(sp){return cur.slides.some(function(p){return p.sport===sp})})[0]||sports[0]);
+    var AS=atSchool(s),most=sports.slice().sort(function(x,y){var nx=AS.filter(function(a){return a.sport===x}).length,ny=AS.filter(function(a){return a.sport===y}).length;return ny-nx})[0];
+    var sport=cur.sport&&sports.indexOf(cur.sport)>=0?cur.sport:(cur.sport||sports.filter(function(sp){return cur.slides.some(function(p){return p.sport===sp})})[0]||most||sports[0]);
     if(cur.sport&&sports.indexOf(cur.sport)<0)sports.push(cur.sport);
     cur.sport=sport;
     $("spEx").hidden=!s.ex;
@@ -185,7 +186,8 @@
   function paintAlumni(s,sport){
     var D=window.ALData,L=atSchool(s).filter(function(a){return a.sport===sport});
     var g=$("spGlance");g.textContent="";
-    [[L.length,"Alumni on record"],[D?D.inCollege(L):0,"Playing in college"],[D?D.inPros(L):0,"Pros"],[D?D.countAwards(L,"All-State"):0,"All-State honors"]].forEach(function(p){var d=el("div");d.appendChild(el("b","num",String(p[0])));d.appendChild(el("span",null,p[1]));g.appendChild(d)});
+    [[L.length,"Alumni on record"],[D?D.inCollege(L):0,"College Athletes"],[D?D.inPros(L):0,"Pros"],[D?D.countAwards(L,"All-State"):0,"All-State honors"]].forEach(function(p){var d=el("div");d.appendChild(el("b","num",String(p[0])));d.appendChild(el("span",null,p[1]));g.appendChild(d)});
+    paintPlayers(L,sport);
     $("spAlumniH").textContent=sport+" alumni";
     var box=$("spCards");box.textContent="";
     if(!L.length){box.appendChild(el("p","muted","No "+sport.toLowerCase()+" alumni from this school on record yet. Add them from the Alumni Database."));return}
@@ -193,6 +195,32 @@
       var c=el("article","acard"),t=el("div","ath"),nb=el("b"),nl=el("a","ath-link",a.name);nl.href="#athlete/"+encodeURIComponent(a.id);nb.appendChild(nl);t.appendChild(nb);t.appendChild(el("small",null,[a.position,"Class of "+(a.gradYear||"\u2014")].filter(Boolean).join(" \u00b7 ")));c.appendChild(t);
       if(D){c.appendChild(D.collegeCell(a));c.appendChild(D.badgeList(a.awards))}box.appendChild(c);
     });
+  }
+
+  /* 3x3 player cards beside the team photos: athletes with a photo first, then honors, college or pro, then newest */
+  function paintPlayers(L,sport){
+    var box=$("spPlayers");box.textContent="";
+    var D=window.ALData,aS=function(a){return (a.awards||[]).filter(function(w){return w.type==="All-State"}).length};
+    var rank=function(a){return (a.photoPath?1000:0)+aS(a)*60+((a.awards||[]).length)*15+(a.proTeam?40:0)+(a.college?20:0)};
+    var top=L.slice().sort(function(a,b){return rank(b)-rank(a)||(b.gradYear||0)-(a.gradYear||0)||String(a.name).localeCompare(b.name)}).slice(0,9);
+    $("spPlH").textContent=sport+" players";
+    var all=$("spPlAll");all.hidden=!L.length;all.textContent=L.length>9?"All "+L.length+" alumni \u2193":"All alumni \u2193";
+    all.onclick=function(e){e.preventDefault();var h=$("spAlumniH");if(h)h.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})};
+    top.forEach(function(a){
+      var c=el("a","spp");c.href="#athlete/"+encodeURIComponent(a.id);c.style.setProperty("--pc",hue(a.name));
+      if(a.photoPath&&window.AL&&AL.mediaUrl){var im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=AL.mediaUrl(a.photoPath);c.appendChild(im)}
+      else{var ini=el("span","spp-in",String(a.name||"?").split(/\s+/).map(function(w){return w[0]||""}).slice(0,2).join("").toUpperCase());ini.setAttribute("aria-hidden","true");c.appendChild(ini)}
+      if(aS(a)){var t0=el("span","spp-as","All-State");c.appendChild(t0)}
+      var t=el("span","spp-t");t.appendChild(el("b",null,a.name));
+      t.appendChild(el("small",null,[a.gradYear?"Class of "+a.gradYear:"",a.college||(a.proTeam?"Pro":"")].filter(Boolean).join(" \u00b7 ")));c.appendChild(t);
+      c.setAttribute("aria-label",a.name+(a.gradYear?", class of "+a.gradYear:"")+(a.college?", "+a.college:"")+". Open profile.");
+      box.appendChild(c);
+    });
+    for(var i=top.length;i<9;i++){
+      if(i===top.length){var add=el("button","spp empty add","+ Add an athlete");add.type="button";
+        add.onclick=function(){if(D&&D.openForm)D.openForm(null);else location.hash="#athletes"};box.appendChild(add)}
+      else{var e=el("span","spp empty");e.setAttribute("aria-hidden","true");box.appendChild(e)}
+    }
   }
 
   /* ---------- tag athletes in a team photo (admins) ---------- */
