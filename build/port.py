@@ -591,5 +591,30 @@ swap_final(r'''      var w=el("div","aw-who");w.appendChild(athLink(r.a));w.appe
       li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));ul.appendChild(li);''')
 swap_final(r'''      var c2=el("td");c2.appendChild(el("div",null,a.school||"—"));c2.appendChild(el("small","muted",(a.city?a.city+", AZ":"")));''', r'''      var c2=el("td");c2.appendChild(hsCell(a));''')
 
+# ---------- home: mission card at the top of the right column ----------
+swap_final(r'''    <div class="rail-r">
+      <section class="card" aria-label="Top headlines">
+        <div class="card-h"><span>Top headlines</span><a href="#news">All stories</a></div>
+        <ul class="heads" id="topHeads"></ul>
+      </section>
+      <aside class="ad-slot ad-mr" data-ad-slot="rectangle" aria-label="Advertisement" hidden></aside>
+      <section class="card mission">
+        <h1>Every Arizona athlete. <em>Every honor.</em></h1>
+        <p>One statewide record of high school athletes: where they played, the All-State, All-League and Honorable Mention honors they earned, and where they went next.</p>
+        <a class="btn primary" href="#athletes" style="justify-self:start">Open the alumni database</a>
+      </section>
+    </div>''', r'''    <div class="rail-r">
+      <section class="card mission">
+        <h1>Every Arizona athlete. <em>Every honor.</em></h1>
+        <p>One statewide record of high school athletes: where they played, the All-State, All-League and Honorable Mention honors they earned, and where they went next.</p>
+        <a class="btn primary" href="#athletes" style="justify-self:start">Open the alumni database</a>
+      </section>
+      <section class="card" aria-label="Top headlines">
+        <div class="card-h"><span>Top headlines</span><a href="#news">All stories</a></div>
+        <ul class="heads" id="topHeads"></ul>
+      </section>
+      <aside class="ad-slot ad-mr" data-ad-slot="rectangle" aria-label="Advertisement" hidden></aside>
+    </div>''')
+
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))
