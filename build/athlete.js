@@ -77,6 +77,7 @@
     var bio=$("apBio");bio.textContent="";
     if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){bio.appendChild(el("p",null,par.trim()))});
     else bio.appendChild(el("p","muted",real(a)?"No bio yet.":"Bios appear here once athletes are added to the database."));
+    [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));d.appendChild(el("p",null,x[1]));bio.appendChild(d)});
     var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul=$("apSrcs");ul.textContent="";
     srcs.slice(0,8).forEach(function(u){var li=el("li"),l=el("a",null,u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""));l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow";li.appendChild(l);ul.appendChild(li)});
     $("apVerify").textContent=a.verification?"Record based on: "+a.verification+".":"";

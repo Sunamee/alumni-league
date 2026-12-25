@@ -70,6 +70,12 @@ The **Register** button in the header opens `#register`, where coaches, players 
 
 The athlete form's high school, college and new pro team(s) fields, and the Register form's high school, college and pro team(s) fields, are quick-pick dropdowns drawn from the programs list on /program, each with its logo. Picking a school also fills the city; picking a college sets its level. Typing a name that isn't listed still works. Logos also match short names now ("Peoria" uses Peoria High School's logo, "Arizona State" uses Arizona State University's), and the database links a school typed as "Peoria" to Peoria High School when it's saved.
 
+## Alumni Database filters and honors
+
+The Alumni Database has drop-down filters for sport, Male/Female, graduation year (a decade or a single year), college attended, professional team, honors and awards, and college level, plus a Sort by menu (newest or oldest class, name, most honors) and Clear filters. Honors and awards cover Player of the Year, All-State, All-Conference, All-League, All-Region, First-Team, Second-Team and Honorable Mention, plus All-American, Gatorade Player of the Year, State Champion, All-City, Hall of Fame, drafted by a pro team, and Olympic or international. Honors can carry a first/second/third-team level; the athlete form has the full list and a Male/Female field.
+
+To fill in gender, honors, accolades, draft and international notes for athletes already loaded, upload the original research sheet (`Arizona_High_School_Athletes_All_Time.csv`) on **admin.html → Import**. The page recognizes it and updates matching athletes (name + sport + high school) without adding new ones. Set up with `supabase/accolades.sql` (after `schema.sql`).
+
 ## How updates happen
 
 All three sources feed one **review queue**. An admin approves or rejects each item on `admin.html`, and can edit it first.

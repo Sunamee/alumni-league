@@ -371,6 +371,15 @@ head = """<!doctype html>
 .rk-leave{padding:10px 14px;border-radius:10px;background:#FFF4E5;border:1px solid #F2C38B;color:#5A3510;font-size:14px}
 @media (max-width:900px){.rk-grid{grid-template-columns:1fr}}
 @media (max-width:520px){.rk-res{grid-template-columns:28px 32px minmax(0,1fr) auto;padding:10px 12px}.rk-res>.clogo:nth-of-type(2),.rk-res>.rk-sp{display:none}.rk-logo{width:32px;height:32px}.rk-why{padding-left:16px}}
+/* database filters */
+.filters{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important}
+.filters .q{grid-column:1/-1}
+.f-clear{align-self:end;height:44px}
+.badge.star{background:#FFE7A8;color:#5A3D00}
+@media (prefers-color-scheme:dark){.badge.star{background:#5A4410;color:#FFE7A8}}
+.ap-acc{margin-top:14px;padding:10px 14px;border-left:3px solid var(--copper);background:var(--surface);border-radius:0 10px 10px 0}
+.ap-acc b{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ap-acc p{margin:4px 0 0}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
@@ -1052,6 +1061,83 @@ swap_final(r'''<!-- REGISTER -->''', r'''<!-- ALL-TIME TOP 25 -->
 swap_final(r'''"rivalry","athlete","register"];''', r'''"rivalry","athlete","register","vote"];''')
 swap_final(r'''      <li><a href="#awards" data-nav="awards">Awards</a></li>''', r'''      <li><a href="#awards" data-nav="awards">Awards</a></li>
       <li><a href="#vote" data-nav="vote">Top 25</a></li>''')
+
+# ---------- Alumni Database: more filters, honor types, gender ----------
+swap_final(r'''      <label for="fAward">Honor<select id="fAward"><option value="">Any honor</option><option>All-State</option><option>All-League</option><option>Honorable Mention</option></select></label>
+      <label for="fLevel">College level<select id="fLevel"><option value="">Any level</option></select></label>
+      <label for="fYear">Class of<select id="fYear"><option value="">Any year</option></select></label>
+    </div>''', r'''      <label for="fGender">Male/Female<select id="fGender"><option value="">Male &amp; female</option><option>Male</option><option>Female</option></select></label>
+      <label for="fYear">Graduation year<select id="fYear"><option value="">Any year</option></select></label>
+      <label for="fCollege">College attended<select id="fCollege"><option value="">Any college</option><option value="*">Any college (played in college)</option></select></label>
+      <label for="fPro">Professional team<select id="fPro"><option value="">Any pro team</option><option value="*">Any pro team (all pros)</option></select></label>
+      <label for="fAward">Honors &amp; awards<select id="fAward"><option value="">Any honor</option>
+        <optgroup label="Honors"><option value="t:Player of the Year">Player of the Year</option><option value="t:All-State">All-State</option><option value="t:All-Conference">All-Conference</option><option value="t:All-League">All-League</option><option value="t:All-Region">All-Region</option><option value="team:First Team">First-Team</option><option value="team:Second Team">Second-Team</option><option value="t:Honorable Mention">Honorable Mention</option></optgroup>
+        <optgroup label="More accolades"><option value="t:All-American">All-American</option><option value="gatorade">Gatorade Player of the Year</option><option value="t:State Champion">State Champion</option><option value="t:All-City">All-City</option><option value="t:Hall of Fame">Hall of Fame</option><option value="drafted">Drafted by a pro team</option><option value="intl">Olympic / international</option><option value="any">Any honor on record</option></optgroup>
+      </select></label>
+      <label for="fLevel">College level<select id="fLevel"><option value="">Any level</option></select></label>
+      <label for="fSort">Sort by<select id="fSort"><option value="new">Newest class first</option><option value="old">Oldest class first</option><option value="name">Name A–Z</option><option value="honors">Most honors</option></select></label>
+      <button class="btn small ghost f-clear" type="button" id="fClear">Clear filters</button>
+    </div>''')
+swap_final(r'''      <div class="legend"><span class="badge state">All-State</span><span class="badge league">All-League</span><span class="badge hm">Honorable Mention</span></div>''', r'''      <div class="legend"><span class="badge star">Player of the Year</span><span class="badge state">All-State</span><span class="badge league">All-League</span><span class="badge hm">Honorable Mention</span></div>''')
+swap_final(r'''  (function(){var s=$("fYear");for(var y=2030;y>=1980;y--){var o=document.createElement("option");o.value=y;o.textContent=y;s.appendChild(o)}})();
+  ["fQ","fSport","fAward","fLevel","fYear"].forEach(function(id){$(id).addEventListener("input",renderTable)});''', r'''  ["fQ","fSport","fAward","fLevel","fYear","fGender","fCollege","fPro","fSort"].forEach(function(id){$(id).addEventListener("input",renderTable)});
+  $("fClear").onclick=function(){["fQ","fSport","fAward","fLevel","fYear","fGender","fCollege","fPro"].forEach(function(id){$(id).value=""});$("fSort").value="new";renderTable()};
+  var filterKey="";
+  function proTokens(t){return String(t||"").split(/[;,]/).map(function(x){return x.trim()}).filter(Boolean)}
+  function proLabel(t){var p=window.ALPick&&ALPick.find?ALPick.find("pro",t):null;return p&&p.label?p.label:t}
+  function fillFilters(){
+    var L=real.length?real:athletes(),k=L.length+":"+(window.ALPick&&ALPick.find&&ALPick.find("pro","NFL")?1:0);if(k===filterKey)return;filterKey=k;
+    function refill(id,first,items){var s=$(id),v=s.value;while(s.options.length>first)s.remove(first);items.forEach(function(it){var o=document.createElement("option");o.value=it[0];o.textContent=it[1];s.appendChild(o)});s.value=v;if(s.value!==v)s.value=""}
+    var ys={};L.forEach(function(a){if(a.gradYear)ys[a.gradYear]=(ys[a.gradYear]||0)+1});
+    var years=Object.keys(ys).map(Number).sort(function(a,b){return b-a}),dec={};years.forEach(function(y){dec[Math.floor(y/10)*10]=1});
+    refill("fYear",1,Object.keys(dec).map(Number).sort(function(a,b){return b-a}).map(function(d){return ["d"+d,d+"s"]}).concat(years.map(function(y){return [String(y),y+" ("+ys[y]+")"]})));
+    var cs={};L.forEach(function(a){if(a.college)cs[a.college]=(cs[a.college]||0)+1});
+    refill("fCollege",2,Object.keys(cs).sort(function(a,b){return a.localeCompare(b)}).map(function(c){return [c,c+" ("+cs[c]+")"]}));
+    var ps={};L.forEach(function(a){proTokens(a.proTeam).forEach(function(t){var lb=proLabel(t);ps[lb]=(ps[lb]||0)+1})});
+    refill("fPro",2,Object.keys(ps).sort(function(a,b){return a.localeCompare(b)}).map(function(c){return [c,c+" ("+ps[c]+")"]}));
+  }
+  function honorMatch(a,v){
+    var W=a.awards||[];
+    if(v==="any")return W.length>0||!!a.hsAccolades;
+    if(v==="drafted")return !!a.draft&&!/undrafted|\bUDFA\b/i.test(a.draft);
+    if(v==="intl")return !!a.international;
+    if(v==="gatorade")return W.some(function(w){return w.type==="Player of the Year"&&/gatorade/i.test(w.note||"")})||/gatorade/i.test(a.hsAccolades||"");
+    if(v.indexOf("team:")===0){var t=v.slice(5);return W.some(function(w){return w.team===t})}
+    var ty=v.slice(2);return W.some(function(w){return w.type===ty})||(ty==="All-League"&&W.some(function(w){return w.type==="All-League"}));
+  }''')
+swap_final(r'''    if($("fYear").value&&String(a.gradYear)!==$("fYear").value)return false;
+    var aw=$("fAward").value;if(aw&&!(a.awards||[]).some(function(w){return w.type===aw}))return false;
+    return true;''', r'''    var fy=$("fYear").value;if(fy){if(fy.charAt(0)==="d"){var d=+fy.slice(1);if(!(a.gradYear>=d&&a.gradYear<d+10))return false}else if(String(a.gradYear)!==fy)return false}
+    var fg=$("fGender").value;if(fg&&a.gender!==fg)return false;
+    var fc=$("fCollege").value;if(fc==="*"){if(!a.college||a.collegeLevel==="Not playing in college")return false}else if(fc&&a.college!==fc)return false;
+    var fp=$("fPro").value;if(fp==="*"){if(!(a.proTeam||a.path==="Pro"||a.collegeLevel==="Professional"))return false}else if(fp&&!proTokens(a.proTeam).some(function(t){return t===fp||proLabel(t)===fp}))return false;
+    var aw=$("fAward").value;if(aw&&!honorMatch(a,aw))return false;
+    return true;''')
+swap_final(r'''    var list=athletes().filter(matches).sort(function(x,y){return (y.gradYear||0)-(x.gradYear||0)||String(x.name).localeCompare(y.name)});''', r'''    fillFilters();
+    var srt=$("fSort").value,hn=function(a){return (a.awards||[]).length};
+    var list=athletes().filter(matches).sort(srt==="old"?function(x,y){return (x.gradYear||9999)-(y.gradYear||9999)||String(x.name).localeCompare(y.name)}:srt==="name"?function(x,y){return String(x.name).localeCompare(y.name)}:srt==="honors"?function(x,y){return hn(y)-hn(x)||(y.gradYear||0)-(x.gradYear||0)||String(x.name).localeCompare(y.name)}:function(x,y){return (y.gradYear||0)-(x.gradYear||0)||String(x.name).localeCompare(y.name)});''')
+swap_final(r'''  var AWARD_ORDER={"All-State":0,"All-League":1,"Honorable Mention":2};''', r'''  var AWARD_TYPES=["Player of the Year", "All-American", "All-State", "All-Conference", "All-Region", "All-League", "All-City", "Honorable Mention", "State Champion", "Hall of Fame"];
+  var AWARD_ORDER={};AWARD_TYPES.forEach(function(t,i){AWARD_ORDER[t]=i});
+  function awardCls(t){return t==="Player of the Year"||t==="All-American"||t==="State Champion"||t==="Hall of Fame"?"star":t==="All-State"?"state":t==="Honorable Mention"?"hm":"league"}
+  function awardLabel(w){var tm=w.team==="First Team"?"1st-team ":w.team==="Second Team"?"2nd-team ":w.team==="Third Team"?"3rd-team ":"";return tm+(w.type==="Player of the Year"&&/gatorade/i.test(w.note||"")?"Gatorade POY":w.type)}''')
+swap_final(r'''      var cls=w.type==="All-State"?"state":w.type==="All-League"?"league":"hm";
+      var s=el("span","badge "+cls,w.type);if(w.year){var y=el("span","yr","’"+String(w.year).slice(-2));s.appendChild(y);s.title=w.type+" "+w.year}''', r'''      var cls=awardCls(w.type);
+      var s=el("span","badge "+cls,awardLabel(w));s.title=(w.note||awardLabel(w))+(w.year?" ("+w.year+")":"");if(w.year){var y=el("span","yr","’"+String(w.year).slice(-2));s.appendChild(y)}''')
+swap_final(r'''    ["All-State","All-League","Honorable Mention"].forEach(function(t){
+      var n=rows.filter(function(r){return r.w.type===t}).length;''', r'''    AWARD_TYPES.filter(function(t){return t==="All-State"||t==="All-League"||t==="Honorable Mention"||rows.some(function(r){return r.w.type===t})}).forEach(function(t){
+      var n=rows.filter(function(r){return r.w.type===t}).length;''')
+swap_final(r'''        <label for="awType">Honor<select id="awType"><option>All-State</option><option>All-League</option><option>Honorable Mention</option></select></label>''', r'''        <label for="awType">Honor<select id="awType"><option>Player of the Year</option><option>All-American</option><option>All-State</option><option>All-Conference</option><option>All-Region</option><option>All-League</option><option>All-City</option><option>Honorable Mention</option><option>State Champion</option><option>Hall of Fame</option></select></label>
+        <label for="awTeam">Team<select id="awTeam"><option value="">—</option><option>First Team</option><option>Second Team</option><option>Third Team</option></select></label>''')
+swap_final(r'''      var cls=w.type==="All-State"?"state":w.type==="All-League"?"league":"hm";
+      var b=el("button","badge "+cls,w.type+" "+w.year+"  ×");''', r'''      var cls=awardCls(w.type);
+      var b=el("button","badge "+cls,awardLabel(w)+(w.year?" "+w.year:"")+"  ×");''')
+swap_final(r'''    if(!(y>=1950&&y<=2035)){msg("aMsg","Enter the year the honor was earned, like 2023.","err");return}
+    draftAwards.push({type:$("awType").value,year:y});$("awYear").value="";msg("aMsg","");renderDraftAwards();''', r'''    if($("awYear").value&&!(y>=1950&&y<=2035)){msg("aMsg","Enter the year the honor was earned, like 2023, or leave it blank.","err");return}
+    draftAwards.push({type:$("awType").value,year:y||null,team:$("awTeam").value||null});$("awYear").value="";$("awTeam").value="";msg("aMsg","");renderDraftAwards();''')
+swap_final(r'''    draftAwards=a&&a.awards?a.awards.map(function(w){return {type:w.type,year:w.year}}):[];''', r'''    draftAwards=a&&a.awards?a.awards.map(function(w){return {type:w.type,year:w.year,team:w.team||null,note:w.note||null}}):[];$("aGender").value=a&&a.gender||"";''')
+swap_final(r'''      <label for="aPath">Path after high school<select id="aPath"><option>College</option><option>Pro</option><option>Coaching</option><option>Other</option></select></label>''', r'''      <label for="aPath">Path after high school<select id="aPath"><option>College</option><option>Pro</option><option>Coaching</option><option>Other</option></select></label>
+      <label for="aGender">Male/Female<select id="aGender"><option value="">Not set</option><option>Male</option><option>Female</option></select></label>''')
+swap_final(r'''collegeLevel:$("aLevel").value,proTeam:''', r'''collegeLevel:$("aLevel").value,gender:$("aGender").value,proTeam:''')
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

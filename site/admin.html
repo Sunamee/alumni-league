@@ -186,6 +186,12 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       <h2 style="font-size:26px;text-transform:uppercase">Import athletes from a spreadsheet</h2>
       <p class="muted" style="margin:0">Choose a CSV file in the Alumni League import format: <code>name, school, city, sport, position, grad_year, path, college, college_level, pro_team, height, weight_lb, bio, all_state_years, all_league_years, honorable_mention_years, sources, verification, notes</code>. Only name, school and sport are required. Athletes already in the database (same name, sport and school) are updated instead of duplicated, and missing schools are created. Imports go live right away, and each one can be undone below.</p>
       <label for="impFile" style="max-width:420px">CSV file<input id="impFile" type="file" accept=".csv,text/csv"></label>
+      <div id="shCheck" hidden style="display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+        <b>This is the original research sheet</b>
+        <p class="muted" style="margin:0">It updates athletes already in the database (matched on name, sport and high school): gender, honors and awards (Player of the Year, All-State, All-Conference, All-Region, All-League, All-City, All-American, first/second/third team, Honorable Mention, State Champion, Hall of Fame), plus the sheet's accolades, draft and international notes. It doesn't add new athletes. Honors that came from earlier imports are replaced; honors added with a source link are kept.</p>
+        <div class="stats" id="shStats"></div>
+        <div class="acts"><button class="btn ok" type="button" id="shGo">Update athletes</button><span class="msg" id="shMsg" aria-live="polite"></span></div>
+      </div>
       <div id="impCheck" hidden style="display:grid;gap:10px">
         <div class="stats" id="impStats"></div>
         <div id="impProblems"></div>
@@ -394,11 +400,12 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       verification:g("verification"),notes:g("notes")};
   }
   $("impFile").addEventListener("change",function(){
-    var f=this.files[0];$("impCheck").hidden=true;msg("impMsg","");if(!f)return;
+    var f=this.files[0];$("impCheck").hidden=true;$("shCheck").hidden=true;msg("impMsg","");if(!f)return;
     impName=f.name.replace(/\.csv$/i,"");
     var rd=new FileReader();rd.onload=function(){
       var all=parseCSV(rd.result);if(all.length<2){msg("impUndoMsg","That file has no rows.","err");return}
       var head=all[0].map(function(h){return h.trim().toLowerCase().replace(/\s+/g,"_")}),probs=[],seen={};
+      if(head.indexOf("athlete_name")>=0&&head.indexOf("gender_/_division")>=0){sheetUpdate(all);return}
       if(head.indexOf("name")<0||head.indexOf("school")<0||head.indexOf("sport")<0){$("impCheck").hidden=false;$("impStats").textContent="";$("impProblems").textContent="";$("impGo").hidden=true;msg("impMsg","This file doesn't have name, school and sport columns. Use the Alumni League import template.","err");return}
       impRows=[];
       all.slice(1).forEach(function(cells,i){var o={};head.forEach(function(h,k){o[h]=cells[k]||""});var r=toRow(o,i+2,probs);if(!r)return;
@@ -577,6 +584,59 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   }
   $("fmWordForm").addEventListener("submit",function(e){e.preventDefault();var w=$("fmWord").value;
     sb.rpc("forum_words",{p_action:"add",p_word:w,p_anywhere:$("fmAny").checked}).then(function(r){if(r.error){msg("fmMsg",r.error.message,"err");return}msg("fmMsg","Added. Posts with that word are blocked from now on.","ok");$("fmWord").value="";loadForum()})});
+  /* ---------- update athletes from the original research sheet ---------- */
+  var shRows=[];
+  var SH_SPORT={"Track and Field":"Track & Field","Swimming":"Swimming & Diving","Diving":"Swimming & Diving"};
+  function shClean(t){return String(t||"").replace(/\s+/g," ").trim()}
+  function shSchool(n){n=shClean(n);var kw=/\b(high school|academy|prep|preparatory|school)\b/i,m=/^(.*?)\s*(\([^)]*\))$/.exec(n);if(m&&!kw.test(m[1]))return m[1]+" High School "+m[2];if(kw.test(n))return n;return n+" High School"}
+  function shYear(c){var s=/\b(19[3-9]\d|20[0-2]\d)\s*[-\u2013]\s*(\d{2}|\d{4})\b/.exec(c);if(s)return +s[1]+1;var y=c.match(/\b(19[3-9]\d|20[0-2]\d)\b/g);if(y&&y.filter(function(v,i,a){return a.indexOf(v)===i}).length===1)return +y[0];return null}
+  function shHonors(text){
+    var out=[],seen={};
+    String(text||"").split(/;/).forEach(function(c){
+      c=shClean(c);if(!c)return;var y=shYear(c),team=/\b(first|1st)[- ]team\b/i.test(c)?"First Team":/\b(second|2nd)[- ]team\b/i.test(c)?"Second Team":/\b(third|3rd)[- ]team\b/i.test(c)?"Third Team":null;
+      function add(type,t,note){var k=type+"|"+(y||"")+"|"+(t||"");if(seen[k])return;seen[k]=1;out.push({type:type,year:y,team:t,note:(note||c).slice(0,200)})}
+      if(/honou?rable mention/i.test(c)){add("Honorable Mention",null);return}
+      if(/player of the year|\bPOY\b/i.test(c))add("Player of the Year",null,/gatorade/i.test(c)?"Gatorade Player of the Year"+(y?" ("+y+")":""):c);
+      if(/all[- ]?americ/i.test(c))add("All-American",team);
+      if(/all[- ](state|arizona)\b/i.test(c))add("All-State",team);
+      if(/all[- ]conference/i.test(c))add("All-Conference",team);
+      if(/all[- ](region|section)/i.test(c))add("All-Region",team);
+      if(/all[- ]league/i.test(c))add("All-League",team);
+      if(/all[- ]city/i.test(c))add("All-City",team);
+      if(/state (champion|title|championship)|state champ/i.test(c))add("State Champion",null);
+      if(/hall of fame/i.test(c))add("Hall of Fame",null);
+    });
+    return out;
+  }
+  function sheetUpdate(all){
+    $("impCheck").hidden=true;
+    var head=all[0].map(function(h){return h.replace(/^\ufeff/,"").trim()}),ix=function(n){return head.indexOf(n)};
+    var cols={name:ix("Athlete Name"),sport:ix("Sport"),gender:ix("Gender / Division"),school:ix("Arizona High School(s)"),acc:ix("High School Accolades / Achievements"),draft:ix("Draft Information (if listed)"),intl:ix("International / Olympic Achievements")};
+    shRows=[];var withG=0,withH=0,withD=0;
+    all.slice(1).forEach(function(c){
+      var name=shClean(c[cols.name]),sport=shClean(c[cols.sport]),sch=shClean(String(c[cols.school]||"").split(";")[0]);if(!name||!sport||!sch)return;
+      var g=shClean(c[cols.gender]),gender=/^men$/i.test(g)?"Male":/^women$/i.test(g)?"Female":"";
+      var acc=shClean(c[cols.acc]),hon=shHonors(acc),dr=cols.draft>=0?shClean(c[cols.draft]):"",intl=cols.intl>=0?shClean(c[cols.intl]):"";
+      if(!gender&&!acc&&!dr&&!intl)return;
+      if(gender)withG++;if(hon.length)withH++;if(dr)withD++;
+      shRows.push({name:name,sport:SH_SPORT[sport]||sport,school:shSchool(sch),gender:gender,hsAccolades:acc,draft:dr,international:intl,awards:hon});
+    });
+    var st=$("shStats");st.textContent="";
+    [[shRows.length,"athletes to update"],[withG,"with gender"],[withH,"with honors"],[withD,"with draft info"]].forEach(function(p){var s=el("span");s.appendChild(el("b",null,String(p[0])));s.appendChild(document.createTextNode(p[1]));st.appendChild(s)});
+    $("shCheck").hidden=false;msg("shMsg","");$("shGo").disabled=false;
+  }
+  $("shGo").onclick=function(){
+    var b=this;b.disabled=true;var i=0,tot={matched:0,missed:0,honors:0,names:[]};
+    (function next(){
+      if(i>=shRows.length){msg("shMsg","Done: "+tot.matched+" athletes updated, "+tot.honors+" honors saved"+(tot.missed?", "+tot.missed+" rows didn't match an athlete on record"+(tot.names.length?" (for example "+tot.names.slice(0,5).join(", ")+")":""):"")+".","ok");return}
+      msg("shMsg","Updating "+Math.min(i+300,shRows.length)+" of "+shRows.length+"…");
+      sb.rpc("update_athlete_extras",{p_rows:shRows.slice(i,i+300)}).then(function(r){
+        if(r.error){msg("shMsg",r.error.message||"The update stopped. Try again.","err");b.disabled=false;return}
+        tot.matched+=r.data.matched;tot.missed+=r.data.missed;tot.honors+=r.data.honors;tot.names=tot.names.concat(r.data.missedNames||[]);i+=300;next();
+      });
+    })();
+  };
+
   /* ---------- registrations ---------- */
   var regs=[];
   function loadRegs(){
