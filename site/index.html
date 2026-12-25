@@ -578,6 +578,104 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .pic-arrow:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
 .pic-arrow:disabled{display:none}
 @media (max-width:600px){.pic-nav{padding:0 8px}.pic-arrow{width:40px;height:40px}.pic-arrow svg{width:20px;height:20px}}
+/* Rivalry Talk forum */
+.rtalk{display:grid;gap:14px}
+.rt-rules{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:#FFF4E5;border:1px solid #F2C38B;color:#5A3510;font-size:14px;line-height:1.45}
+.rt-rules b{flex:none;font-size:14px}
+@media (prefers-color-scheme:dark){.rt-rules{background:#3A2814;border-color:#7A5326;color:#FBE3C4}}
+.rt-gate p{margin:0}
+.rt-gate{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.rt-who{color:var(--muted)}
+.rt-banned{color:var(--red);font-weight:700}
+.rt-name{display:grid;gap:10px;max-width:560px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--raised)}
+.rt-name label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rt-agree{display:flex!important;gap:8px;align-items:flex-start;font-weight:500!important;line-height:1.4}
+.rt-agree input{width:auto;margin-top:3px}
+.rt-newform{display:grid;gap:10px;padding:16px}
+.rt-newform label,.rt-replyf label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rt-topics{list-style:none;margin:0;padding:0;overflow:hidden}
+.rt-topics li+li{border-top:1px solid var(--line)}
+.rt-topic{all:unset;box-sizing:border-box;display:grid;gap:3px;width:100%;padding:14px 18px;cursor:pointer}
+.rt-topic:hover{background:var(--surface)}
+.rt-topic:focus-visible{outline:3px solid var(--copper);outline-offset:-3px}
+.rt-tt{font-weight:700;font-size:15.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rt-tm{font-size:12.5px;color:var(--muted)}
+.rt-pin,.rt-hid{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--surface);color:var(--muted)}
+.rt-pin{background:var(--state);color:var(--state-ink)}
+.rt-hid{background:#FDE2E2;color:#8A1C1C}
+.rt-empty{padding:16px 18px;color:var(--muted);font-size:14px}
+.rt-thread{padding:16px 18px;display:grid;gap:12px}
+.rt-th{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-thread h3{font-size:24px;margin:0}
+.rt-post{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.rt-post header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rt-post header b{font-size:14.5px}
+.rt-post header span{font-size:12.5px;color:var(--muted)}
+.rt-text p{margin:0 0 6px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.hidden-post{opacity:.55}
+.rt-acts{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.rt-link{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted)}
+.rt-link:hover{color:var(--ink);text-decoration:underline}
+.rt-link:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.rt-link.danger{color:var(--red)}
+.rt-banc{display:flex;gap:10px;align-items:center;font-size:12.5px}
+.rt-report{display:grid;gap:8px;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.rt-report label{display:grid;gap:4px;font-size:12.5px;font-weight:600}
+.rt-replyf{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.rt-replyf>button{justify-self:start}
+.rt-msg{margin:0;font-size:13px;min-height:0}
+.rt-msg.err{color:var(--red);font-weight:600}
+.rt-msg.ok{color:#1E7A46;font-weight:600}
+/* sports dropdown */
+.nav li.has-menu{display:flex;align-items:stretch;position:relative}
+.nav li.has-menu>a{padding-right:2px}
+.nav-caret{all:unset;cursor:pointer;display:grid;place-items:center;padding:0 8px 0 2px;color:#C9CED6}
+.nav-caret svg{width:16px;height:16px;transition:transform .15s}
+.nav-caret[aria-expanded="true"] svg{transform:rotate(180deg)}
+.nav-caret:hover{color:#FFFFFF;background:rgba(255,255,255,.07)}
+.nav-caret:focus-visible{outline:2px solid #FFFFFF;outline-offset:-4px}
+.sports-menu{position:fixed;z-index:80;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:#1E2126;color:#E4E7EB;border:1px solid #33373D;border-radius:14px;box-shadow:0 22px 50px rgba(0,0,0,.45);padding:10px}
+.sports-menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.sports-menu a{display:block;padding:9px 12px;border-radius:8px;color:#E4E7EB;text-decoration:none;font-weight:600;font-size:14px}
+.sports-menu a:hover,.sports-menu a:focus-visible{background:rgba(255,255,255,.09);color:#FFFFFF;outline:none}
+.sports-menu .sm-all{font-weight:800;color:#FFD08A;margin-bottom:4px;border-bottom:1px solid #33373D;border-radius:8px 8px 0 0}
+@media (max-width:600px){.sports-menu ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* register */
+.regbtn{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#E0312B;color:#FFFFFF;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.regbtn:hover{background:#C42520}
+.regbtn.on{box-shadow:0 0 0 2px #FFFFFF inset}
+.regbtn:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.reg{display:grid;gap:14px;max-width:980px}
+.rg-gate{display:grid;gap:10px}
+.rg-gate p{margin:0}
+.rg-done{padding:10px 14px;border-radius:10px;background:var(--surface);font-weight:600}
+.rg-form{display:grid;gap:16px;padding:20px 22px}
+.rg-form label{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+.rg-form label small{font-weight:500;color:var(--muted);font-size:12px}
+.rg-form input[readonly]{background:var(--surface);color:var(--muted)}
+.rg-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rg-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rg-q{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0;min-width:0}
+.rg-q legend{font-weight:700;font-size:13.5px;padding:0 4px}
+.rg-opts{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rg-form .rg-opt{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;cursor:pointer}
+.rg-opt input,.rg-agree input{width:auto;margin:0}
+.rg-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.rg-inv{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:end;margin-bottom:8px}
+.rg-n{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--muted);padding-bottom:10px}
+.rg-form .rg-inv label{font-size:12px}
+.rg-form .rg-agree{display:flex;gap:8px;align-items:flex-start;font-weight:500;line-height:1.4}
+.rg-msg{margin:0;font-size:14px}
+.rg-msg.err{color:var(--red);font-weight:600}
+.rg-msg.ok{color:#1E7A46;font-weight:700}
+@media (max-width:760px){.rg-two,.rg-three{grid-template-columns:1fr}.rg-inv{grid-template-columns:22px 1fr}.rg-inv label:last-child{grid-column:2}.regbtn{height:32px;padding:0 12px;font-size:13px}}
+.smeta .story-add{height:28px;padding:0 12px;font-size:12.5px;border-radius:999px}
+.smeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lead.news{padding-top:0}
+@media (min-width:1101px){.top nav{flex:none}.top .hsearch{flex:1 1 auto;min-width:0;max-width:260px;margin-left:auto}}
+@media (max-width:1400px) and (min-width:1101px){.nav a{padding-inline:7px}.nav-caret{padding:0 6px 0 0}.regbtn{padding:0 12px}.top .wrap{gap:10px}.top .hsearch button{display:none}}
+@media (max-width:1240px) and (min-width:1101px){.top .hsearch{display:none}.top .regbtn{margin-left:auto}}
+@media (max-width:1100px) and (min-width:761px){.top .regbtn,.top .authbtn{order:3}.top nav{order:9}}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
@@ -657,7 +755,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
     </a>
     <nav aria-label="Main"><ul class="nav">
       <li><a href="#home" data-nav="home">Home</a></li>
-      <li><a href="#sports" data-nav="sports">Sports</a></li>
+      <li class="has-menu"><a href="#sports" data-nav="sports">Sports</a><button class="nav-caret" type="button" id="sportsMenuBtn" aria-expanded="false" aria-controls="sportsMenu" aria-label="Show all sports"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
       <li><a href="#awards" data-nav="awards">Awards</a></li>
       <li><a href="#college" data-nav="college">College Bound</a></li>
       <li><a href="#athletes" data-nav="athletes">Alumni Database</a></li>
@@ -668,9 +766,13 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       <input id="heroQ" type="search" aria-label="Search athletes" placeholder="Search athletes" autocomplete="off">
       <button type="submit">Search</button>
     </form>
+    <a class="regbtn" href="#register" data-nav="register">Register</a>
     <button class="authbtn" type="button" id="authBtn" hidden>Sign in</button>
   </div>
-  <div class="subbar"><div class="wrap" role="group" aria-label="Browse athletes by sport"><span>Sports</span><button type="button" data-sport="Basketball">Basketball</button><button type="button" data-sport="Football">Football</button><button type="button" data-sport="Baseball">Baseball</button><button type="button" data-sport="Softball">Softball</button><button type="button" data-sport="Soccer">Soccer</button><button type="button" data-sport="Volleyball">Volleyball</button><button type="button" data-sport="Track &amp; Field">Track &amp; Field</button><button type="button" data-sport="Wrestling">Wrestling</button><button type="button" data-sport="Swimming &amp; Diving">Swimming &amp; Diving</button><button type="button" data-sport="Golf">Golf</button></div></div>
+  <div class="sports-menu" id="sportsMenu" role="menu" aria-label="Sports" hidden>
+    <a class="sm-all" href="#sports" role="menuitem">All sports →</a>
+    <ul><li><a href="#athletes/basketball" role="menuitem">Basketball</a></li><li><a href="#athletes/football" role="menuitem">Football</a></li><li><a href="#athletes/baseball" role="menuitem">Baseball</a></li><li><a href="#athletes/softball" role="menuitem">Softball</a></li><li><a href="#athletes/soccer" role="menuitem">Soccer</a></li><li><a href="#athletes/volleyball" role="menuitem">Volleyball</a></li><li><a href="#athletes/track-field" role="menuitem">Track &amp; Field</a></li><li><a href="#athletes/cross-country" role="menuitem">Cross Country</a></li><li><a href="#athletes/wrestling" role="menuitem">Wrestling</a></li><li><a href="#athletes/swimming-diving" role="menuitem">Swimming &amp; Diving</a></li><li><a href="#athletes/tennis" role="menuitem">Tennis</a></li><li><a href="#athletes/golf" role="menuitem">Golf</a></li><li><a href="#athletes/beach-volleyball" role="menuitem">Beach Volleyball</a></li><li><a href="#athletes/lacrosse" role="menuitem">Lacrosse</a></li><li><a href="#athletes/gymnastics" role="menuitem">Gymnastics</a></li><li><a href="#athletes/field-hockey" role="menuitem">Field Hockey</a></li><li><a href="#athletes/ice-hockey" role="menuitem">Ice Hockey</a></li><li><a href="#athletes/cycling" role="menuitem">Cycling</a></li><li><a href="#athletes/archery" role="menuitem">Archery</a></li><li><a href="#athletes/judo" role="menuitem">Judo</a></li><li><a href="#athletes/boxing" role="menuitem">Boxing</a></li><li><a href="#athletes/mixed-martial-arts" role="menuitem">Mixed Martial Arts</a></li><li><a href="#athletes/badminton" role="menuitem">Badminton</a></li></ul>
+  </div>
 </header>
 
 <!-- HOME -->
@@ -678,6 +780,12 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
   <div class="band">
   <div class="front">
     <div class="rail-l">
+    <section class="card events" aria-labelledby="evH">
+      <div class="card-h"><span id="evH">Upcoming events</span></div>
+      <ul class="ev-list" id="evList"></ul>
+      <p class="ev-ex" id="evEx" hidden><span class="example-flag">Example games</span></p>
+      <a class="btn primary ev-cta" href="#rivalry">Get rivalry game tickets</a>
+    </section>
     <aside class="card" aria-label="Quick links">
       <div class="card-h">Quick links</div>
       <ul class="quick">
@@ -689,16 +797,9 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
         <li><a href="#college"><i class="b"></i>College bound</a></li>
       </ul>
     </aside>
-    <section class="card events" aria-labelledby="evH">
-      <div class="card-h"><span id="evH">Upcoming events</span></div>
-      <ul class="ev-list" id="evList"></ul>
-      <p class="ev-ex" id="evEx" hidden><span class="example-flag">Example games</span></p>
-      <a class="btn primary ev-cta" href="#rivalry">Get rivalry game tickets</a>
-    </section>
     </div>
 
     <section class="lead card news" id="newsShow" aria-roledescription="carousel" aria-label="Top stories">
-      <div class="card-h"><span>Top stories</span><button class="btn small primary" type="button" id="newsWrite" hidden>+ Write a story</button></div>
       <div class="slides-wrap">
         <div class="slides" id="newsSlides" tabindex="0" aria-live="polite"></div>
         <div class="pic-nav">
@@ -784,7 +885,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
         <h2>League news</h2>
         <p>Alumni stories, signings, event recaps and announcements from Arizona programs.</p>
       </div>
-      <button class="btn primary" type="button" id="newsWrite2" hidden>+ Write a story</button>
+      <button class="btn primary" type="button" id="newsWrite2" hidden aria-label="Write a new story">+ Story</button>
     </div>
     <div class="empty-note" id="newsExNote" hidden><span class="example-flag">Example stories</span><span>No stories have been posted yet. These examples show how stories look, and they disappear when the first real story is posted.</span></div>
     <div class="ncards" id="newsCards"></div>
@@ -1044,6 +1145,33 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       <div class="roster away"><h3>Roadrunners alumni</h3><ul id="rosterAway"></ul></div>
     </div>
   </section>
+
+  <section class="sec rtalk" id="rtalk" aria-labelledby="rtH">
+    <div class="db-top">
+      <div class="sec-head"><span class="eyebrow">Forum</span><h2 id="rtH">Rivalry Talk</h2><p>Players and fans from both schools talk about the rivalry: predictions, memories, game-day plans.</p></div>
+      <button class="btn primary" type="button" id="rtNew" hidden>+ Start a topic</button>
+    </div>
+    <div class="rt-rules" role="note">
+      <b>Keep it clean.</b>
+      <span>All language must be safe for work. Profanity, sexual or NSFW content, slurs, threats and harassment aren't allowed. Posts with that language are blocked automatically, anyone can report a post, and <strong>violators will be banned</strong>.</span>
+    </div>
+    <div class="rt-gate" id="rtGate"></div>
+    <div id="rtBody">
+      <form class="rt-newform card" id="rtNewForm" hidden novalidate>
+        <label>Topic title<input id="rtTitle" maxlength="120" placeholder="e.g. Who wins the Copper Cup this year?"></label>
+        <label>First post<textarea id="rtFirst" rows="4" maxlength="2000" placeholder="Keep it clean and keep it about the game."></textarea></label>
+        <div class="acts"><button class="btn primary small" type="submit" id="rtNewGo">Post topic</button><button class="btn ghost small" type="button" id="rtNewCancel">Cancel</button></div>
+        <p class="rt-msg" id="rtNewMsg"></p>
+      </form>
+      <div id="rtList"><ul class="rt-topics card" id="rtTopics"></ul></div>
+      <div id="rtThread" class="card rt-thread" hidden>
+        <div class="rt-th"><button class="rt-link" type="button" id="rtBack">← All topics</button><div class="acts" id="rtTTools"></div></div>
+        <h3 id="rtTTitle"></h3>
+        <div id="rtPosts"></div>
+        <form class="rt-replyf" id="rtReply" novalidate hidden></form>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -1100,6 +1228,48 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="submit" id="aSave">Save athlete</button><button class="btn ghost" type="button" id="aCancel">Cancel</button></div>
   </form>
 </div>
+
+<!-- REGISTER -->
+<main class="wrap view" id="v-register" hidden>
+  <section class="sec reg">
+    <div class="sec-head"><span class="eyebrow">Join the league</span><h2>Register</h2><p>Coaches, players and school administrators: tell us about your program and help bring your alumni together.</p></div>
+    <div class="rg-gate" id="regGate"></div>
+    <form class="rg-form card" id="regForm" novalidate hidden>
+      <div class="rg-two">
+        <fieldset class="rg-q"><legend>1. I am a</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgRole" value="Coach"> Coach</label><label class="rg-opt"><input type="radio" name="rgRole" value="Player"> Player</label><label class="rg-opt"><input type="radio" name="rgRole" value="School Administrator"> School Administrator</label></div></fieldset>
+        <fieldset class="rg-q"><legend>2. Title</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgTitle" value="Head Coach"> Head Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Assistant Coach"> Assistant Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Alum"> Alum</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Other"> Other</label></div></fieldset>
+      </div>
+      <label id="rgOtherWrap" hidden>Your title<input id="rgOther" maxlength="80"></label>
+      <div class="rg-two">
+        <label>Full name<input id="rgName" maxlength="120" autocomplete="name" required></label>
+        <label>3. Email<input id="rgEmail" type="email" readonly aria-describedby="rgEmailHint"><small id="rgEmailHint">From your account.</small></label>
+      </div>
+      <div class="rg-two">
+        <label>4. High school you graduated from<input id="rgSchool" list="regSchools" maxlength="160" autocomplete="off" required></label>
+        <label>Graduation year<input id="rgYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2009"></label>
+      </div>
+      <datalist id="regSchools"></datalist>
+      <div class="rg-two">
+        <label>5. College<input id="rgCollege" maxlength="160" placeholder="Leave blank if none"></label>
+        <label>6. Professional team(s)<input id="rgPro" maxlength="300" placeholder="e.g. Arizona Cardinals, Phoenix Mercury"></label>
+      </div>
+      <label>7. Awards &amp; honors<textarea id="rgHonors" rows="3" maxlength="2000" placeholder="e.g. All-State 2008, All-Region 2007, team captain"></textarea></label>
+      <div class="rg-three">
+        <fieldset class="rg-q"><legend>8. Would you play in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgPlay" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgPlay" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgPlay" value="No"> No</label></div></fieldset>
+        <fieldset class="rg-q"><legend>9. Would you coach in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgCoach" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgCoach" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgCoach" value="No"> No</label></div></fieldset>
+        <fieldset class="rg-q"><legend>10. Would you share fundraising information for your alma mater?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgFund" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgFund" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgFund" value="No"> No</label></div></fieldset>
+      </div>
+      <fieldset class="rg-q rg-invq"><legend>11. Invite alumni players (1–10)</legend>
+        <p class="rg-hint">List former players and their emails, and we'll send each one an invitation to the Alumni League. Only add people who'd expect to hear from you.</p>
+        <div id="regInvites"></div>
+        <button class="btn small" type="button" id="regAddInv">+ Add another player</button>
+      </fieldset>
+      <label class="rg-agree"><input type="checkbox" id="rgContact"> The Alumni League can email me about alumni games, events and fundraising for my school.</label>
+      <div class="acts"><button class="btn primary" type="submit" id="regGo">Register</button></div>
+      <p class="rg-msg" id="regMsg" role="status"></p>
+    </form>
+  </section>
+</main>
 
 <!-- Story reader -->
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
@@ -1192,7 +1362,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
   function usingExamples(){return real.length===0&&SHOW_EX}
 
   /* ---------- routing ---------- */
-  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete"];
+  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register"];
   function route(){
     var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";if(h==="athletes"){var sl=decodeURIComponent((location.hash.split("/")[1]||""));var spn=sl?SPORTS.filter(function(x){return sportSlug(x)===sl})[0]:null;if(spn&&$("fSport").value!==spn){$("fSport").value=spn;renderTable()}}
     VIEWS.forEach(function(v){$("v-"+v).hidden=(v!==h)});
@@ -1616,7 +1786,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     items.forEach(function(s,i){
       var f=el("figure","slide");f.setAttribute("aria-roledescription","slide");f.setAttribute("aria-label",(i+1)+" of "+items.length);
       var pic=el("div","slide-pic");picture(s,pic);if(s.ex)pic.appendChild(el("span","example-flag ex","Example story"));f.appendChild(pic);
-      var b=el("figcaption","slide-body");var m=el("div","smeta");meta(s,m);b.appendChild(m);
+      var b=el("figcaption","slide-body");var m=el("div","smeta");meta(s,m);if(canEdit){var ab=el("button","btn small primary story-add","+ Story");ab.type="button";ab.setAttribute("aria-label","Write a new story");ab.onclick=function(){openEditor(null)};m.insertBefore(ab,m.firstChild)}b.appendChild(m);
       b.appendChild(el("h3",null,s.title));if(s.summary)b.appendChild(el("p",null,s.summary));
       var go=el("button","btn primary","Read the story →");go.type="button";go.onclick=function(){openStory(s)};b.appendChild(go);
       f.appendChild(b);box.appendChild(f);
@@ -1703,7 +1873,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   function closeEditor(){$("newsDrawer").hidden=true;editing=null;pendingBlob=null}
   $("nClose").onclick=closeEditor;$("nCancel").onclick=closeEditor;
   $("newsDrawer").addEventListener("click",function(e){if(e.target===$("newsDrawer"))closeEditor()});
-  ["newsWrite","newsWrite2"].forEach(function(id){$(id).onclick=function(){openEditor(null)}});
+  ["newsWrite2"].forEach(function(id){$(id).onclick=function(){openEditor(null)}});
   document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("newsDrawer").hidden)closeEditor();else if(!$("reader").hidden)closeStory()});
 
   function shrink(file){return new Promise(function(res,rej){
@@ -1753,7 +1923,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
       db=r[0];var user=r[1];assets=r[2];
       if(!db)return;
       Promise.all([user?Promise.resolve(user.canEdit()):false,user?user.id():null]).then(function(v){
-        canEdit=!!v[0];uid=v[1];$("newsWrite").hidden=!canEdit;$("newsWrite2").hidden=!canEdit;renderSlides();
+        canEdit=!!v[0];uid=v[1];$("newsWrite2").hidden=!canEdit;renderSlides();
       }).catch(function(){});
       db.collection("news").onSnapshot(function(snap){
         stories=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o});
@@ -2505,6 +2675,270 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     var ex=document.getElementById("evEx");if(ex)ex.hidden=!list.slice(0,SHOW).some(function(e){return e.example});
   }
   paint();
+})();
+</script>
+
+<script>
+/* Rivalry Talk: the discussion forum on the Rivalry Games page. Signed-in players and fans start topics
+   and reply; the database refuses posts with blocked language and bans repeat violators. */
+(function(){
+  var root=document.getElementById("rtalk");if(!root)return;
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function msg(id,t,k){var m=$(id);if(!m)return;m.textContent=t||"";m.className="rt-msg"+(k?" "+k:"")}
+  function ago(ts){var d=(Date.now()-Date.parse(ts))/1000;if(d<60)return "just now";if(d<3600)return Math.floor(d/60)+" min ago";if(d<86400)return Math.floor(d/3600)+" hr ago";if(d<86400*7)return Math.floor(d/86400)+(d<172800?" day ago":" days ago");return new Date(ts).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+  function paras(box,text){String(text||"").split(/\n\s*\n/).forEach(function(p){p=p.trim();if(!p)return;var e=el("p");p.split("\n").forEach(function(line,i){if(i)e.appendChild(document.createElement("br"));e.appendChild(document.createTextNode(line))});box.appendChild(e)})}
+  var BLOCKED="That post uses language that isn't allowed on Rivalry Talk (profanity, sexual or NSFW content, or slurs). Please rewrite it.";
+  function blockedText(r){return r.banned?"That post broke the language rules again. This account is now banned from Rivalry Talk.":BLOCKED+(r.left?" "+(r.left===1?"One more blocked post":r.left+" more blocked posts")+" in 24 hours and this account will be banned.":"")}
+  if(!window.AL||!AL.sb||AL.demo){$("rtBody").appendChild(el("p","muted","Rivalry Talk opens once the site's database is connected."));return}
+  var sb=AL.sb,me=null,name=null,banned=false,admin=false,open=null;
+
+  function setGate(){
+    var g=$("rtGate");g.textContent="";
+    $("rtNew").hidden=!(me&&name&&!banned);
+    if(!me){var p=el("p",null,"Sign in to join the conversation. Anyone can read along.");var b=el("button","btn primary small","Sign in to post");b.type="button";b.onclick=function(){AL.openSignIn("Sign in to post in Rivalry Talk.")};g.appendChild(p);g.appendChild(b);return}
+    if(banned){g.appendChild(el("p","rt-banned","This account is banned from Rivalry Talk for breaking the language rules. You can still read along."));return}
+    if(!name){
+      var f=el("form","rt-name");f.noValidate=true;
+      f.appendChild(el("b",null,"Choose the name others will see"));
+      var lab=el("label",null,"Display name");var inp=el("input");inp.id="rtNameIn";inp.maxLength=30;inp.autocomplete="nickname";inp.placeholder="e.g. Coyotes Class of '09";lab.appendChild(inp);f.appendChild(lab);
+      var ck=el("label","rt-agree");var cb=el("input");cb.type="checkbox";cb.id="rtAgree";ck.appendChild(cb);ck.appendChild(document.createTextNode(" I agree to the Rivalry Talk rules: clean language only. Posts with profanity, sexual or NSFW content, or slurs are blocked, and violators will be banned."));f.appendChild(ck);
+      var go=el("button","btn primary small","Join Rivalry Talk");go.type="submit";f.appendChild(go);f.appendChild(el("p","rt-msg",""));f.lastChild.id="rtNameMsg";
+      f.onsubmit=function(e){e.preventDefault();
+        if(!cb.checked){msg("rtNameMsg","Check the box to agree to the rules.","err");return}
+        go.disabled=true;msg("rtNameMsg","Saving…");
+        sb.rpc("forum_set_name",{p_name:inp.value}).then(function(r){go.disabled=false;if(r.error){msg("rtNameMsg",r.error.message,"err");return}name=r.data;setGate();if(open)openThread(open)})};
+      g.appendChild(f);return;
+    }
+    g.appendChild(el("p","rt-who","Posting as "+name+"."));
+  }
+  function loadMe(){
+    return AL.ready.then(function(){
+      me=AL.session&&AL.session.user?AL.session.user.id:null;admin=AL.isAdmin===true;
+      if(!me)return;
+      return Promise.all([sb.from("forum_names").select("display_name").eq("user_id",me).maybeSingle(),sb.from("forum_bans").select("user_id").eq("user_id",me).maybeSingle()]).then(function(r){
+        name=r[0].data?r[0].data.display_name:null;banned=!!r[1].data;
+      });
+    }).catch(function(){});
+  }
+
+  /* ---------- topic list ---------- */
+  function list(){
+    open=null;$("rtThread").hidden=true;$("rtList").hidden=false;$("rtNewForm").hidden=true;
+    var ul=$("rtTopics");ul.textContent="";ul.appendChild(el("li","rt-empty","Loading…"));
+    sb.from("forum_threads").select("id,title,author_name,post_count,last_post_at,pinned,status,created_at").order("pinned",{ascending:false}).order("last_post_at",{ascending:false}).limit(60).then(function(r){
+      ul.textContent="";
+      if(r.error){ul.appendChild(el("li","rt-empty",/does not exist|schema cache|404/i.test(r.error.message||"")?"Rivalry Talk is being set up. Check back soon.":"Couldn't load the topics. Try again in a moment."));$("rtNew").hidden=true;return}
+      if(!(r.data||[]).length){ul.appendChild(el("li","rt-empty","No topics yet. Start the first one about the rivalry."));return}
+      r.data.forEach(function(t){
+        var li=el("li"),a=el("button","rt-topic");a.type="button";a.onclick=function(){openThread(t.id)};
+        var h=el("span","rt-tt");if(t.pinned)h.appendChild(el("span","rt-pin","Pinned"));if(t.status==="hidden")h.appendChild(el("span","rt-hid","Hidden"));h.appendChild(document.createTextNode(t.title));a.appendChild(h);
+        a.appendChild(el("span","rt-tm","Started by "+t.author_name+" · "+(t.post_count===1?"1 post":t.post_count+" posts")+" · last post "+ago(t.last_post_at)));
+        li.appendChild(a);ul.appendChild(li);
+      });
+    });
+  }
+  $("rtNew").onclick=function(){$("rtNewForm").hidden=false;$("rtTitle").focus();msg("rtNewMsg","")};
+  $("rtNewCancel").onclick=function(){$("rtNewForm").hidden=true};
+  $("rtNewForm").addEventListener("submit",function(e){
+    e.preventDefault();var b=$("rtNewGo");b.disabled=true;msg("rtNewMsg","Posting…");
+    sb.rpc("forum_new_thread",{p_title:$("rtTitle").value,p_body:$("rtFirst").value}).then(function(r){
+      b.disabled=false;
+      if(r.error){msg("rtNewMsg",r.error.message||"Couldn't post. Try again.","err");return}
+      if(!r.data.ok){msg("rtNewMsg",blockedText(r.data),"err");if(r.data.banned){banned=true;setGate()}return}
+      $("rtTitle").value="";$("rtFirst").value="";$("rtNewForm").hidden=true;openThread(r.data.id);
+    });
+  });
+
+  /* ---------- one topic ---------- */
+  function openThread(id){
+    open=id;$("rtList").hidden=true;var box=$("rtThread");box.hidden=false;
+    var posts=$("rtPosts");posts.textContent="";posts.appendChild(el("p","muted","Loading…"));
+    Promise.all([sb.from("forum_threads").select("*").eq("id",id).maybeSingle(),sb.from("forum_posts").select("*").eq("thread_id",id).order("created_at").limit(500)]).then(function(r){
+      var t=r[0].data;posts.textContent="";
+      if(!t){$("rtTTitle").textContent="This topic isn't available";return}
+      $("rtTTitle").textContent=t.title;
+      var tools=$("rtTTools");tools.textContent="";
+      if(admin){
+        var pin=el("button","btn small",t.pinned?"Unpin":"Pin topic");pin.type="button";pin.onclick=function(){mod("pin_thread",t.id).then(function(){openThread(id)})};tools.appendChild(pin);
+        var ht=el("button","btn small ghost","Hide topic");ht.type="button";ht.onclick=function(){mod("hide_thread",t.id).then(list)};tools.appendChild(ht);
+      }
+      (r[1].data||[]).forEach(function(p){posts.appendChild(postEl(p))});
+      replyBox();
+    });
+  }
+  function mod(action,id,reason){return sb.rpc("forum_moderate",{p_action:action,p_id:id,p_reason:reason||null}).then(function(r){if(r.error){msg("rtReplyMsg",r.error.message,"err");throw r.error}})}
+  function postEl(p){
+    var a=el("article","rt-post"+(p.status==="hidden"?" hidden-post":""));
+    var h=el("header");h.appendChild(el("b",null,p.author_name));h.appendChild(el("span",null,ago(p.created_at)));if(p.status==="hidden")h.appendChild(el("span","rt-hid","Hidden"));a.appendChild(h);
+    var body=el("div","rt-text");paras(body,p.body);a.appendChild(body);
+    var acts=el("div","rt-acts");
+    if(me&&p.created_by!==me&&p.status==="visible"){
+      var rep=el("button","rt-link","Report");rep.type="button";rep.onclick=function(){reportForm(a,p)};acts.appendChild(rep);
+    }
+    if(admin){
+      var hide=el("button","rt-link",p.status==="hidden"?"Show":"Hide");hide.type="button";hide.onclick=function(){mod(p.status==="hidden"?"show_post":"hide_post",p.id).then(function(){openThread(open)})};acts.appendChild(hide);
+      if(p.created_by!==me){var ban=el("button","rt-link danger","Ban "+p.author_name);ban.type="button";ban.onclick=function(){banConfirm(acts,p)};acts.appendChild(ban)}
+    }
+    if(acts.children.length)a.appendChild(acts);
+    return a;
+  }
+  function reportForm(a,p){
+    if(a.querySelector(".rt-report"))return;
+    var f=el("form","rt-report");var s=el("select");["Bad language or NSFW content","Harassment or threats","Spam","Something else"].forEach(function(o){var op=el("option",null,o);s.appendChild(op)});
+    var l=el("label",null,"Why are you reporting this post?");l.appendChild(s);f.appendChild(l);
+    var go=el("button","btn small primary","Send report");go.type="submit";var no=el("button","btn small ghost","Cancel");no.type="button";no.onclick=function(){f.remove()};
+    var row=el("div","acts");row.appendChild(go);row.appendChild(no);f.appendChild(row);var m=el("p","rt-msg");f.appendChild(m);
+    f.onsubmit=function(e){e.preventDefault();go.disabled=true;sb.rpc("forum_report",{p_post:p.id,p_reason:s.value}).then(function(r){
+      if(r.error){m.textContent=r.error.message;m.className="rt-msg err";go.disabled=false;return}
+      f.textContent="";f.appendChild(el("p","rt-msg ok","Thanks. An admin will review this post."))})};
+    a.appendChild(f);s.focus();
+  }
+  function banConfirm(acts,p){
+    if(acts.querySelector(".rt-banc"))return;
+    var w=el("span","rt-banc");w.appendChild(document.createTextNode("Ban "+p.author_name+" from Rivalry Talk? "));
+    var y=el("button","rt-link danger","Ban and hide this post");y.type="button";y.onclick=function(){mod("ban",p.created_by,"Broke the Rivalry Talk rules").then(function(){return mod("hide_post",p.id)}).then(function(){openThread(open)})};
+    var n=el("button","rt-link","Cancel");n.type="button";n.onclick=function(){w.remove()};w.appendChild(y);w.appendChild(n);acts.appendChild(w);
+  }
+  function replyBox(){
+    var box=$("rtReply");box.textContent="";
+    if(!(me&&name&&!banned)){box.hidden=true;return}
+    box.hidden=false;
+    var l=el("label",null,"Reply as "+name);var ta=el("textarea");ta.id="rtReplyIn";ta.rows=3;ta.maxLength=2000;ta.placeholder="Keep it clean and keep it about the game.";l.appendChild(ta);box.appendChild(l);
+    var go=el("button","btn primary small","Post reply");go.type="submit";box.appendChild(go);var m=el("p","rt-msg");m.id="rtReplyMsg";box.appendChild(m);
+  }
+  $("rtReply").addEventListener("submit",function(e){
+    e.preventDefault();var ta=$("rtReplyIn"),b=this.querySelector("button");if(!ta||!ta.value.trim())return;b.disabled=true;msg("rtReplyMsg","Posting…");
+    sb.rpc("forum_reply",{p_thread:open,p_body:ta.value}).then(function(r){
+      b.disabled=false;
+      if(r.error){msg("rtReplyMsg",r.error.message||"Couldn't post. Try again.","err");return}
+      if(!r.data.ok){msg("rtReplyMsg",blockedText(r.data),"err");if(r.data.banned){banned=true;setGate();[].forEach.call($("rtReply").querySelectorAll("textarea,button"),function(x){x.disabled=true})}return}
+      openThread(open);
+    });
+  });
+  $("rtBack").onclick=list;
+
+  loadMe().then(function(){setGate();list()});
+})();
+</script>
+
+<script>
+/* Sports dropdown in the main menu */
+(function(){
+  var btn=document.getElementById("sportsMenuBtn"),menu=document.getElementById("sportsMenu");if(!btn||!menu)return;
+  function place(){var r=btn.parentNode.getBoundingClientRect(),w=menu.offsetWidth;var left=Math.max(12,Math.min(r.left,window.innerWidth-w-12));menu.style.left=left+"px";menu.style.top=Math.round(r.bottom+6)+"px"}
+  function open(focus){menu.hidden=false;btn.setAttribute("aria-expanded","true");place();if(focus){var a=menu.querySelector("a");if(a)a.focus()}}
+  function close(back){viaHover=false;if(menu.hidden)return;menu.hidden=true;btn.setAttribute("aria-expanded","false");if(back)btn.focus()}
+  var viaHover=false;
+  btn.addEventListener("click",function(e){e.stopPropagation();if(menu.hidden){open(e.detail===0)}else if(viaHover){viaHover=false}else close()});
+  var li=btn.parentNode,t=null,fine=window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if(fine){li.addEventListener("mouseenter",function(){clearTimeout(t);if(menu.hidden){viaHover=true;open(false)}});li.addEventListener("mouseleave",function(){t=setTimeout(close,220)});
+    menu.addEventListener("mouseenter",function(){clearTimeout(t)});menu.addEventListener("mouseleave",function(){t=setTimeout(close,220)})}
+  document.addEventListener("click",function(e){if(!menu.contains(e.target)&&e.target!==btn)close()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){e.preventDefault();close(true)}});
+  menu.addEventListener("keydown",function(e){
+    var L=[].slice.call(menu.querySelectorAll("a")),i=L.indexOf(document.activeElement);if(i<0)return;
+    var cols=window.innerWidth<=600?2:3,n=null;
+    if(e.key==="ArrowDown")n=i===0?1:Math.min(L.length-1,i+cols);else if(e.key==="ArrowUp")n=i<=cols?0:i-cols;else if(e.key==="ArrowRight")n=Math.min(L.length-1,i+1);else if(e.key==="ArrowLeft")n=Math.max(0,i-1);else if(e.key==="Home")n=0;else if(e.key==="End")n=L.length-1;else if(e.key==="Tab"){close();return}
+    if(n!=null){e.preventDefault();L[n].focus()}
+  });
+  menu.addEventListener("click",function(e){if(e.target.closest("a"))close()});
+  window.addEventListener("resize",function(){if(!menu.hidden)place()});window.addEventListener("scroll",function(){if(!menu.hidden)place()},{passive:true});
+  window.addEventListener("hashchange",function(){close()});
+})();
+</script>
+
+<script>
+/* Register: coaches, players and school administrators. One registration per account; it can be updated. */
+(function(){
+  var form=document.getElementById("regForm");if(!form)return;
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function msg(t,k){var m=$("regMsg");m.textContent=t||"";m.className="rg-msg"+(k?" "+k:"")}
+  function radio(name){var r=form.querySelector('input[name="'+name+'"]:checked');return r?r.value:""}
+  function setRadio(name,v){var r=form.querySelector('input[name="'+name+'"][value="'+(v||"").replace(/"/g,"")+'"]');if(r)r.checked=true}
+  var EMAIL=/^[^@\s<>"]+@[^@\s<>"]+\.[A-Za-z]{2,}$/;
+
+  /* invite rows: start with 3, up to 10 */
+  function addRow(v){
+    var box=$("regInvites"),n=box.children.length;if(n>=10)return;
+    var row=el("div","rg-inv"),k=n+1;
+    var a=el("label",null,"Name");var ni=el("input");ni.maxLength=80;ni.autocomplete="off";ni.value=v&&v.name||"";ni.setAttribute("aria-label","Alumni player "+k+" name");a.appendChild(ni);
+    var b=el("label",null,"Email");var ei=el("input");ei.type="email";ei.maxLength=200;ei.autocomplete="off";ei.value=v&&v.email||"";ei.setAttribute("aria-label","Alumni player "+k+" email");b.appendChild(ei);
+    row.appendChild(el("span","rg-n",String(k)));row.appendChild(a);row.appendChild(b);box.appendChild(row);
+    $("regAddInv").hidden=box.children.length>=10;
+  }
+  $("regAddInv").onclick=function(){addRow();var r=$("regInvites").lastChild;if(r)r.querySelector("input").focus()};
+  function invites(){return [].map.call($("regInvites").children,function(r){var i=r.querySelectorAll("input");return {name:i[0].value.trim(),email:i[1].value.trim()}}).filter(function(x){return x.name||x.email})}
+
+  form.querySelectorAll('input[name="rgTitle"]').forEach(function(r){r.addEventListener("change",function(){$("rgOtherWrap").hidden=radio("rgTitle")!=="Other"})});
+
+  /* school suggestions from the records */
+  function schools(){
+    var dl=$("regSchools");if(!dl||dl.children.length)return;
+    var D=window.ALData,L=D&&D.athletes?D.athletes():[],seen={};
+    L.forEach(function(a){if(a.school&&!seen[a.school]){seen[a.school]=1}});
+    Object.keys(seen).sort().forEach(function(n){var o=el("option");o.value=n;dl.appendChild(o)});
+  }
+
+  var me=null,existing=null;
+  function gate(){
+    var g=$("regGate");g.textContent="";
+    if(me){
+      $("rgEmail").value=AL.session.user.email||"";form.hidden=false;
+      if(existing){g.appendChild(el("p","rg-done","You registered on "+new Date(existing.created_at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})+". Update anything below and save."))}
+      return;
+    }
+    form.hidden=true;
+    g.appendChild(el("p",null,"Registering takes an account, so you can come back and update your answers. It's free."));
+    var acts=el("div","acts");
+    var up=el("button","btn primary","Create an account");up.type="button";up.onclick=function(){AL.openSignIn("Create an account to register with the Alumni League.","signup")};
+    var inn=el("button","btn","I have an account");inn.type="button";inn.onclick=function(){AL.openSignIn("Sign in to register with the Alumni League.")};
+    acts.appendChild(up);acts.appendChild(inn);g.appendChild(acts);
+  }
+  function fill(r){
+    setRadio("rgRole",r.role);setRadio("rgTitle",r.title);$("rgOther").value=r.title_other||"";$("rgOtherWrap").hidden=r.title!=="Other";
+    $("rgName").value=r.full_name||"";$("rgSchool").value=r.high_school||"";$("rgYear").value=r.grad_year||"";
+    $("rgCollege").value=r.college||"";$("rgPro").value=r.pro_teams||"";$("rgHonors").value=r.honors||"";
+    setRadio("rgPlay",r.play_game);setRadio("rgCoach",r.coach_game);setRadio("rgFund",r.share_fundraising);
+    $("rgContact").checked=!!r.contact_ok;
+    $("regInvites").textContent="";(r.invites||[]).forEach(addRow);while($("regInvites").children.length<3)addRow();
+    $("regGo").textContent="Save changes";
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var need=[["rgRole","Choose Coach, Player or School Administrator."],["rgTitle","Choose your title."],["rgPlay","Answer whether you'd play in an alumni game."],["rgCoach","Answer whether you'd coach in an alumni game."],["rgFund","Answer whether you'd share fundraising information."]];
+    for(var i=0;i<need.length;i++){if(!radio(need[i][0])){msg(need[i][1],"err");var f=form.querySelector('input[name="'+need[i][0]+'"]');if(f)f.focus();return}}
+    if(radio("rgTitle")==="Other"&&!$("rgOther").value.trim()){msg("Tell us your title.","err");$("rgOther").focus();return}
+    if($("rgName").value.trim().length<2){msg("Enter your full name.","err");$("rgName").focus();return}
+    if($("rgSchool").value.trim().length<2){msg("Enter the high school you graduated from.","err");$("rgSchool").focus();return}
+    var y=$("rgYear").value.trim();if(y&&!/^(19|20)\d\d$/.test(y)){msg("Enter a four-digit graduation year, or leave it blank.","err");$("rgYear").focus();return}
+    var inv=invites();
+    for(var j=0;j<inv.length;j++){if(!EMAIL.test(inv[j].email)){msg("Check the email for "+(inv[j].name||"alumni player "+(j+1))+".","err");$("regInvites").children[j]&&$("regInvites").children[j].querySelectorAll("input")[1].focus();return}}
+    if(!$("rgContact").checked){msg("Check the box so we can contact you about alumni games and events.","err");$("rgContact").focus();return}
+    var row={role:radio("rgRole"),title:radio("rgTitle"),title_other:$("rgOther").value.trim()||null,full_name:$("rgName").value.trim(),high_school:$("rgSchool").value.trim(),
+      grad_year:y?parseInt(y,10):null,college:$("rgCollege").value.trim()||null,pro_teams:$("rgPro").value.trim()||null,honors:$("rgHonors").value.trim()||null,
+      play_game:radio("rgPlay"),coach_game:radio("rgCoach"),share_fundraising:radio("rgFund"),invites:inv,contact_ok:true};
+    var b=$("regGo");b.disabled=true;msg("Saving…");
+    var q=existing?AL.sb.from("registrations").update(row).eq("user_id",me).select("*").single():AL.sb.from("registrations").insert(Object.assign({user_id:me},row)).select("*").single();
+    q.then(function(r){
+      b.disabled=false;
+      if(r.error){msg(r.error.message||"Couldn't save your registration. Try again in a moment.","err");return}
+      var first=!existing;existing=r.data;fill(existing);gate();
+      msg(first?"Thanks for registering, "+existing.full_name.split(" ")[0]+"! "+(existing.invites.length?"We'll invite the "+(existing.invites.length===1?"player":existing.invites.length+" players")+" you listed.":"You can come back and add alumni to invite anytime."):"Saved.","ok");
+      $("regMsg").scrollIntoView({block:"nearest"});
+    });
+  });
+
+  if(!window.AL||!AL.sb||AL.demo){$("regGate").textContent="Registration opens once the site's database is connected.";form.hidden=true;return}
+  for(var i=0;i<3;i++)addRow();
+  AL.ready.then(function(){
+    me=AL.session&&AL.session.user?AL.session.user.id:null;
+    if(!me){gate();return}
+    AL.sb.from("registrations").select("*").eq("user_id",me).maybeSingle().then(function(r){existing=r.data||null;if(existing)fill(existing);gate()});
+  });
+  window.addEventListener("hashchange",function(){if(location.hash==="#register")schools()});
+  if(location.hash==="#register")setTimeout(schools,500);
 })();
 </script>
 <!-- pic-nav -->

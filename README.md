@@ -54,6 +54,14 @@ The home page has two ad places: a **728×90 leaderboard** below the top stories
 
 With no ad running, each place shows an original sample ad (a sportswear-style and an airline-style design, labeled "Sample ad"). Set `showExamples: false` in `config.js` at launch to leave empty places hidden instead. Use an advertiser's name and artwork only with their agreement, and use the artwork they supply.
 
+## Rivalry Talk forum
+
+A discussion forum on the Rivalry Games page. Anyone who can view the site can read; posting needs an account and a display name, and people must agree to the rules first. Every topic, reply and display name is checked in the database against a blocked-language list (profanity, sexual or NSFW content, slurs), including look-alike spellings (`sh1t`, `f*ck`, `f u c k`). Blocked posts are refused with a warning, and **3 blocked posts in 24 hours ban the account automatically**. Anyone signed in can report a post. Admins can hide posts, pin or hide topics and ban authors right on the forum, and manage reports, bans and the word list on **admin.html → Forum**. Set up with `supabase/forum.sql` (run after `schema.sql`; safe to re-run).
+
+## Registration
+
+The **Register** button in the header opens `#register`, where coaches, players and school administrators answer: role, title, email (from their account), high school, graduation year, college, pro teams, awards and honors, whether they'd play or coach in an alumni game or share fundraising information, and up to 10 alumni players to invite. Registering needs an account so people can come back and update their answers. Only the person and admins can read a registration. Admins see them on **admin.html → Registrations** and can download the registrations and the invite list as CSV files to send invitations from an email tool (the site doesn't send email itself). Set up with `supabase/registrations.sql`.
+
 ## How updates happen
 
 All three sources feed one **review queue**. An admin approves or rejects each item on `admin.html`, and can edit it first.

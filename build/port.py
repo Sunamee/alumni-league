@@ -208,6 +208,104 @@ head = """<!doctype html>
 .pic-arrow:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
 .pic-arrow:disabled{display:none}
 @media (max-width:600px){.pic-nav{padding:0 8px}.pic-arrow{width:40px;height:40px}.pic-arrow svg{width:20px;height:20px}}
+/* Rivalry Talk forum */
+.rtalk{display:grid;gap:14px}
+.rt-rules{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:#FFF4E5;border:1px solid #F2C38B;color:#5A3510;font-size:14px;line-height:1.45}
+.rt-rules b{flex:none;font-size:14px}
+@media (prefers-color-scheme:dark){.rt-rules{background:#3A2814;border-color:#7A5326;color:#FBE3C4}}
+.rt-gate p{margin:0}
+.rt-gate{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.rt-who{color:var(--muted)}
+.rt-banned{color:var(--red);font-weight:700}
+.rt-name{display:grid;gap:10px;max-width:560px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--raised)}
+.rt-name label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rt-agree{display:flex!important;gap:8px;align-items:flex-start;font-weight:500!important;line-height:1.4}
+.rt-agree input{width:auto;margin-top:3px}
+.rt-newform{display:grid;gap:10px;padding:16px}
+.rt-newform label,.rt-replyf label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rt-topics{list-style:none;margin:0;padding:0;overflow:hidden}
+.rt-topics li+li{border-top:1px solid var(--line)}
+.rt-topic{all:unset;box-sizing:border-box;display:grid;gap:3px;width:100%;padding:14px 18px;cursor:pointer}
+.rt-topic:hover{background:var(--surface)}
+.rt-topic:focus-visible{outline:3px solid var(--copper);outline-offset:-3px}
+.rt-tt{font-weight:700;font-size:15.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rt-tm{font-size:12.5px;color:var(--muted)}
+.rt-pin,.rt-hid{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--surface);color:var(--muted)}
+.rt-pin{background:var(--state);color:var(--state-ink)}
+.rt-hid{background:#FDE2E2;color:#8A1C1C}
+.rt-empty{padding:16px 18px;color:var(--muted);font-size:14px}
+.rt-thread{padding:16px 18px;display:grid;gap:12px}
+.rt-th{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-thread h3{font-size:24px;margin:0}
+.rt-post{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.rt-post header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rt-post header b{font-size:14.5px}
+.rt-post header span{font-size:12.5px;color:var(--muted)}
+.rt-text p{margin:0 0 6px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.hidden-post{opacity:.55}
+.rt-acts{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.rt-link{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted)}
+.rt-link:hover{color:var(--ink);text-decoration:underline}
+.rt-link:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.rt-link.danger{color:var(--red)}
+.rt-banc{display:flex;gap:10px;align-items:center;font-size:12.5px}
+.rt-report{display:grid;gap:8px;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.rt-report label{display:grid;gap:4px;font-size:12.5px;font-weight:600}
+.rt-replyf{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.rt-replyf>button{justify-self:start}
+.rt-msg{margin:0;font-size:13px;min-height:0}
+.rt-msg.err{color:var(--red);font-weight:600}
+.rt-msg.ok{color:#1E7A46;font-weight:600}
+/* sports dropdown */
+.nav li.has-menu{display:flex;align-items:stretch;position:relative}
+.nav li.has-menu>a{padding-right:2px}
+.nav-caret{all:unset;cursor:pointer;display:grid;place-items:center;padding:0 8px 0 2px;color:#C9CED6}
+.nav-caret svg{width:16px;height:16px;transition:transform .15s}
+.nav-caret[aria-expanded="true"] svg{transform:rotate(180deg)}
+.nav-caret:hover{color:#FFFFFF;background:rgba(255,255,255,.07)}
+.nav-caret:focus-visible{outline:2px solid #FFFFFF;outline-offset:-4px}
+.sports-menu{position:fixed;z-index:80;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:#1E2126;color:#E4E7EB;border:1px solid #33373D;border-radius:14px;box-shadow:0 22px 50px rgba(0,0,0,.45);padding:10px}
+.sports-menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.sports-menu a{display:block;padding:9px 12px;border-radius:8px;color:#E4E7EB;text-decoration:none;font-weight:600;font-size:14px}
+.sports-menu a:hover,.sports-menu a:focus-visible{background:rgba(255,255,255,.09);color:#FFFFFF;outline:none}
+.sports-menu .sm-all{font-weight:800;color:#FFD08A;margin-bottom:4px;border-bottom:1px solid #33373D;border-radius:8px 8px 0 0}
+@media (max-width:600px){.sports-menu ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* register */
+.regbtn{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#E0312B;color:#FFFFFF;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.regbtn:hover{background:#C42520}
+.regbtn.on{box-shadow:0 0 0 2px #FFFFFF inset}
+.regbtn:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.reg{display:grid;gap:14px;max-width:980px}
+.rg-gate{display:grid;gap:10px}
+.rg-gate p{margin:0}
+.rg-done{padding:10px 14px;border-radius:10px;background:var(--surface);font-weight:600}
+.rg-form{display:grid;gap:16px;padding:20px 22px}
+.rg-form label{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+.rg-form label small{font-weight:500;color:var(--muted);font-size:12px}
+.rg-form input[readonly]{background:var(--surface);color:var(--muted)}
+.rg-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rg-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rg-q{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0;min-width:0}
+.rg-q legend{font-weight:700;font-size:13.5px;padding:0 4px}
+.rg-opts{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rg-form .rg-opt{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;cursor:pointer}
+.rg-opt input,.rg-agree input{width:auto;margin:0}
+.rg-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.rg-inv{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:end;margin-bottom:8px}
+.rg-n{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--muted);padding-bottom:10px}
+.rg-form .rg-inv label{font-size:12px}
+.rg-form .rg-agree{display:flex;gap:8px;align-items:flex-start;font-weight:500;line-height:1.4}
+.rg-msg{margin:0;font-size:14px}
+.rg-msg.err{color:var(--red);font-weight:600}
+.rg-msg.ok{color:#1E7A46;font-weight:700}
+@media (max-width:760px){.rg-two,.rg-three{grid-template-columns:1fr}.rg-inv{grid-template-columns:22px 1fr}.rg-inv label:last-child{grid-column:2}.regbtn{height:32px;padding:0 12px;font-size:13px}}
+.smeta .story-add{height:28px;padding:0 12px;font-size:12.5px;border-radius:999px}
+.smeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lead.news{padding-top:0}
+@media (min-width:1101px){.top nav{flex:none}.top .hsearch{flex:1 1 auto;min-width:0;max-width:260px;margin-left:auto}}
+@media (max-width:1400px) and (min-width:1101px){.nav a{padding-inline:7px}.nav-caret{padding:0 6px 0 0}.regbtn{padding:0 12px}.top .wrap{gap:10px}.top .hsearch button{display:none}}
+@media (max-width:1240px) and (min-width:1101px){.top .hsearch{display:none}.top .regbtn{margin-left:auto}}
+@media (max-width:1100px) and (min-width:761px){.top .regbtn,.top .authbtn{order:3}.top nav{order:9}}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
@@ -595,8 +693,11 @@ athlete = open(teams_js.replace("teams.js", "athlete.js"), encoding="utf-8").rea
 logos = open(teams_js.replace("teams.js", "logos.js"), encoding="utf-8").read()
 ads = open(teams_js.replace("teams.js", "ads.js"), encoding="utf-8").read()
 events = open(teams_js.replace("teams.js", "events.js"), encoding="utf-8").read()
+forum = open(teams_js.replace("teams.js", "forum.js"), encoding="utf-8").read()
+sportsmenu = open(teams_js.replace("teams.js", "sportsmenu.js"), encoding="utf-8").read()
+register = open(teams_js.replace("teams.js", "register.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n" + s[last:]
 
 # ---------- aligned program cells (high school, college, pro) ----------
 def swap_final(a, b):
@@ -689,6 +790,145 @@ for a, b in [('<span>Playing in college</span>', '<span>College Athletes</span>'
              ('every alumnus playing in college', 'every college athlete')]:
     assert a in s, a
     s = s.replace(a, b)
+
+# ---------- Rivalry Talk forum on the Rivalry Games page ----------
+swap_final(r'''      <div class="roster away"><h3>Roadrunners alumni</h3><ul id="rosterAway"></ul></div>
+    </div>
+  </section>
+</main>''', r'''      <div class="roster away"><h3>Roadrunners alumni</h3><ul id="rosterAway"></ul></div>
+    </div>
+  </section>
+
+  <section class="sec rtalk" id="rtalk" aria-labelledby="rtH">
+    <div class="db-top">
+      <div class="sec-head"><span class="eyebrow">Forum</span><h2 id="rtH">Rivalry Talk</h2><p>Players and fans from both schools talk about the rivalry: predictions, memories, game-day plans.</p></div>
+      <button class="btn primary" type="button" id="rtNew" hidden>+ Start a topic</button>
+    </div>
+    <div class="rt-rules" role="note">
+      <b>Keep it clean.</b>
+      <span>All language must be safe for work. Profanity, sexual or NSFW content, slurs, threats and harassment aren't allowed. Posts with that language are blocked automatically, anyone can report a post, and <strong>violators will be banned</strong>.</span>
+    </div>
+    <div class="rt-gate" id="rtGate"></div>
+    <div id="rtBody">
+      <form class="rt-newform card" id="rtNewForm" hidden novalidate>
+        <label>Topic title<input id="rtTitle" maxlength="120" placeholder="e.g. Who wins the Copper Cup this year?"></label>
+        <label>First post<textarea id="rtFirst" rows="4" maxlength="2000" placeholder="Keep it clean and keep it about the game."></textarea></label>
+        <div class="acts"><button class="btn primary small" type="submit" id="rtNewGo">Post topic</button><button class="btn ghost small" type="button" id="rtNewCancel">Cancel</button></div>
+        <p class="rt-msg" id="rtNewMsg"></p>
+      </form>
+      <div id="rtList"><ul class="rt-topics card" id="rtTopics"></ul></div>
+      <div id="rtThread" class="card rt-thread" hidden>
+        <div class="rt-th"><button class="rt-link" type="button" id="rtBack">← All topics</button><div class="acts" id="rtTTools"></div></div>
+        <h3 id="rtTTitle"></h3>
+        <div id="rtPosts"></div>
+        <form class="rt-replyf" id="rtReply" novalidate hidden></form>
+      </div>
+    </div>
+  </section>
+</main>''')
+
+# ---------- one Sports dropdown in the main menu (replaces the sports row) ----------
+swap_final(r'''      <li><a href="#sports" data-nav="sports">Sports</a></li>''', r'''      <li class="has-menu"><a href="#sports" data-nav="sports">Sports</a><button class="nav-caret" type="button" id="sportsMenuBtn" aria-expanded="false" aria-controls="sportsMenu" aria-label="Show all sports"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>''')
+swap_final(r'''  <div class="subbar"><div class="wrap" role="group" aria-label="Browse athletes by sport"><span>Sports</span><button type="button" data-sport="Basketball">Basketball</button><button type="button" data-sport="Football">Football</button><button type="button" data-sport="Baseball">Baseball</button><button type="button" data-sport="Softball">Softball</button><button type="button" data-sport="Soccer">Soccer</button><button type="button" data-sport="Volleyball">Volleyball</button><button type="button" data-sport="Track &amp; Field">Track &amp; Field</button><button type="button" data-sport="Wrestling">Wrestling</button><button type="button" data-sport="Swimming &amp; Diving">Swimming &amp; Diving</button><button type="button" data-sport="Golf">Golf</button></div></div>
+''', r'''  <div class="sports-menu" id="sportsMenu" role="menu" aria-label="Sports" hidden>
+    <a class="sm-all" href="#sports" role="menuitem">All sports →</a>
+    <ul><li><a href="#athletes/basketball" role="menuitem">Basketball</a></li><li><a href="#athletes/football" role="menuitem">Football</a></li><li><a href="#athletes/baseball" role="menuitem">Baseball</a></li><li><a href="#athletes/softball" role="menuitem">Softball</a></li><li><a href="#athletes/soccer" role="menuitem">Soccer</a></li><li><a href="#athletes/volleyball" role="menuitem">Volleyball</a></li><li><a href="#athletes/track-field" role="menuitem">Track &amp; Field</a></li><li><a href="#athletes/cross-country" role="menuitem">Cross Country</a></li><li><a href="#athletes/wrestling" role="menuitem">Wrestling</a></li><li><a href="#athletes/swimming-diving" role="menuitem">Swimming &amp; Diving</a></li><li><a href="#athletes/tennis" role="menuitem">Tennis</a></li><li><a href="#athletes/golf" role="menuitem">Golf</a></li><li><a href="#athletes/beach-volleyball" role="menuitem">Beach Volleyball</a></li><li><a href="#athletes/lacrosse" role="menuitem">Lacrosse</a></li><li><a href="#athletes/gymnastics" role="menuitem">Gymnastics</a></li><li><a href="#athletes/field-hockey" role="menuitem">Field Hockey</a></li><li><a href="#athletes/ice-hockey" role="menuitem">Ice Hockey</a></li><li><a href="#athletes/cycling" role="menuitem">Cycling</a></li><li><a href="#athletes/archery" role="menuitem">Archery</a></li><li><a href="#athletes/judo" role="menuitem">Judo</a></li><li><a href="#athletes/boxing" role="menuitem">Boxing</a></li><li><a href="#athletes/mixed-martial-arts" role="menuitem">Mixed Martial Arts</a></li><li><a href="#athletes/badminton" role="menuitem">Badminton</a></li></ul>
+  </div>
+''')
+# ---------- home: upcoming events at the top of the left column, quick links below ----------
+swap_final(r'''    <div class="rail-l">
+    <aside class="card" aria-label="Quick links">
+      <div class="card-h">Quick links</div>
+      <ul class="quick">
+        <li><a href="#athletes"><i></i>Alumni database</a></li>
+        <li><a href="#news"><i class="c"></i>All stories</a></li>
+        <li><a href="#school"><i class="b"></i>School page</a></li>
+        <li><a href="#rivalry"><i class="g"></i>Rivalry games</a></li>
+        <li><a href="#awards"><i class="c"></i>Awards</a></li>
+        <li><a href="#college"><i class="b"></i>College bound</a></li>
+      </ul>
+    </aside>
+    <section class="card events" aria-labelledby="evH">
+      <div class="card-h"><span id="evH">Upcoming events</span></div>
+      <ul class="ev-list" id="evList"></ul>
+      <p class="ev-ex" id="evEx" hidden><span class="example-flag">Example games</span></p>
+      <a class="btn primary ev-cta" href="#rivalry">Get rivalry game tickets</a>
+    </section>
+''', r'''    <div class="rail-l">
+    <section class="card events" aria-labelledby="evH">
+      <div class="card-h"><span id="evH">Upcoming events</span></div>
+      <ul class="ev-list" id="evList"></ul>
+      <p class="ev-ex" id="evEx" hidden><span class="example-flag">Example games</span></p>
+      <a class="btn primary ev-cta" href="#rivalry">Get rivalry game tickets</a>
+    </section>
+    <aside class="card" aria-label="Quick links">
+      <div class="card-h">Quick links</div>
+      <ul class="quick">
+        <li><a href="#athletes"><i></i>Alumni database</a></li>
+        <li><a href="#news"><i class="c"></i>All stories</a></li>
+        <li><a href="#school"><i class="b"></i>School page</a></li>
+        <li><a href="#rivalry"><i class="g"></i>Rivalry games</a></li>
+        <li><a href="#awards"><i class="c"></i>Awards</a></li>
+        <li><a href="#college"><i class="b"></i>College bound</a></li>
+      </ul>
+    </aside>
+''')
+
+# ---------- Register page and header button ----------
+swap_final(r'''<!-- Story reader -->''', r'''<!-- REGISTER -->
+<main class="wrap view" id="v-register" hidden>
+  <section class="sec reg">
+    <div class="sec-head"><span class="eyebrow">Join the league</span><h2>Register</h2><p>Coaches, players and school administrators: tell us about your program and help bring your alumni together.</p></div>
+    <div class="rg-gate" id="regGate"></div>
+    <form class="rg-form card" id="regForm" novalidate hidden>
+      <div class="rg-two">
+        <fieldset class="rg-q"><legend>1. I am a</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgRole" value="Coach"> Coach</label><label class="rg-opt"><input type="radio" name="rgRole" value="Player"> Player</label><label class="rg-opt"><input type="radio" name="rgRole" value="School Administrator"> School Administrator</label></div></fieldset>
+        <fieldset class="rg-q"><legend>2. Title</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgTitle" value="Head Coach"> Head Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Assistant Coach"> Assistant Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Alum"> Alum</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Other"> Other</label></div></fieldset>
+      </div>
+      <label id="rgOtherWrap" hidden>Your title<input id="rgOther" maxlength="80"></label>
+      <div class="rg-two">
+        <label>Full name<input id="rgName" maxlength="120" autocomplete="name" required></label>
+        <label>3. Email<input id="rgEmail" type="email" readonly aria-describedby="rgEmailHint"><small id="rgEmailHint">From your account.</small></label>
+      </div>
+      <div class="rg-two">
+        <label>4. High school you graduated from<input id="rgSchool" list="regSchools" maxlength="160" autocomplete="off" required></label>
+        <label>Graduation year<input id="rgYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2009"></label>
+      </div>
+      <datalist id="regSchools"></datalist>
+      <div class="rg-two">
+        <label>5. College<input id="rgCollege" maxlength="160" placeholder="Leave blank if none"></label>
+        <label>6. Professional team(s)<input id="rgPro" maxlength="300" placeholder="e.g. Arizona Cardinals, Phoenix Mercury"></label>
+      </div>
+      <label>7. Awards &amp; honors<textarea id="rgHonors" rows="3" maxlength="2000" placeholder="e.g. All-State 2008, All-Region 2007, team captain"></textarea></label>
+      <div class="rg-three">
+        <fieldset class="rg-q"><legend>8. Would you play in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgPlay" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgPlay" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgPlay" value="No"> No</label></div></fieldset>
+        <fieldset class="rg-q"><legend>9. Would you coach in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgCoach" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgCoach" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgCoach" value="No"> No</label></div></fieldset>
+        <fieldset class="rg-q"><legend>10. Would you share fundraising information for your alma mater?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgFund" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgFund" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgFund" value="No"> No</label></div></fieldset>
+      </div>
+      <fieldset class="rg-q rg-invq"><legend>11. Invite alumni players (1–10)</legend>
+        <p class="rg-hint">List former players and their emails, and we'll send each one an invitation to the Alumni League. Only add people who'd expect to hear from you.</p>
+        <div id="regInvites"></div>
+        <button class="btn small" type="button" id="regAddInv">+ Add another player</button>
+      </fieldset>
+      <label class="rg-agree"><input type="checkbox" id="rgContact"> The Alumni League can email me about alumni games, events and fundraising for my school.</label>
+      <div class="acts"><button class="btn primary" type="submit" id="regGo">Register</button></div>
+      <p class="rg-msg" id="regMsg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<!-- Story reader -->''')
+swap_final(r'''  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete"];''', r'''  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register"];''')
+swap_final(r'''    <button class="authbtn" type="button" id="authBtn" hidden>Sign in</button>''', r'''    <a class="regbtn" href="#register" data-nav="register">Register</a>
+    <button class="authbtn" type="button" id="authBtn" hidden>Sign in</button>''')
+
+# ---------- stories: no Top stories bar; '+ Story' sits before each story's category ----------
+swap_final(r'''      <div class="card-h"><span>Top stories</span><button class="btn small primary" type="button" id="newsWrite" hidden>+ Write a story</button></div>
+''', r'''''')
+swap_final(r'''      <button class="btn primary" type="button" id="newsWrite2" hidden>+ Write a story</button>''', r'''      <button class="btn primary" type="button" id="newsWrite2" hidden aria-label="Write a new story">+ Story</button>''')
+swap_final(r'''  ["newsWrite","newsWrite2"].forEach(function(id){$(id).onclick=function(){openEditor(null)}});''', r'''  ["newsWrite2"].forEach(function(id){$(id).onclick=function(){openEditor(null)}});''')
+swap_final(r'''$("newsWrite").hidden=!canEdit;$("newsWrite2").hidden=!canEdit;''', r'''$("newsWrite2").hidden=!canEdit;''')
+swap_final(r'''var m=el("div","smeta");meta(s,m);b.appendChild(m);''', r'''var m=el("div","smeta");meta(s,m);if(canEdit){var ab=el("button","btn small primary story-add","+ Story");ab.type="button";ab.setAttribute("aria-label","Write a new story");ab.onclick=function(){openEditor(null)};m.insertBefore(ab,m.firstChild)}b.appendChild(m);''')
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

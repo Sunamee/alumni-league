@@ -63,6 +63,8 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);verti
 th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .gate{max-width:440px;margin:60px auto}
 #bulk:empty,#qMsg:empty{display:none}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.btn.danger{color:var(--red);border-color:var(--red)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -71,7 +73,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><button type="button" data-tab="ads">Ads</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="regs">Registrations</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -124,6 +126,41 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       </form>
     </div>
     <div id="adList" style="display:grid;gap:10px"></div>
+  </section>
+
+  <!-- FORUM -->
+  <section id="t-forum" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Rivalry Talk</h2>
+      <p class="muted" style="margin:0">The forum on the Rivalry Games page. Posts with blocked language are refused automatically, and 3 blocked attempts in 24 hours ban the account. Reported posts wait here for you. Hiding a post removes it from the site, and banning stops the person from posting.</p>
+      <div class="stats" id="fmStats"></div>
+    </div>
+    <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Reported posts</h3><div id="fmReports" style="display:grid;gap:10px"></div></div>
+    <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Blocked attempts (last 50)</h3><div id="fmFlags"></div></div>
+    <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Banned accounts</h3><div id="fmBans" style="display:grid;gap:8px"></div></div>
+    <div class="card">
+      <h3 style="font-size:20px;text-transform:uppercase">Blocked words</h3>
+      <p class="muted" style="margin:0;font-size:13.5px">Words are matched whole, including look-alike spellings (sh1t, fuuuck). “Also inside words” catches them inside longer words and with spaces or symbols between letters; use it only for words that never appear inside ordinary words.</p>
+      <form class="bar" id="fmWordForm" novalidate><label style="flex:1 1 200px">Add a word<input id="fmWord" maxlength="30" autocomplete="off"></label><label class="check" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="fmAny" style="width:auto"> Also inside words</label><button class="btn" type="submit">Add</button></form>
+      <p class="msg" id="fmMsg" aria-live="polite"></p>
+      <details><summary style="cursor:pointer;font-weight:700;font-size:14px">Show the list</summary><div id="fmWords" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div></details>
+    </div>
+  </section>
+
+  <!-- REGISTRATIONS -->
+  <section id="t-regs" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Registrations</h2>
+      <p class="muted" style="margin:0">Coaches, players and school administrators who registered on the site, and the alumni they asked you to invite. Download the lists to send invitations from your email or newsletter tool.</p>
+      <div class="stats" id="rgStats"></div>
+      <div class="bar">
+        <label>Role<select id="rgF"><option value="">All</option><option>Coach</option><option>Player</option><option>School Administrator</option></select></label>
+        <label style="flex:1 1 220px">Search<input id="rgQ" type="search" placeholder="Name, school or college"></label>
+        <button class="btn" type="button" id="rgCsv">Download registrations (CSV)</button>
+        <button class="btn" type="button" id="rgInvCsv">Download invite list (CSV)</button>
+      </div>
+    </div>
+    <div id="rgList" style="display:grid;gap:10px"></div>
   </section>
 
   <!-- SOURCES -->
@@ -215,8 +252,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview","import","ads"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds()}
+  function show(t){["queue","sources","runs","preview","import","ads","forum","regs"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){show(b.getAttribute("data-tab"))}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -494,6 +531,78 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       });
     });
   }
+  /* ---------- forum moderation ---------- */
+  function fmod(action,id,reason){return sb.rpc("forum_moderate",{p_action:action,p_id:id,p_reason:reason||null}).then(function(r){if(r.error){msg("fmMsg",r.error.message,"err");throw r.error}})}
+  function loadForum(){
+    Promise.all([
+      sb.from("forum_reports").select("id,post_id,reason,created_at,forum_posts(id,body,author_name,created_by,status,thread_id,forum_threads(title))").eq("resolved",false).order("created_at",{ascending:false}).limit(200),
+      sb.from("forum_flags").select("user_id,matched,excerpt,created_at").order("created_at",{ascending:false}).limit(50),
+      sb.rpc("forum_people"),
+      sb.from("forum_blocked_words").select("word,anywhere").order("word"),
+      sb.from("forum_threads").select("id",{count:"exact",head:true}),
+      sb.from("forum_posts").select("id",{count:"exact",head:true})
+    ]).then(function(r){
+      var people={};(r[2].data||[]).forEach(function(p){people[p.user_id]=p});
+      var st=$("fmStats");st.textContent="";
+      [[r[4].count||0,"topics"],[r[5].count||0,"posts"],[(r[2].data||[]).filter(function(p){return p.banned}).length,"banned"]].forEach(function(x){var s0=el("span");s0.appendChild(el("b",null,String(x[0])));s0.appendChild(document.createTextNode(x[1]));st.appendChild(s0)});
+      // reports grouped by post
+      var by={},box=$("fmReports");box.textContent="";
+      (r[0].data||[]).forEach(function(x){if(!x.forum_posts)return;var k=x.post_id;(by[k]=by[k]||{post:x.forum_posts,reasons:[]}).reasons.push(x.reason||"No reason given")});
+      var keys=Object.keys(by);
+      if(r[0].error)box.appendChild(el("p","msg err",r[0].error.message));
+      else if(!keys.length)box.appendChild(el("p","muted","No reported posts. Nice and clean."));
+      keys.forEach(function(k){var x=by[k],p=x.post,c=el("div","card");
+        var h=el("div","item-h");h.appendChild(el("b",null,p.author_name));h.appendChild(el("span","chip",x.reasons.length===1?"1 report":x.reasons.length+" reports"));
+        if(p.forum_threads)h.appendChild(el("span","when","in “"+p.forum_threads.title+"”"));if(p.status==="hidden")h.appendChild(el("span","chip","Hidden"));c.appendChild(h);
+        var q=el("p",null,p.body);q.style.whiteSpace="pre-wrap";q.style.margin="0";q.style.fontSize="14px";c.appendChild(q);
+        c.appendChild(el("p","muted",x.reasons.join(" · ")));
+        var a=el("div","acts");
+        var hb=el("button","btn small","Hide post");hb.type="button";hb.onclick=function(){fmod("hide_post",p.id).then(loadForum)};a.appendChild(hb);
+        var bb=el("button","btn small danger","Ban "+p.author_name+" and hide");bb.type="button";bb.onclick=function(){if(!confirm("Ban "+p.author_name+" from Rivalry Talk?"))return;fmod("ban",p.created_by,"Reported post: "+x.reasons[0]).then(function(){return fmod("hide_post",p.id)}).then(loadForum)};a.appendChild(bb);
+        var db=el("button","btn small ghost","Dismiss");db.type="button";db.onclick=function(){fmod("dismiss_reports",p.id).then(loadForum)};a.appendChild(db);
+        c.appendChild(a);box.appendChild(c)});
+      // blocked attempts
+      var fl=$("fmFlags");fl.textContent="";
+      if(!(r[1].data||[]).length)fl.appendChild(el("p","muted","No blocked posts yet."));
+      else{var t=el("table","tbl");var hd=el("tr");["When","Who","Matched","What they tried to post"].forEach(function(x){hd.appendChild(el("th",null,x))});t.appendChild(hd);
+        r[1].data.forEach(function(f){var tr=el("tr");tr.appendChild(el("td",null,new Date(f.created_at).toLocaleString()));tr.appendChild(el("td",null,(people[f.user_id]&&people[f.user_id].display_name)||"(no name)"));tr.appendChild(el("td",null,f.matched));var ex=el("td",null,f.excerpt||"");ex.style.maxWidth="420px";ex.style.overflowWrap="anywhere";tr.appendChild(ex);t.appendChild(tr)});fl.appendChild(t)}
+      // bans
+      var bx=$("fmBans");bx.textContent="";var banned=(r[2].data||[]).filter(function(p){return p.banned});
+      if(!banned.length)bx.appendChild(el("p","muted","No one is banned."));
+      banned.forEach(function(p){var row=el("div","acts");row.appendChild(el("b",null,p.display_name||"(no name)"));row.appendChild(el("span","muted",(p.automatic?"Automatic: ":"")+p.reason+" · "+new Date(p.banned_at).toLocaleDateString()));
+        var u=el("button","btn small","Unban");u.type="button";u.onclick=function(){fmod("unban",p.user_id).then(loadForum)};row.appendChild(u);bx.appendChild(row)});
+      // words
+      var wd=$("fmWords");wd.textContent="";(r[3].data||[]).forEach(function(w){var c=el("span","chip",w.word+(w.anywhere?" *":""));var x=el("button","btn small ghost","×");x.type="button";x.setAttribute("aria-label","Remove "+w.word);x.style.padding="0 6px";x.onclick=function(){sb.rpc("forum_words",{p_action:"remove",p_word:w.word}).then(loadForum)};c.appendChild(x);wd.appendChild(c)});
+    });
+  }
+  $("fmWordForm").addEventListener("submit",function(e){e.preventDefault();var w=$("fmWord").value;
+    sb.rpc("forum_words",{p_action:"add",p_word:w,p_anywhere:$("fmAny").checked}).then(function(r){if(r.error){msg("fmMsg",r.error.message,"err");return}msg("fmMsg","Added. Posts with that word are blocked from now on.","ok");$("fmWord").value="";loadForum()})});
+  /* ---------- registrations ---------- */
+  var regs=[];
+  function loadRegs(){
+    sb.from("registrations").select("*").order("created_at",{ascending:false}).limit(5000).then(function(r){
+      if(r.error){$("rgList").textContent=r.error.message;return}regs=r.data||[];paintRegs()});
+  }
+  function regMatch(x){var f=$("rgF").value,q=$("rgQ").value.trim().toLowerCase();if(f&&x.role!==f)return false;if(q&&[x.full_name,x.high_school,x.college,x.pro_teams,x.email].join(" ").toLowerCase().indexOf(q)<0)return false;return true}
+  function paintRegs(){
+    var st=$("rgStats");st.textContent="";var inv=regs.reduce(function(n,x){return n+(x.invites||[]).length},0);
+    [[regs.length,"registered"],[regs.filter(function(x){return x.play_game==="Yes"}).length,"would play"],[regs.filter(function(x){return x.coach_game==="Yes"}).length,"would coach"],[inv,"alumni to invite"]].forEach(function(p){var s=el("span");s.appendChild(el("b",null,String(p[0])));s.appendChild(document.createTextNode(p[1]));st.appendChild(s)});
+    var box=$("rgList");box.textContent="";var L=regs.filter(regMatch);
+    if(!L.length){box.appendChild(el("p","muted",regs.length?"Nothing matches.":"No registrations yet. The Register button is in the site's header."));return}
+    L.forEach(function(x){
+      var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,x.full_name));h.appendChild(el("span","chip",x.role));h.appendChild(el("span","chip",x.title==="Other"?(x.title_other||"Other"):x.title));h.appendChild(el("span","when",new Date(x.created_at).toLocaleDateString()));c.appendChild(h);
+      var dl=el("dl");dl.style.cssText="display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px";
+      [["Email",x.email],["High school",x.high_school+(x.grad_year?" (Class of "+x.grad_year+")":"")],["College",x.college],["Pro teams",x.pro_teams],["Honors",x.honors],["Play in an alumni game",x.play_game],["Coach in an alumni game",x.coach_game],["Share fundraising info",x.share_fundraising]].forEach(function(p){if(!p[1])return;dl.appendChild(el("dt","muted",p[0]));var dd=el("dd",null,p[1]);dd.style.margin="0";dl.appendChild(dd)});
+      c.appendChild(dl);
+      if((x.invites||[]).length){var ip=el("p",null,"Alumni to invite ("+x.invites.length+"): "+x.invites.map(function(i){return (i.name?i.name+" ":"")+"<"+i.email+">"}).join(", "));ip.style.cssText="font-size:13.5px;margin:10px 0 0";c.appendChild(ip)}
+      box.appendChild(c);
+    });
+  }
+  $("rgF").onchange=paintRegs;$("rgQ").addEventListener("input",paintRegs);
+  function csvCell(v){v=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+  function download(name,rows){var t=rows.map(function(r){return r.map(csvCell).join(",")}).join("\r\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  $("rgCsv").onclick=function(){var L=regs.filter(regMatch);download("alumni-league-registrations.csv",[["Registered","Role","Title","Name","Email","High school","Class of","College","Pro teams","Honors","Play","Coach","Share fundraising","Alumni to invite"]].concat(L.map(function(x){return [x.created_at.slice(0,10),x.role,x.title==="Other"?x.title_other:x.title,x.full_name,x.email,x.high_school,x.grad_year,x.college,x.pro_teams,x.honors,x.play_game,x.coach_game,x.share_fundraising,(x.invites||[]).length]})))};
+  $("rgInvCsv").onclick=function(){var rows=[["Name","Email","Invited by","Invited by email","High school"]];regs.filter(regMatch).forEach(function(x){(x.invites||[]).forEach(function(i){rows.push([i.name,i.email,x.full_name,x.email,x.high_school])})});download("alumni-league-invite-list.csv",rows)};
 })();
 </script>
 </body>
