@@ -208,6 +208,20 @@ head = """<!doctype html>
 a.ad-frame:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
 .ad-sample{position:absolute;top:6px;right:6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.92);color:#121417;padding:2px 7px;border-radius:999px}
 .ad-lb .ad-sample{top:4px;right:4px}
+/* aligned program cells */
+.prog-cell{display:grid;grid-template-columns:38px minmax(0,1fr) 30px;align-items:center;gap:10px;min-width:0;text-align:left}
+.hs-cell{grid-template-columns:38px minmax(0,1fr)}
+.prog-cell .pc-t{min-width:0}
+.prog-cell .pc-t b{display:block;font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.prog-cell .pc-t small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+.prog-cell .clogo{width:38px;height:38px}
+.clogo.empty{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted);font-family:var(--f-body);font-weight:600}
+.prog-cell .plogo{margin:0;width:30px;height:30px}
+.plogo.empty,.plogo:not(.has-logo){background:transparent;box-shadow:none}
+.aw-list li .aw-yr{white-space:nowrap}
+.aw-list li{grid-template-columns:64px minmax(0,1fr) minmax(0,250px) minmax(0,290px)!important}
+@media (max-width:900px){.aw-list li{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)!important}.aw-list li .aw-who{grid-column:2/4}.aw-list li .hs-cell{grid-column:2}.aw-list li .college{grid-column:3}}
+@media (max-width:600px){.aw-list li .aw-yr{font-size:20px}.aw-list li{grid-template-columns:52px minmax(0,1fr)!important}.aw-list li .aw-who,.aw-list li .hs-cell,.aw-list li .college{grid-column:2}}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -354,7 +368,7 @@ swap('      var c1=el("td","ath");c1.appendChild(athLink(a));', '      var c1=el
 swap('    <aside class="rail-l card" aria-label="Quick links">', '    <div class="rail-l">\n    <aside class="card" aria-label="Quick links">')
 swap('''        <li><a href="#college"><i class="b"></i>College bound</a></li>
       </ul>
-    </aside>''', '''        <li><a href="#college"><i class="b"></i>College bound</a></li>
+    </aside>''', r'''        <li><a href="#college"><i class="b"></i>College bound</a></li>
       </ul>
     </aside>
     <section class="card events" aria-labelledby="evH">
@@ -367,13 +381,13 @@ swap('''        <li><a href="#college"><i class="b"></i>College bound</a></li>
 
 # ---------- home page ad slots ----------
 swap('''        <ul class="heads" id="topHeads"></ul>
-      </section>''', '''        <ul class="heads" id="topHeads"></ul>
+      </section>''', r'''        <ul class="heads" id="topHeads"></ul>
       </section>
       <aside class="ad-slot ad-mr" data-ad-slot="rectangle" aria-label="Advertisement" hidden></aside>''')
 swap('''  </div>
   </div>
 
-  <section class="sec" aria-label="Statewide totals">''', '''  </div>
+  <section class="sec" aria-label="Statewide totals">''', r'''  </div>
   </div>
 
   <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
@@ -535,6 +549,47 @@ ads = open(teams_js.replace("teams.js", "ads.js"), encoding="utf-8").read()
 events = open(teams_js.replace("teams.js", "events.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
 s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n" + s[last:]
+
+# ---------- aligned program cells (high school, college, pro) ----------
+def swap_final(a, b):
+    global s
+    assert s.count(a) == 1, a[:80]
+    s = s.replace(a, b)
+swap_final(r'''  function collegeCell(a){
+    var wrap=el("div","college");
+    if(!a.college){var none=el("div");none.appendChild(el("b",null,a.path==="Pro"?"Professional":a.path==="Coaching"?"Coaching":"—"));none.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));var pb0=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;if(pb0){pb0.classList.add("lead");wrap.appendChild(pb0)}wrap.appendChild(none);return wrap}
+    var logo=el("span","clogo",initials(a.college));logo.style.setProperty("--cc",colorFor(a.college));logo.setAttribute("aria-hidden","true");if(window.ALLogos)ALLogos.apply(logo,"college",a.college);
+    var t=el("div");t.style.minWidth="0";t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,[a.collegeLevel,a.path&&a.path!=="College"?a.path:""].filter(Boolean).join(" · ")));
+    wrap.appendChild(logo);wrap.appendChild(t);if(a.proTeam&&window.ALLogos){var pb=ALLogos.proBadge(a.proTeam);if(pb)wrap.appendChild(pb)}return wrap;
+  }
+''', r'''  /* program cells share one layout so logos line up in columns: [logo 38px][name][pro logo 30px] */
+  function slotBox(cls,text,color){var s=el("span",cls,text);s.setAttribute("aria-hidden","true");if(color)s.style.setProperty("--cc",color);return s}
+  function hsCell(a){
+    var wrap=el("div","prog-cell hs-cell");
+    var crest=a.school?slotBox("clogo",initials(a.school),colorFor(a.school)):slotBox("clogo empty","\u2014");
+    if(a.school&&window.ALLogos)ALLogos.apply(crest,"school",a.school);
+    var t=el("div","pc-t");t.appendChild(el("b",null,a.school||"\u2014"));t.appendChild(el("small",null,a.city?a.city+", AZ":""));
+    wrap.appendChild(crest);wrap.appendChild(t);return wrap;
+  }
+  function collegeCell(a){
+    var wrap=el("div","college prog-cell");
+    var logo,t=el("div","pc-t");
+    if(a.college){
+      logo=slotBox("clogo",initials(a.college),colorFor(a.college));if(window.ALLogos)ALLogos.apply(logo,"college",a.college);
+      t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,[a.collegeLevel,a.path&&a.path!=="College"?a.path:""].filter(Boolean).join(" \u00b7 ")));
+    }else{
+      logo=slotBox("clogo empty","\u2014");
+      t.appendChild(el("b",null,a.path==="Pro"?"Professional":a.path==="Coaching"?"Coaching":"\u2014"));t.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));
+    }
+    var pro=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;
+    if(!pro){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
+    wrap.appendChild(logo);wrap.appendChild(t);wrap.appendChild(pro);return wrap;
+  }
+''')
+swap_final(r'''      var w=el("div","aw-who");w.appendChild(athLink(r.a));w.appendChild(el("small",null,[r.a.sport,r.a.school,r.a.city?r.a.city+", AZ":""].filter(Boolean).join(" \u00b7 ")));li.appendChild(w);
+      li.appendChild(collegeCell(r.a));ul.appendChild(li);''', r'''      var w=el("div","aw-who");w.appendChild(athLink(r.a));w.appendChild(el("small",null,r.a.sport||""));li.appendChild(w);
+      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));ul.appendChild(li);''')
+swap_final(r'''      var c2=el("td");c2.appendChild(el("div",null,a.school||"—"));c2.appendChild(el("small","muted",(a.city?a.city+", AZ":"")));''', r'''      var c2=el("td");c2.appendChild(hsCell(a));''')
 
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))
