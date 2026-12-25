@@ -199,6 +199,15 @@ head = """<!doctype html>
 .ev-none{margin:0;padding:12px 16px;font-size:13.5px;color:var(--muted)}
 .ev-cta{margin:4px 16px 16px;justify-content:center;text-align:center;font-size:13.5px}
 @media (max-width:1100px){.front>.rail-l{display:grid!important;grid-column:1/-1;order:3}.rail-l>aside{display:none}.rail-l .events .ev-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.rail-l .events .ev-list li+li{border-top:0}}
+/* slideshow arrows over the photo */
+.slides-wrap{position:relative;min-width:0;width:100%;overflow:hidden}
+.pic-nav{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;display:flex;justify-content:space-between;align-items:center;padding:0 14px;pointer-events:none;z-index:2}
+.pic-arrow{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(10,19,34,.55);color:#FFFFFF;display:grid;place-items:center;cursor:pointer;padding:0;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,.3);transition:background .15s,transform .15s}
+.pic-arrow svg{width:24px;height:24px}
+.pic-arrow:hover{background:rgba(10,19,34,.8);transform:scale(1.06)}
+.pic-arrow:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.pic-arrow:disabled{display:none}
+@media (max-width:600px){.pic-nav{padding:0 8px}.pic-arrow{width:40px;height:40px}.pic-arrow svg{width:20px;height:20px}}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}
@@ -616,5 +625,24 @@ swap_final(r'''    <div class="rail-r">
       <aside class="ad-slot ad-mr" data-ad-slot="rectangle" aria-label="Advertisement" hidden></aside>
     </div>''')
 
+# ---------- slideshow: arrows on the left and right of the photo ----------
+swap_final(r'''      <div class="slides" id="newsSlides" tabindex="0" aria-live="polite"></div>
+      <div class="sctrl">
+        <div class="dots" id="newsDots" role="group" aria-label="Choose a story"></div>
+        <div class="arrows"><button class="btn" type="button" id="newsPrev" aria-label="Previous story">‹</button><button class="btn" type="button" id="newsNext" aria-label="Next story">›</button></div>
+      </div>''', r'''      <div class="slides-wrap">
+        <div class="slides" id="newsSlides" tabindex="0" aria-live="polite"></div>
+        <div class="pic-nav">
+          <button class="pic-arrow prev" type="button" id="newsPrev" aria-label="Previous story"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pic-arrow next" type="button" id="newsNext" aria-label="Next story"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="sctrl">
+        <div class="dots" id="newsDots" role="group" aria-label="Choose a story"></div>
+      </div>''')
+
+s = s.replace('</body>', '', 0)
+if '<!-- pic-nav -->' not in s:
+    s = s.rstrip() + '\n<!-- pic-nav -->\n'+'<script>\n/* keep the slideshow arrows centered on the story photo, whatever the layout */\n(function(){\n  var wrap=document.querySelector(".slides-wrap"),nav=wrap&&wrap.querySelector(".pic-nav"),box=document.getElementById("newsSlides");\n  if(!wrap||!nav||!box)return;\n  function place(){\n    var pic=box.querySelector(".slide-pic");if(!pic)return;\n    var w=wrap.getBoundingClientRect(),p=pic.getBoundingClientRect();\n    nav.style.top=Math.round(p.top-w.top)+"px";nav.style.height=Math.round(p.height)+"px";nav.style.aspectRatio="auto";\n  }\n  place();\n  if(window.ResizeObserver)new ResizeObserver(place).observe(box);else window.addEventListener("resize",place);\n  new MutationObserver(function(){requestAnimationFrame(place)}).observe(box,{childList:true});\n})();\n</script>\n'
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))
