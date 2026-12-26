@@ -960,6 +960,7 @@ html.pt-lock{overflow:hidden}
 /* awards rows: high school | college | pro, each logo + name */
 .aw-list li{grid-template-columns:64px minmax(0,1fr) minmax(0,230px) minmax(0,230px) minmax(0,230px)!important}
 .aw-list li .pro-cell .pc-t small{white-space:nowrap}
+@media (max-width:700px){.aw-list li .pro-none{display:none}}
 @media (max-width:1100px){.aw-list li{grid-template-columns:52px repeat(3,minmax(0,1fr))!important}.aw-list li .aw-who{grid-column:2/5!important}.aw-list li .hs-cell{grid-column:2!important}.aw-list li .college{grid-column:3!important}.aw-list li .pro-cell{grid-column:4!important}}
 @media (max-width:700px){.aw-list li{grid-template-columns:52px minmax(0,1fr)!important}.aw-list li .aw-who,.aw-list li .hs-cell,.aw-list li .college,.aw-list li .pro-cell{grid-column:2!important}}
 /* sports cards: long numbers fit their columns */
@@ -1898,6 +1899,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   /* pro team: logo + name, like the high school and college cells */
   function proCell(a){
     var wrap=el("div","prog-cell pro-cell"),parts=String(a.proTeam||"").split(/\s*;\s*/).filter(Boolean);
+    if(!parts.length){wrap.className="pro-cell pro-none";wrap.setAttribute("aria-hidden","true");return wrap}
     var L=window.ALLogos,inf=parts.length&&L&&L.info?L.info("pro",parts[0]):null,name=parts.length?(inf&&inf.name?inf.name:parts[0]):"";
     var crest=name?slotBox("clogo",initials(name),colorFor(name)):slotBox("clogo empty","\u2014");
     if(inf&&inf.src&&L.fill)L.fill(crest,inf.src);
