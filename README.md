@@ -170,3 +170,7 @@ Run `supabase/rivalry.sql` once (already applied to the live project). Add games
 ## Team photo tags
 
 Run `supabase/phototags.sql` once (already applied to the live project). Anyone signed in can open a team photo (school page or a player profile), choose Tag a player, click on the player and pick their name. Admin tags show immediately; other tags wait in admin.html → Review → Photo tags waiting for review. Tagged players get a marker that opens their profile and social links, a spotlight when the photo is opened from their profile, and close-ups ("Seen in team photos") in their About section; with no main photo, the newest close-up becomes their profile picture.
+
+## Arizona Republic football import (2022–2026)
+
+`data/imports/arizona-republic-football-2022-2026.csv` was imported on 2026-12-26: 613 players (588 new, 25 existing updated), 31 new schools and 694 honors. First-team and All-Arizona selections are stored as All-State (First Team), honorable mentions as Honorable Mention, Offensive/Defensive Player of the Year as Player of the Year; each note starts "Arizona Republic". Player of the Year finalists went into high school accolades; Coach of the Year rows were not imported. Everything new carries `import_batch = 'azrepublic-football-2022-2026'`, so it can be removed with `delete from awards where note like 'Arizona Republic%'; delete from athletes where import_batch = 'azrepublic-football-2022-2026'; delete from schools where import_batch = 'azrepublic-football-2022-2026';`.

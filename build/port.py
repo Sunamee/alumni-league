@@ -1433,7 +1433,7 @@ swap_final(r'''  var awType="All-State";
         w.appendChild(tg);w.appendChild(more);
       }
       li.appendChild(w);
-      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a,true));li.appendChild(proCell(r.a));ul.appendChild(li);
+      li.appendChild(hsCell(r.a));if(r.a.college){li.appendChild(collegeCell(r.a,true))}else{var nc=el("div","college pro-none");nc.setAttribute("aria-hidden","true");li.appendChild(nc)}li.appendChild(proCell(r.a));ul.appendChild(li);
     });
   }
   ["awfSport","awfType","awfYear"].forEach(function(id){$(id).addEventListener("change",function(){awShow=50;renderAwards()})});
