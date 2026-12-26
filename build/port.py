@@ -1256,6 +1256,16 @@ head=head.replace('/* program logos */', '''/* honors column: latest award + lin
 .honor-more:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 /* program logos */''',1)
 
+# ---------- profile: college + pro chips ----------
+head=head.replace('/* program logos */', '''/* profile: college and pro chips side by side */
+.ap-orgs{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+.ap-org{display:flex;align-items:center;gap:10px;min-width:0}
+.ap-org-mark{flex:none}
+.ap-org-t{display:grid;gap:1px;min-width:0}
+.ap-org-t b{font-size:14.5px;font-weight:600;line-height:1.25;color:var(--ink)}
+.ap-org-t small{font-size:12px;color:var(--muted);line-height:1.3}
+/* program logos */''',1)
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)

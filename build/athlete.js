@@ -64,6 +64,22 @@
     });
   }
 
+  /* college and pro teams side by side: logo (or initials) with the name next to it */
+  var ORG_COLORS=["#13336B","#7A2E2A","#3F7D5C","#5B3E8C","#B8632A","#1F5F7A","#6B4E16","#8A2D5E"];
+  function orgChip(kind,name,sub){
+    var L=window.ALLogos,inf=L&&L.info?L.info(kind,name):null,shown=kind==="pro"&&inf&&inf.name?inf.name:name;
+    var chip=el("div","ap-org"),h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+    var mark=el("span","clogo ap-org-mark",initials(shown).slice(0,3));mark.style.background=ORG_COLORS[h%ORG_COLORS.length];mark.setAttribute("aria-hidden","true");
+    if(inf&&inf.src&&L.fill)L.fill(mark,inf.src);
+    var t=el("div","ap-org-t");t.appendChild(el("b",null,shown));if(sub)t.appendChild(el("small",null,sub));
+    chip.appendChild(mark);chip.appendChild(t);return chip;
+  }
+  function orgRow(a){
+    var row=el("div","ap-orgs"),lvl=a.collegeLevel&&!/^(Pro|Professional|College \(level not listed\)|Not playing in college)$/.test(a.collegeLevel)?a.collegeLevel:"";
+    String(a.college||"").split(/\s*;\s*/).filter(Boolean).forEach(function(n){row.appendChild(orgChip("college",n,lvl?"College \u00b7 "+lvl:"College"))});
+    String(a.proTeam||"").split(/\s*;\s*/).filter(Boolean).forEach(function(n){row.appendChild(orgChip("pro",n,"Pro"))});
+    return row.children.length?row:null;
+  }
   function paintHead(a){
     var D=window.ALData;
     $("apEx").hidden=!/^ex/.test(String(a.id));
@@ -73,7 +89,7 @@
     if(a.school){var s=a.school_slug?el("a",null,a.school):el("b",null,a.school);if(a.school_slug)s.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);m.appendChild(s)}
     if(a.city)m.appendChild(el("span",null,a.city+", AZ"));
     if(a.gradYear)m.appendChild(el("span",null,"Class of "+a.gradYear));
-    var c=$("apCollege");c.textContent="";if(D)c.appendChild(D.collegeCell(a));
+    var c=$("apCollege");c.textContent="";var orgs=orgRow(a);if(orgs)c.appendChild(orgs);else if(D)c.appendChild(D.collegeCell(a));
     var b=$("apBadges");b.textContent="";if(D)b.appendChild(D.badgeList(a.awards));
     var vt=$("apVitals");vt.textContent="";
     if(a.heightIn){var d1=el("div");d1.appendChild(el("b",null,Math.floor(a.heightIn/12)+"\u2032"+(a.heightIn%12)+"\u2033"));d1.appendChild(el("span",null,"Height"));vt.appendChild(d1)}
