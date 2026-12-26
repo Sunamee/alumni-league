@@ -1266,6 +1266,25 @@ head=head.replace('/* program logos */', '''/* profile: college and pro chips si
 .ap-org-t small{font-size:12px;color:var(--muted);line-height:1.3}
 /* program logos */''',1)
 
+# ---------- profile: 2x2 section grid ----------
+swap_final(r'''  <section class="sec">
+    <div class="sec-head"><span class="eyebrow">Bio</span><h2>About</h2></div>''', r'''  <div class="ap-quad">
+  <section class="sec">
+    <div class="sec-head"><span class="eyebrow">Bio</span><h2>About</h2></div>''')
+swap_final(r'''    <div class="ap-teams" id="apTeams"></div>
+  </section>''', r'''    <div class="ap-teams" id="apTeams"></div>
+  </section>
+  </div>''')
+head=head.replace('/* program logos */', '''/* profile: 2x2 grid (About | About this record, Photos & video | Team photos) */
+.ap-quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}
+.ap-quad>.sec{min-width:0}
+.ap-quad .sec-head .eyebrow:empty{display:block}
+.ap-quad .sec-head .eyebrow:empty::before{content:"Gallery"}
+.ap-quad>.sec:first-child:has(+ #apRecord[hidden]){grid-column:1/-1}
+.ap-quad .ap-gallery,.ap-quad .ap-teams{min-width:0}
+@media (max-width:900px){.ap-quad{grid-template-columns:minmax(0,1fr)}}
+/* program logos */''',1)
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
