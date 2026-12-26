@@ -1164,6 +1164,30 @@ swap_final(r'''    editing=s||null;pendingBlob=null;dropPhoto=false;$("nPhoto").
 swap_final(r'''    setPreview(s&&s.photoId?mediaSrc(s.photoId):null);''', r'''    setPreview(s&&s.photoId&&!asCopy?mediaSrc(s.photoId):null);if(asCopy){$("nAlt").value="";$("nDate").value=today()}''')
 swap_final(r'''  function renderHeads(){''', r'''  function renderHeads(){setTimeout(newsFromHash,0);''')
 
+# ---------- rivalry page: next 10 games above the matchup banner ----------
+swap_final(r'''<main class="wrap view" id="v-rivalry" hidden>
+  <section class="rival-hero">''', r'''<main class="wrap view" id="v-rivalry" hidden>
+  <section class="rv-events" aria-labelledby="rvEvH">
+    <div class="rv-head"><h2 id="rvEvH">Upcoming rivalry games</h2><span class="example-flag" id="rvEvEx" hidden>Example games</span></div>
+    <ol class="rv-grid" id="rvEvents"></ol>
+  </section>
+  <section class="rival-hero">''')
+head=head.replace('/* ad slots */', '''/* rivalry page: upcoming games grid */
+.rv-events{margin:22px 0 18px}
+.rv-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rv-head h2{margin:0;font-family:var(--f-display);font-size:24px;text-transform:uppercase;letter-spacing:.02em}
+.rv-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.rv-ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--raised);min-width:0}
+.rv-tx{display:grid;gap:3px;min-width:0}
+.rv-t{font-size:14px;line-height:1.25;color:var(--ink)}
+.rv-m{font-size:12.5px;color:var(--muted);line-height:1.3}
+.rv-when{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12.5px;font-weight:700;color:var(--ink);margin-top:2px}
+.rv-time{color:var(--red)}
+@media (max-width:1100px){.rv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){.rv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.rv-grid{grid-template-columns:1fr}}
+/* ad slots */''',1)
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
