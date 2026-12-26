@@ -71,7 +71,7 @@
     var chip=el("div","ap-org"),h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
     var mark=el("span","clogo ap-org-mark",initials(shown).slice(0,3));mark.style.background=ORG_COLORS[h%ORG_COLORS.length];mark.setAttribute("aria-hidden","true");
     if(inf&&inf.src&&L.fill)L.fill(mark,inf.src);
-    var t=el("div","ap-org-t");t.appendChild(el("b",null,shown));if(sub)t.appendChild(el("small",null,sub));
+    var t=el("div","ap-org-t");t.appendChild(el("b",null,shown));var pl=inf&&inf.place;if(pl||sub)t.appendChild(el("small",null,pl||sub));
     chip.appendChild(mark);chip.appendChild(t);return chip;
   }
   function orgRow(a){

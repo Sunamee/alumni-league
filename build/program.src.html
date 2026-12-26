@@ -93,6 +93,7 @@
     <div class="two">
       <label>Display name<input id="edLabel" maxlength="160" placeholder="e.g. Green Bay Packers"></label>
       <label>Level or league<input id="edLevel" maxlength="80" placeholder="e.g. NCAA Division I, NFL"></label>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px"><label>City<input id="edCity" maxlength="80" placeholder="e.g. Tempe"></label><label>State<input id="edState" maxlength="40" placeholder="e.g. AZ"></label></div>
     </div>
     <div class="box" id="sugBox" hidden>
       <h3>AI suggestion</h3>
@@ -184,7 +185,7 @@
     L.slice(0,shown).forEach(function(p){
       var c=el("div","prog"),lg=el("div","lg");lg.setAttribute("aria-hidden","true");logoBox(lg,logoOf(p),p.label||p.name);c.appendChild(lg);
       var t=el("div");t.style.minWidth="0";t.appendChild(el("b",null,p.label||p.name));
-      t.appendChild(el("small",null,uniq([KLABEL[p.kind],p.label&&p.label!==p.name?p.name:"",p.level,p.athlete_count?(p.athlete_count===1?"1 alum":p.athlete_count+" alumni"):""]).join(" · ")));
+      t.appendChild(el("small",null,uniq([KLABEL[p.kind],p.label&&p.label!==p.name?p.name:"",[p.city,p.state].filter(Boolean).join(", "),p.level,p.athlete_count?(p.athlete_count===1?"1 alum":p.athlete_count+" alumni"):""]).join(" · ")));
       if(p.suggested_url)t.appendChild(el("small","sug","AI suggestion waiting"));
       else if(!logoOf(p))t.appendChild(el("small",null,"No logo yet"));
       c.appendChild(t);
@@ -218,7 +219,7 @@
     $("newBox").hidden=!!p;$("edTitle").textContent=p?"Edit logo":"Add a program";
     $("edName").textContent=p?(p.label||p.name):"New program";
     $("edMeta").textContent=p?[KLABEL[p.kind],p.name,p.athlete_count?p.athlete_count+" alumni":""].filter(Boolean).join(" · "):"";
-    $("edLabel").value=p&&p.label||"";$("edLevel").value=p&&p.level||"";
+    $("edLabel").value=p&&p.label||"";$("edLevel").value=p&&p.level||"";$("edCity").value=p&&p.city||"";$("edState").value=p&&p.state||"";
     $("edUrl").value=p&&!p.logo_path&&p.logo_url||"";$("edSource").value=p&&p.logo_source&&!/^Seed:/.test(p.logo_source)?p.logo_source:(p&&p.logo_source?p.logo_source.replace(/^Seed:\s*/,""):"");
     $("edClear").hidden=!(p&&logoOf(p));
     var s=p&&p.suggested_url;$("sugBox").hidden=!s;
@@ -277,7 +278,7 @@
     var p0,oldPath;
     ensure().then(function(p){
       p0=p;oldPath=p.logo_path;
-      var upd={label:$("edLabel").value.trim()||null,level:$("edLevel").value.trim()||null,updated_by:AL.session.user.id};
+      var upd={label:$("edLabel").value.trim()||null,level:$("edLevel").value.trim()||null,city:$("edCity").value.trim()||null,state:$("edState").value.trim()||null,updated_by:AL.session.user.id};
       var src=(sourceOverride||$("edSource").value.trim()).slice(0,600);
       if(clearSuggestion){upd.suggested_url=null;upd.suggested_source=null;upd.suggested_note=null;upd.suggested_at=null}
       if(pick)return upload(p,pick.blob).then(function(path){upd.logo_path=path;upd.logo_url=null;upd.logo_source=src||"Uploaded by an admin";return upd});

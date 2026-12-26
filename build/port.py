@@ -1385,6 +1385,15 @@ swap_final(r'''  var awType="All-State";
     });
   }
 ''', r'''  var awShow=50;
+  /* pro team: logo + name, like the high school and college cells */
+  function proCell(a){
+    var wrap=el("div","prog-cell pro-cell"),parts=String(a.proTeam||"").split(/\s*;\s*/).filter(Boolean);
+    var L=window.ALLogos,inf=parts.length&&L&&L.info?L.info("pro",parts[0]):null,name=parts.length?(inf&&inf.name?inf.name:parts[0]):"";
+    var crest=name?slotBox("clogo",initials(name),colorFor(name)):slotBox("clogo empty","\u2014");
+    if(inf&&inf.src&&L.fill)L.fill(crest,inf.src);
+    var t=el("div","pc-t");t.appendChild(el("b",null,name||"\u2014"));var pl=inf&&inf.place;t.appendChild(el("small",null,parts.length?(pl||"Pro")+(parts.length>1?" \u00b7 +"+(parts.length-1)+" more":""):"No pro team"));
+    wrap.appendChild(crest);wrap.appendChild(t);return wrap;
+  }
   function renderAwards(){
     var ul=$("awList");ul.textContent="";
     var rows=[];athletes().forEach(function(a){(a.awards||[]).forEach(function(w){rows.push({a:a,w:w})})});
@@ -1411,7 +1420,7 @@ swap_final(r'''  var awType="All-State";
       var w=el("div","aw-who");w.appendChild(athLink(r.a));
       var bd=el("span","badge "+awardCls(r.w.type)+" aw-badge",awardLabel(r.w));if(r.w.note)bd.title=r.w.note;
       var sub=el("small");sub.appendChild(bd);sub.appendChild(document.createTextNode(" "+(r.a.sport||"")));w.appendChild(sub);li.appendChild(w);
-      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));ul.appendChild(li);
+      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));li.appendChild(proCell(r.a));ul.appendChild(li);
     });
   }
   ["awfSport","awfType","awfYear"].forEach(function(id){$(id).addEventListener("change",function(){awShow=50;renderAwards()})});
@@ -1428,6 +1437,21 @@ head=head.replace('/* program logos */', '''/* awards page: sport / honors / yea
 @media (max-width:440px){.aw-filters{grid-template-columns:1fr!important}}
 /* program logos */''',1)
 s=s.replace('<p>All-State, All-League and Honorable Mention honors earned by Arizona athletes, newest first.</p>','<p>Every honor earned by Arizona athletes, newest first. Narrow the list by sport, honor and year.</p>',1)
+
+# ---------- awards pro column + sport card numbers ----------
+head=head.replace('/* program logos */', '''/* awards rows: high school | college | pro, each logo + name */
+.aw-list li{grid-template-columns:64px minmax(0,1fr) minmax(0,230px) minmax(0,230px) minmax(0,230px)!important}
+.aw-list li .pro-cell .pc-t small{white-space:nowrap}
+@media (max-width:1100px){.aw-list li{grid-template-columns:52px repeat(3,minmax(0,1fr))!important}.aw-list li .aw-who{grid-column:2/5!important}.aw-list li .hs-cell{grid-column:2!important}.aw-list li .college{grid-column:3!important}.aw-list li .pro-cell{grid-column:4!important}}
+@media (max-width:700px){.aw-list li{grid-template-columns:52px minmax(0,1fr)!important}.aw-list li .aw-who,.aw-list li .hs-cell,.aw-list li .college,.aw-list li .pro-cell{grid-column:2!important}}
+/* sports cards: long numbers fit their columns */
+.sport-nums.mid .sport-stat strong{font-size:26px}
+.sport-nums.long .sport-stat strong{font-size:18px;letter-spacing:-.01em}
+.sport-stat{min-width:0}
+/* program logos */''',1)
+
+# ---------- college line: city, state (or the real level), never 'Pro · Pro' ----------
+swap_final(r'''[a.collegeLevel==="College (level not listed)"?"":a.collegeLevel,a.path&&a.path!=="College"?a.path:""].filter(Boolean).join(" \u00b7 ")''', r'''(window.ALLogos&&ALLogos.place?ALLogos.place("college",a.college):"")||(/^(Pro|Professional|College \(level not listed\)|Not playing in college)$/.test(a.collegeLevel||"")?"":a.collegeLevel||"")''')
 
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re

@@ -31,15 +31,16 @@
     var s=document.createElement("span");s.className="plogo";s.setAttribute("role","img");s.setAttribute("aria-label",p.name);s.textContent="";
     fill(s,p.src,p.name);return s;
   }
-  function info(kind,name){var p=find(kind,key(name));return p?{name:p.label||p.name,short:p.name,src:src(p)}:null}
-  window.ALLogos={key:key,get:get,info:info,fill:fill,apply:apply,applyKey:applyKey,proBadge:proBadge,ready:function(){return loaded}};
+  function info(kind,name){var p=find(kind,key(name));return p?{name:p.label||p.name,short:p.name,src:src(p),place:[p.city,p.state].filter(Boolean).join(", ")}:null}
+  function place(kind,name){var i=info(kind,name);return i&&i.place||""}
+  window.ALLogos={key:key,get:get,info:info,place:place,fill:fill,apply:apply,applyKey:applyKey,proBadge:proBadge,ready:function(){return loaded}};
   function done(rows){
     map={};alias={};(rows||[]).forEach(function(p){map[p.kind+":"+p.key]=p;if(p.label)alias[p.kind+":"+key(p.label)]=p});loaded=true;
     if(window.ALData&&ALData.rerender)ALData.rerender();else document.dispatchEvent(new Event("al:data"));
   }
   function load(){
     if(!window.AL||!AL.sb||AL.demo){loaded=true;return}
-    AL.sb.from("program_logos").select("kind,key,name,label,logo_url,logo_path").limit(5000).then(function(r){done(r&&r.data)},function(){loaded=true});
+    AL.sb.from("program_logos").select("kind,key,name,label,logo_url,logo_path,city,state").limit(5000).then(function(r){done(r&&r.data)},function(){loaded=true});
   }
   load();
   window.addEventListener("al:logos",load);

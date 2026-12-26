@@ -915,9 +915,11 @@ grant select on public.programs to anon, authenticated;
 grant insert, update, delete on public.programs to authenticated;
 
 -- what the website reads: only programs that have a logo
+alter table public.programs add column if not exists city  text check (length(city)  <= 80);
+alter table public.programs add column if not exists state text check (length(state) <= 40);
 create or replace view public.program_logos with (security_invoker = true) as
-select kind, key, name, label, logo_url, logo_path from public.programs
-where logo_url is not null or logo_path is not null;
+select kind, key, name, label, logo_url, logo_path, city, state from public.programs
+where logo_url is not null or logo_path is not null or city is not null;
 grant select on public.program_logos to anon, authenticated;
 
 -- Add every school, college and pro team/league in the records, and refresh athlete counts
