@@ -1502,6 +1502,14 @@ swap_final(r'''t.appendChild(el("b",null,a.path==="Pro"?"Professional":a.path===
 # ---------- short names in the College filter menu ----------
 swap_final(r'''.map(function(c){return [c,c+" ("+cs[c]+")"]}));''', r'''.map(function(c){return [c,ALShort(c)+" ("+cs[c]+")"]}));''')
 
+# ---------- college bound: Awards badge instead of the honors list ----------
+swap_final(r'''c.appendChild(collegeCell(a));c.appendChild(badgeList(a.awards));cards.appendChild(c)''', r'''c.appendChild(collegeCell(a));var na=(a.awards||[]).length;if(na){var ab=el("a","cb-awards","Awards \u00b7 "+na);ab.href="#athlete/"+encodeURIComponent(a.id);ab.setAttribute("aria-label",a.name+": "+na+(na===1?" award":" awards")+", open profile");c.appendChild(ab)}cards.appendChild(c)''')
+head=head.replace('/* program logos */', '''/* college bound: one Awards badge linking to the profile */
+.cb-awards{display:inline-flex;align-items:center;align-self:flex-start;justify-self:start;gap:4px;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;background:#FDE9B6;color:#5B3B00;text-decoration:none;border:1px solid #F1CF7A}
+.cb-awards:hover{background:#F8D981}
+.cb-awards:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+/* program logos */''',1)
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
