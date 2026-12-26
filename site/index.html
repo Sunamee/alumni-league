@@ -867,6 +867,11 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
   #rows .prog-cell{min-width:0}
 }
 @media (max-width:560px){#rows tr{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}}
+/* honors column: latest award + link to the rest */
+.honor-latest{flex-wrap:wrap;align-items:center;gap:6px}
+.honor-more{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;font-weight:700;color:var(--copper);text-decoration:none;padding:3px 9px;border:1px solid currentColor;border-radius:999px;line-height:1.3}
+.honor-more:hover{background:var(--copper);color:#FFFFFF}
+.honor-more:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -1664,7 +1669,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       var c1=el("td","ath");if(a.photoPath&&window.AL&&AL.mediaUrl){var av=el("img","ath-av");av.alt="";av.loading="lazy";av.src=AL.mediaUrl(a.photoPath);c1.appendChild(av)}c1.appendChild(athLink(a));c1.appendChild(el("small",null,"Class of "+(a.gradYear||"—")+(a.position?" · "+a.position:"")));
       var c2=el("td");c2.appendChild(hsCell(a));
       var c3=el("td",null,a.sport||"—");
-      var c4=el("td");c4.appendChild(badgeList(a.awards));
+      var c4=el("td");c4.appendChild(latestHonor(a));
       var c5=el("td");c5.appendChild(collegeCell(a));
       var c6=el("td");var ra=el("div","row-actions");
       if(!usingExamples()&&canWrite){
@@ -1801,6 +1806,17 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     });
   }
   function renderAll(){renderTable();renderStats();renderSchoolList();renderSports();renderAwards();renderCollege();showExNotes();document.dispatchEvent(new Event("al:data"))}
+  function latestHonor(a){
+    var aw=(a.awards||[]).slice().sort(function(x,y){return ((y.year||0)-(x.year||0))||((AWARD_ORDER[x.type]||99)-(AWARD_ORDER[y.type]||99))});
+    var b=el("div","badges honor-latest");
+    if(!aw.length){b.appendChild(el("span","muted","\u2014"));return b}
+    var w=aw[0],s=el("span","badge "+awardCls(w.type),awardLabel(w));s.title=(w.note||awardLabel(w))+(w.year?" ("+w.year+")":"");
+    if(w.year){s.appendChild(el("span","yr","\u2019"+String(w.year).slice(-2)))}
+    b.appendChild(s);
+    if(aw.length>1){var m=el("a","honor-more","+"+(aw.length-1)+" more");m.href="#athlete/"+encodeURIComponent(a.id);
+      m.setAttribute("aria-label","See all "+aw.length+" honors on "+a.name+"\u2019s profile");m.title="See all "+aw.length+" honors";b.appendChild(m)}
+    return b;
+  }
   function athLink(a){var b=el("b"),l=el("a","ath-link",a.name);l.href="#athlete/"+encodeURIComponent(a.id);b.appendChild(l);return b}
   window.ALData={athletes:athletes,usingExamples:usingExamples,collegeCell:collegeCell,badgeList:badgeList,inCollege:inCollege,inPros:inPros,countAwards:countAwards,openForm:function(a){openForm(a)},rerender:function(){renderAll()}};
   function renderSchoolList(){

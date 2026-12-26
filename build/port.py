@@ -1235,6 +1235,27 @@ head=head.replace('/* program logos */', '''/* alumni database table: whole word
 swap_final(r'''[c1,c2,c3,c4,c5,c6].forEach(function(c){tr.appendChild(c)});''', r'''c2.dataset.l="School";c3.dataset.l="Sport";c4.dataset.l="Honors";c5.dataset.l="College";[c1,c2,c3,c4,c5,c6].forEach(function(c){tr.appendChild(c)});''')
 swap_final(r'''[a.collegeLevel,a.path&&a.path!=="College"?a.path:""]''', r'''[a.collegeLevel==="College (level not listed)"?"":a.collegeLevel,a.path&&a.path!=="College"?a.path:""]''')
 
+# ---------- alumni database: honors column shows the latest award + link ----------
+swap_final(r'''      var c4=el("td");c4.appendChild(badgeList(a.awards));''', r'''      var c4=el("td");c4.appendChild(latestHonor(a));''')
+swap_final(r'''  function athLink(a){''', r'''  function latestHonor(a){
+    var aw=(a.awards||[]).slice().sort(function(x,y){return ((y.year||0)-(x.year||0))||((AWARD_ORDER[x.type]||99)-(AWARD_ORDER[y.type]||99))});
+    var b=el("div","badges honor-latest");
+    if(!aw.length){b.appendChild(el("span","muted","\u2014"));return b}
+    var w=aw[0],s=el("span","badge "+awardCls(w.type),awardLabel(w));s.title=(w.note||awardLabel(w))+(w.year?" ("+w.year+")":"");
+    if(w.year){s.appendChild(el("span","yr","\u2019"+String(w.year).slice(-2)))}
+    b.appendChild(s);
+    if(aw.length>1){var m=el("a","honor-more","+"+(aw.length-1)+" more");m.href="#athlete/"+encodeURIComponent(a.id);
+      m.setAttribute("aria-label","See all "+aw.length+" honors on "+a.name+"\u2019s profile");m.title="See all "+aw.length+" honors";b.appendChild(m)}
+    return b;
+  }
+  function athLink(a){''')
+head=head.replace('/* program logos */', '''/* honors column: latest award + link to the rest */
+.honor-latest{flex-wrap:wrap;align-items:center;gap:6px}
+.honor-more{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;font-weight:700;color:var(--copper);text-decoration:none;padding:3px 9px;border:1px solid currentColor;border-radius:999px;line-height:1.3}
+.honor-more:hover{background:var(--copper);color:#FFFFFF}
+.honor-more:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+/* program logos */''',1)
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
