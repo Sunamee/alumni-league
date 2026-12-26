@@ -73,7 +73,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="rivalry">Rivalry games</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -126,6 +126,46 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       </form>
     </div>
     <div id="adList" style="display:grid;gap:10px"></div>
+  </section>
+
+  <!-- RIVALRY GAMES -->
+  <section id="t-rivalry" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase" id="rgFormH">Add a rivalry game</h2>
+      <p class="muted" style="margin:0">Upcoming games show in the matchup banner on the Rivalry Games page (use the left and right arrows to move between them), in the Upcoming rivalry games grid (next 10) and in Upcoming Events on the home page (next 3). Games drop off the day after they're played. Until you add one, the site shows example games. A team's school logo shows automatically when its name matches a school in the database.</p>
+      <form id="rgForm" style="display:grid;gap:12px" novalidate>
+        <div class="bar">
+          <label style="flex:2 1 320px">Game name<input id="rgTitle" maxlength="120" required placeholder="The Copper Cup Alumni Classic"></label>
+          <label style="flex:1 1 180px">Sport<input id="rgSport" maxlength="60" placeholder="Basketball"></label>
+        </div>
+        <div class="bar">
+          <label style="flex:2 1 320px">Line above the name (optional)<input id="rgKicker" maxlength="120" placeholder="Alumni day game · Fundraiser for both schools"></label>
+        </div>
+        <div class="bar">
+          <label>Date<input id="rgDate" type="date" required></label>
+          <label>Start time<input id="rgTime" maxlength="20" placeholder="1:00 PM"></label>
+          <label>Doors open<input id="rgDoors" maxlength="20" placeholder="12:00 PM"></label>
+          <label style="flex:2 1 260px">Venue<input id="rgVenue" maxlength="160" placeholder="Coyote Gym, Cholla Springs HS"></label>
+        </div>
+        <div class="bar">
+          <label style="flex:2 1 260px">Home team<input id="rgHome" maxlength="80" required placeholder="Cholla Springs Coyotes"></label>
+          <label style="flex:1 1 150px">Home city<input id="rgHomeCity" maxlength="60" placeholder="Gilbert"></label>
+          <label style="flex:0 1 110px">Initials<input id="rgHomeAbbr" maxlength="4" placeholder="CS"></label>
+        </div>
+        <div class="bar">
+          <label style="flex:2 1 260px">Away team<input id="rgAway" maxlength="80" required placeholder="Agave Ridge Roadrunners"></label>
+          <label style="flex:1 1 150px">Away city<input id="rgAwayCity" maxlength="60" placeholder="Chandler"></label>
+          <label style="flex:0 1 110px">Initials<input id="rgAwayAbbr" maxlength="4" placeholder="AR"></label>
+        </div>
+        <div class="bar">
+          <label style="flex-direction:row;align-items:center;gap:8px"><input id="rgActive" type="checkbox" checked style="width:auto"> Show on the site</label>
+          <button class="btn primary" type="submit" id="rgGo">Add game</button>
+          <button class="btn" type="button" id="rgCancel" hidden>Cancel editing</button>
+        </div>
+        <p class="msg" id="rgMsg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div id="rgList" style="display:grid;gap:10px"></div>
   </section>
 
   <!-- FORUM -->
@@ -268,8 +308,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories()}
+  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){show(b.getAttribute("data-tab"))}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -545,6 +585,43 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
         var d=el("button","btn small","Delete");d.type="button";d.onclick=function(){if(!confirm("Delete this ad from "+a.advertiser+"?"))return;d.disabled=true;
           sb.from("ads").delete().eq("id",a.id).then(function(x){if(x.error){d.disabled=false;return}if(a.image_path)sb.storage.from("media").remove([a.image_path]).then(function(){},function(){});loadAds()})};acts.appendChild(d);
         acts.appendChild(el("span","muted","Weight "+a.weight));c.appendChild(acts);box.appendChild(c);
+      });
+    });
+  }
+  /* ---------- rivalry games ---------- */
+  var rgEditing=null;
+  var RGF={title:"rgTitle",sport:"rgSport",kicker:"rgKicker",game_date:"rgDate",game_time:"rgTime",doors_time:"rgDoors",venue:"rgVenue",home_name:"rgHome",home_city:"rgHomeCity",home_abbr:"rgHomeAbbr",away_name:"rgAway",away_city:"rgAwayCity",away_abbr:"rgAwayAbbr"};
+  function rgReset(){rgEditing=null;$("rgForm").reset();$("rgActive").checked=true;$("rgFormH").textContent="Add a rivalry game";$("rgGo").textContent="Add game";$("rgCancel").hidden=true}
+  function rgEdit(g){rgEditing=g.id;Object.keys(RGF).forEach(function(k){$(RGF[k]).value=g[k]||""});$("rgActive").checked=g.active;$("rgFormH").textContent="Edit rivalry game";$("rgGo").textContent="Save changes";$("rgCancel").hidden=false;$("rgMsg").textContent="";$("rgForm").scrollIntoView({behavior:"smooth",block:"start"})}
+  $("rgCancel").onclick=rgReset;
+  $("rgForm").addEventListener("submit",function(ev){
+    ev.preventDefault();var row={active:$("rgActive").checked};
+    Object.keys(RGF).forEach(function(k){var v=$(RGF[k]).value.trim();row[k]=v||null});
+    if(row.home_abbr)row.home_abbr=row.home_abbr.toUpperCase();if(row.away_abbr)row.away_abbr=row.away_abbr.toUpperCase();
+    if(!row.title||!row.game_date||!row.home_name||!row.away_name){msg("rgMsg","Add the game name, date, home team and away team.","err");return}
+    $("rgGo").disabled=true;
+    var q=rgEditing?sb.from("rivalry_games").update(row).eq("id",rgEditing):sb.from("rivalry_games").insert(row);
+    q.then(function(r){$("rgGo").disabled=false;if(r.error){msg("rgMsg",r.error.message,"err");return}
+      msg("rgMsg",rgEditing?"Saved.":"Game added. It's on the Rivalry Games page now.","ok");rgReset();loadGames()});
+  });
+  function loadGames(){
+    var box=$("rgList");box.textContent="";
+    sb.from("rivalry_games").select("*").order("game_date",{ascending:true}).limit(500).then(function(r){
+      if(r.error){box.appendChild(el("p","msg err",r.error.message));return}
+      var t=new Date().toLocaleDateString("en-CA",{timeZone:"America/Phoenix"});
+      if(!(r.data||[]).length){box.appendChild(el("p","muted","No rivalry games yet, so the site shows example games."));return}
+      r.data.forEach(function(g){
+        var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,g.title));
+        h.appendChild(el("span","chip",g.game_date<t?"Played":g.active?"On the site":"Hidden"));if(g.sport)h.appendChild(el("span","chip",g.sport));
+        h.appendChild(el("span","when",new Date(g.game_date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})+(g.game_time?" · "+g.game_time:"")));c.appendChild(h);
+        var m=el("p","muted",g.home_name+" vs. "+g.away_name+(g.venue?" · "+g.venue:""));m.style.margin="6px 0 0";c.appendChild(m);
+        var acts=el("div","acts");acts.style.marginTop="10px";
+        var e=el("button","btn small primary","Edit");e.type="button";e.onclick=function(){rgEdit(g)};acts.appendChild(e);
+        var v=el("button","btn small",g.active?"Hide":"Show");v.type="button";v.onclick=function(){v.disabled=true;sb.from("rivalry_games").update({active:!g.active}).eq("id",g.id).then(function(x){if(x.error){v.disabled=false;return}loadGames()})};acts.appendChild(v);
+        var d=el("button","btn small danger","Delete");d.type="button";
+        d.onclick=function(){if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Delete permanently?";return}d.disabled=true;
+          sb.from("rivalry_games").delete().eq("id",g.id).then(function(x){if(x.error){d.disabled=false;return}if(rgEditing===g.id)rgReset();loadGames()})};
+        acts.appendChild(d);c.appendChild(acts);box.appendChild(c);
       });
     });
   }

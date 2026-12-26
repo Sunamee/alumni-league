@@ -162,3 +162,7 @@ The AI does not copy photos from other websites, because team photos belong to t
 
 ## Example mode
 With `config.js` left blank, the site runs on clearly labeled example athletes, stories and schools, so you can preview the design. After the database is connected, examples show only while it's empty. Set `showExamples: false` to turn them off completely.
+
+## Rivalry games
+
+Run `supabase/rivalry.sql` once (already applied to the live project). Add games on admin.html → Rivalry games: name, sport, date, start time, doors, venue, and home and away teams. Upcoming games appear in the Rivalry Games page's matchup banner (left/right arrows, swipe or keyboard arrows), in its Upcoming rivalry games grid (next 10, 5 across) and in the home page's Upcoming Events (next 3). Played games drop off the next day. With no upcoming games, labeled example games are shown. Ticket reservations and the fundraising meter still belong to the Copper Cup game.

@@ -1,54 +1,104 @@
-/* Upcoming events in the home page's left column. Each one links to the Rivalry Games page.
-   Add the next game here; events whose day has passed drop off by themselves. */
+/* Rivalry games. Admins add them on admin.html > Rivalry games (table rivalry_games).
+   Used by: the home page's Upcoming Events (next 3), the Rivalry Games page's grid (next 10)
+   and its matchup banner, which steps through the upcoming games with left/right arrows.
+   With no upcoming games in the database, labeled example games are shown. */
 (function(){
-  var EVENTS=[
-    {date:"2027-01-16",time:"1:00 PM",title:"Copper Cup Alumni Classic",match:"Cholla Springs vs. Agave Ridge",example:true},
-    {date:"2027-01-30",time:"6:30 PM",title:"Mesquite Rivalry Basketball",match:"Mesquite Flats vs. Dry Wash",example:true},
-    {date:"2027-02-13",time:"10:00 AM",title:"Saguaro Bowl Alumni Flag Football",match:"Sonoran Vista vs. Red Butte",example:true},
-    {date:"2027-02-27",time:"7:00 PM",title:"Canal Cup Alumni Volleyball",match:"Canal Park vs. Ironwood Heights",example:true},
-    {date:"2027-03-06",time:"11:00 AM",title:"Desert Diamond Alumni Softball Game",match:"Palo Verde Ridge vs. Quartz Hill",example:true},
-    {date:"2027-03-20",time:"5:00 PM",title:"Monsoon Classic Alumni Soccer",match:"Agave Ridge vs. Sonoran Vista",example:true},
-    {date:"2027-04-03",time:"12:00 PM",title:"Old Pueblo Alumni Baseball",match:"Dry Wash vs. Canal Park",example:true},
-    {date:"2027-04-17",time:"6:00 PM",title:"Copper State Alumni Hoops",match:"Red Butte vs. Mesquite Flats",example:true},
-    {date:"2027-05-01",time:"9:00 AM",title:"Mogollon Rim Alumni Relays",match:"Ironwood Heights vs. Quartz Hill",example:true},
-    {date:"2027-05-15",time:"7:30 PM",title:"Desert Night Alumni Lacrosse",match:"Cholla Springs vs. Palo Verde Ridge",example:true}
-  ];
-  var SHOW=3;
-  var box=document.getElementById("evList");
+  var EXAMPLES=[
+    {date:"2027-01-16",time:"1:00 PM",doors:"12:00 PM",title:"The Copper Cup Alumni Classic",kicker:"Alumni day game · Fundraiser for both schools",venue:"Coyote Gym, Cholla Springs HS",home:{name:"Cholla Springs Coyotes",city:"Gilbert",abbr:"CS"},away:{name:"Agave Ridge Roadrunners",city:"Chandler",abbr:"AR"}},
+    {date:"2027-01-30",time:"6:30 PM",title:"Mesquite Rivalry Basketball",home:{name:"Mesquite Flats"},away:{name:"Dry Wash"}},
+    {date:"2027-02-13",time:"10:00 AM",title:"Saguaro Bowl Alumni Flag Football",home:{name:"Sonoran Vista"},away:{name:"Red Butte"}},
+    {date:"2027-02-27",time:"7:00 PM",title:"Canal Cup Alumni Volleyball",home:{name:"Canal Park"},away:{name:"Ironwood Heights"}},
+    {date:"2027-03-06",time:"11:00 AM",title:"Desert Diamond Alumni Softball Game",home:{name:"Palo Verde Ridge"},away:{name:"Quartz Hill"}},
+    {date:"2027-03-20",time:"5:00 PM",title:"Monsoon Classic Alumni Soccer",home:{name:"Agave Ridge"},away:{name:"Sonoran Vista"}},
+    {date:"2027-04-03",time:"12:00 PM",title:"Old Pueblo Alumni Baseball",home:{name:"Dry Wash"},away:{name:"Canal Park"}},
+    {date:"2027-04-17",time:"6:00 PM",title:"Copper State Alumni Hoops",home:{name:"Red Butte"},away:{name:"Mesquite Flats"}},
+    {date:"2027-05-01",time:"9:00 AM",title:"Mogollon Rim Alumni Relays",home:{name:"Ironwood Heights"},away:{name:"Quartz Hill"}},
+    {date:"2027-05-15",time:"7:30 PM",title:"Desert Night Alumni Lacrosse",home:{name:"Cholla Springs"},away:{name:"Palo Verde Ridge"}}
+  ].map(function(e){e.example=true;return e});
+  var games=EXAMPLES,cur=0,SHOW=3;
   var MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  function $(id){return document.getElementById(id)}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function today(){return new Date().toLocaleDateString("en-CA",{timeZone:"America/Phoenix"})}
-  function daysTo(d){var a=Date.parse(today()+"T00:00:00Z"),b=Date.parse(d+"T00:00:00Z");return Math.round((b-a)/864e5)}
-  function longDate(d){return new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})}
+  function fmt(d,o){return new Date(d+"T12:00:00Z").toLocaleDateString("en-US",Object.assign({timeZone:"UTC"},o))}
+  function abbr(s){return (s.abbr||s.name.split(/\s+/).filter(function(w){return /^[A-Za-z]/.test(w)}).slice(0,2).map(function(w){return w[0]}).join("")).toUpperCase()}
+  function match(e){return e.home.name+" vs. "+e.away.name}
+  function upcoming(){var t=today();return games.filter(function(e){return e.date>=t}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
   function cal(e,cls){var d=e.date.split("-"),c=el("span",cls||"ev-cal");c.setAttribute("aria-hidden","true");c.appendChild(el("small",null,MON[+d[1]-1]));c.appendChild(el("b",null,String(+d[2])));return c}
-  /* the Rivalry Games page: next 10 games, 5 across */
-  function paintGrid(){
-    var g=document.getElementById("rvEvents");if(!g)return;
-    var t=today(),list=EVENTS.filter(function(e){return e.date>=t}).sort(function(a,b){return a.date<b.date?-1:1}).slice(0,10);
-    g.textContent="";
-    if(!list.length){g.appendChild(el("li","ev-none","The next rivalry game will be posted here."));return}
-    list.forEach(function(e){
-      var li=el("li","rv-ev");li.appendChild(cal(e,"ev-cal rv-cal"));
-      var tx=el("div","rv-tx");tx.appendChild(el("b","rv-t",e.title));if(e.match)tx.appendChild(el("span","rv-m",e.match));
-      var w=el("span","rv-when");var dd=el("time",null,longDate(e.date));dd.dateTime=e.date;w.appendChild(dd);if(e.time){w.appendChild(el("span","rv-time",e.time))}
-      tx.appendChild(w);li.appendChild(tx);g.appendChild(li);
-    });
-    var ex=document.getElementById("rvEvEx");if(ex)ex.hidden=!list.some(function(e){return e.example});
-  }
-  paintGrid();
-  if(!box)return;
-  function paint(){
-    var t=today(),list=EVENTS.filter(function(e){return e.date>=t}).sort(function(a,b){return a.date<b.date?-1:1});
-    box.textContent="";
-    if(!list.length){var p=el("p","ev-none","The next rivalry game will be posted here.");box.appendChild(p);return}
+
+  /* home page left column */
+  function paintHome(list){
+    var box=$("evList");if(!box)return;box.textContent="";
+    if(!list.length){box.appendChild(el("p","ev-none","The next rivalry game will be posted here."));return}
     list.slice(0,SHOW).forEach(function(e){
-      var li=el("li"),a=el("a","ev");a.href="#rivalry";
-      var d=e.date.split("-"),cal=el("span","ev-cal");cal.setAttribute("aria-hidden","true");cal.appendChild(el("small",null,MON[+d[1]-1]));cal.appendChild(el("b",null,String(+d[2])));a.appendChild(cal);
-      a.appendChild(el("b","ev-t",e.title));
-      a.setAttribute("aria-label",e.title+", "+new Date(e.date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"})+". Opens the Rivalry Games page.");
+      var li=el("li"),a=el("a","ev");a.href="#rivalry";a.appendChild(cal(e));a.appendChild(el("b","ev-t",e.title));
+      a.setAttribute("aria-label",e.title+", "+fmt(e.date,{weekday:"long",month:"long",day:"numeric"})+". Opens the Rivalry Games page.");
+      a.addEventListener("click",function(){show(list.indexOf(e))});
       li.appendChild(a);box.appendChild(li);
     });
-    var ex=document.getElementById("evEx");if(ex)ex.hidden=!list.slice(0,SHOW).some(function(e){return e.example});
+    var ex=$("evEx");if(ex)ex.hidden=!list.slice(0,SHOW).some(function(e){return e.example});
   }
-  paint();
+  /* Rivalry Games page: next 10, 5 across; a card shows that game in the banner */
+  function paintGrid(list){
+    var g=$("rvEvents");if(!g)return;g.textContent="";
+    if(!list.length){g.appendChild(el("li","ev-none","The next rivalry game will be posted here."));return}
+    list.slice(0,10).forEach(function(e){
+      var li=el("li"),b=el("button","rv-ev");b.type="button";b.appendChild(cal(e,"ev-cal rv-cal"));
+      var tx=el("span","rv-tx");tx.appendChild(el("b","rv-t",e.title));tx.appendChild(el("span","rv-m",match(e)));
+      var w=el("span","rv-when"),dd=el("time",null,fmt(e.date,{weekday:"short",month:"short",day:"numeric",year:"numeric"}));dd.dateTime=e.date;w.appendChild(dd);if(e.time)w.appendChild(el("span","rv-time",e.time));
+      tx.appendChild(w);b.appendChild(tx);b.setAttribute("aria-label","Show "+e.title+" in the matchup banner");
+      b.onclick=function(){show(list.indexOf(e));var h=document.querySelector(".rival-hero");if(h){h.scrollIntoView({behavior:"smooth",block:"start"});try{h.focus({preventScroll:true})}catch(_){}}};
+      li.appendChild(b);g.appendChild(li);
+    });
+    var ex=$("rvEvEx");if(ex)ex.hidden=!list.slice(0,10).some(function(e){return e.example});
+  }
+  /* the matchup banner */
+  function side(box,s,home){
+    if(!box)return;box.textContent="";
+    var m=el("div","mono",abbr(s));box.appendChild(m);
+    if(window.ALLogos)try{ALLogos.apply(m,"school",s.name)}catch(_){}
+    box.appendChild(el("h2",null,s.name));
+    box.appendChild(el("span",null,[s.city,home?"Home":"Away"].filter(Boolean).join(" · ")));
+  }
+  function show(i){
+    var list=upcoming();if(!list.length)return;
+    cur=((i%list.length)+list.length)%list.length;var e=list[cur],h=document.querySelector(".rival-hero");if(!h)return;
+    var k=h.querySelector(".kicker");if(k)k.textContent=e.kicker||(e.sport?e.sport+" · Alumni rivalry game":"Alumni rivalry game");
+    var t=h.querySelector("h1");if(t)t.textContent=e.title;
+    var sides=h.querySelectorAll(".matchup .side");side(sides[0],e.home,true);side(sides[1],e.away,false);
+    var gi=h.querySelector(".gameinfo");if(gi){gi.textContent="";
+      gi.appendChild(el("span",null,fmt(e.date,{weekday:"long",month:"long",day:"numeric",year:"numeric"})));
+      var tm=[e.doors?"Doors "+e.doors:"",e.time?"Start "+e.time:""].filter(Boolean).join(" · ");if(tm)gi.appendChild(el("span",null,tm));
+      if(e.venue)gi.appendChild(el("span",null,e.venue));}
+    var n=$("rvCount");if(n)n.textContent=(cur+1)+" / "+list.length;
+    var one=list.length<2;["rvPrev","rvNext"].forEach(function(id){var b=$(id);if(b)b.hidden=one});
+    var f=$("rvHeroEx");if(f)f.hidden=!e.example;
+    h.setAttribute("aria-label",e.title+", game "+(cur+1)+" of "+list.length);
+  }
+  function paint(){var list=upcoming();paintHome(list);paintGrid(list);show(cur)}
+  function wire(){
+    var h=document.querySelector(".rival-hero");if(!h||$("rvPrev"))return;
+    h.setAttribute("role","region");h.setAttribute("aria-roledescription","carousel");h.tabIndex=-1;
+    function arrow(id,dir,label,path){var b=el("button","rv-arrow rv-"+(dir<0?"prev":"next"));b.id=id;b.type="button";b.setAttribute("aria-label",label);
+      b.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.onclick=function(){show(cur+dir)};h.appendChild(b)}
+    arrow("rvPrev",-1,"Previous rivalry game","M15 5l-7 7 7 7");arrow("rvNext",1,"Next rivalry game","M9 5l7 7-7 7");
+    var n=el("span","rv-count");n.id="rvCount";n.setAttribute("aria-live","polite");h.appendChild(n);
+    h.addEventListener("keydown",function(ev){if(ev.key==="ArrowLeft"){show(cur-1);ev.preventDefault()}else if(ev.key==="ArrowRight"){show(cur+1);ev.preventDefault()}});
+    var x0=null;h.addEventListener("touchstart",function(ev){x0=ev.touches[0].clientX},{passive:true});
+    h.addEventListener("touchend",function(ev){if(x0==null)return;var dx=ev.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1))});
+  }
+  function fromRow(r){return {id:r.id,date:r.game_date,time:r.game_time,doors:r.doors_time,title:r.title,kicker:r.kicker,sport:r.sport,venue:r.venue,
+    home:{name:r.home_name,city:r.home_city,abbr:r.home_abbr},away:{name:r.away_name,city:r.away_city,abbr:r.away_abbr}}}
+  function load(){
+    if(!(window.AL&&AL.sb&&!AL.demo))return;
+    AL.sb.from("rivalry_games").select("*").eq("active",true).gte("game_date",today()).order("game_date").limit(50).then(function(r){
+      if(r&&r.data){var real=r.data.length?r.data.map(fromRow):null;if(real){games=real;cur=0;paint()}else if(games!==EXAMPLES){games=EXAMPLES;cur=0;paint()}}
+    },function(){});
+  }
+  wire();paint();load();
+  document.addEventListener("al:data",load);
+  var last=0;window.addEventListener("hashchange",function(){var v=location.hash.split("/")[0];if((v==="#rivalry"||v==="#home"||v==="")&&Date.now()-last>5000){last=Date.now();load()}});
+  try{if(window.AL&&AL.sb&&!AL.demo)AL.sb.auth.onAuthStateChange(function(ev){if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN")setTimeout(load,0)})}catch(_){}
+  document.addEventListener("al:logos",function(){show(cur)});
 })();

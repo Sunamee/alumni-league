@@ -1177,7 +1177,19 @@ head=head.replace('/* ad slots */', '''/* rivalry page: upcoming games grid */
 .rv-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .rv-head h2{margin:0;font-family:var(--f-display);font-size:24px;text-transform:uppercase;letter-spacing:.02em}
 .rv-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.rv-ev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--raised);min-width:0}
+.rv-grid>li{display:flex;min-width:0}
+.rv-ev{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--raised);min-width:0;transition:border-color .15s,transform .15s,box-shadow .15s}
+.rv-ev:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 6px 16px rgba(10,19,34,.12)}
+.rv-ev:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.rival-hero{padding-left:84px;padding-right:84px}
+.rv-arrow{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(10,19,34,.5);color:#FFFFFF;display:grid;place-items:center;cursor:pointer;padding:0;z-index:3;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,.3);transition:background .15s,transform .15s}
+.rv-arrow:hover{background:rgba(10,19,34,.8);transform:translateY(-50%) scale(1.06)}
+.rv-arrow:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.rv-arrow[hidden]{display:none}
+.rv-prev{left:16px}.rv-next{right:16px}
+.rv-count{position:absolute;top:18px;right:22px;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;padding:5px 10px;border-radius:999px;background:rgba(10,19,34,.45)}
+.rival-hero:focus{outline:none}
+@media (max-width:720px){.rival-hero{padding-left:22px!important;padding-right:22px!important;padding-bottom:84px!important}.rv-arrow{top:auto;bottom:18px;transform:none;width:46px;height:46px}.rv-arrow:hover{transform:scale(1.06)}.rv-prev{left:22px}.rv-next{left:78px;right:auto}}
 .rv-tx{display:grid;gap:3px;min-width:0}
 .rv-t{font-size:14px;line-height:1.25;color:var(--ink)}
 .rv-m{font-size:12.5px;color:var(--muted);line-height:1.3}
@@ -1187,6 +1199,8 @@ head=head.replace('/* ad slots */', '''/* rivalry page: upcoming games grid */
 @media (max-width:720px){.rv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:440px){.rv-grid{grid-template-columns:1fr}}
 /* ad slots */''',1)
+
+swap_final(r'''  <p style="margin-top:12px"><span class="example-flag">Example event and alumni</span></p>''', r'''  <p style="margin-top:12px" id="rvHeroEx"><span class="example-flag">Example event and alumni</span></p>''')
 
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
