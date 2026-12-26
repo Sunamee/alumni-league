@@ -1409,6 +1409,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
   <article class="rpanel">
     <div class="rbar">
       <div style="display:flex;gap:8px;flex-wrap:wrap" id="rdTools" hidden>
+        <button class="btn small primary" type="button" id="rdCopy" hidden>Edit a copy</button>
         <button class="btn small" type="button" id="rdEdit">Edit story</button>
         <button class="btn small ghost" type="button" id="rdDel">Delete</button>
         <button class="btn small primary" type="button" id="rdDelYes" hidden>Delete permanently</button>
@@ -1982,7 +1983,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
       c.onclick=function(){openStory(s)};box.appendChild(c);
     });
   }
-  function renderHeads(){
+  function renderHeads(){setTimeout(newsFromHash,0);
     var ul=$("topHeads");ul.textContent="";
     sortStories(list()).slice(0,7).forEach(function(s){
       var li=el("li"),b=el("button");b.type="button";b.appendChild(el("b",null,s.title));
@@ -2003,7 +2004,8 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     $("rdTitle").textContent=s.title;$("rdSum").textContent=s.summary||"";
     var body=$("rdBody");body.textContent="";String(s.body||"").split(/\n\s*\n/).forEach(function(par){par=par.trim();if(par)body.appendChild(el("p",null,par))});
     if(s.photoId&&s.photoAlt){var cap=el("figcaption",null,s.photoAlt);body.appendChild(cap)}
-    $("rdTools").hidden=!(canEdit&&!s.ex);delConfirm(false);$("rdMsg").textContent="";
+    $("rdTools").hidden=!canEdit;delConfirm(false);$("rdMsg").textContent="";
+    $("rdCopy").hidden=!s.ex;if(s.ex){$("rdEdit").hidden=true;$("rdDel").hidden=true;$("rdMsg").textContent="This is an example story. Edit a copy to post your own version; the examples disappear once your first real story is posted."}
     $("reader").hidden=false;$("reader").scrollTop=0;document.body.style.overflow="hidden";$("rdClose").focus();
   }
   function closeStory(){$("reader").hidden=true;document.body.style.overflow="";current=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
@@ -2011,6 +2013,13 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   $("rdClose").onclick=closeStory;
   $("reader").addEventListener("click",function(e){if(e.target===$("reader"))closeStory()});
   $("rdEdit").onclick=function(){var s=current;closeStory();openEditor(s)};
+  $("rdCopy").onclick=function(){var s=current;closeStory();openEditor(s,true)};
+  function newsFromHash(){
+    var m=/^#news\/([0-9a-fA-F-]{36})(\/edit)?$/.exec(location.hash);if(!m)return;
+    var s=stories.filter(function(x){return String(x.id)===m[1]})[0];if(!s)return;
+    history.replaceState(null,"","#news");if(m[2])openEditor(s);else openStory(s);
+  }
+  window.addEventListener("hashchange",function(){setTimeout(newsFromHash,0)});
   $("rdDel").onclick=function(){delConfirm(true)};
   $("rdDelNo").onclick=function(){delConfirm(false)};
   $("rdDelYes").onclick=function(){
@@ -2023,13 +2032,13 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   /* ---------- editor ---------- */
   function nmsg(t,k){var m=$("nMsg");m.textContent=t;m.className="form-msg"+(k?" "+k:"")}
   function setPreview(src){var p=$("nPreview");if(src){p.src=src;p.hidden=false;$("nRemovePhoto").hidden=false}else{p.removeAttribute("src");p.hidden=true;$("nRemovePhoto").hidden=true}}
-  function openEditor(s){
+  function openEditor(s,asCopy){
     if(window.AL&&!AL.demo&&!AL.session){AL.openSignIn("Sign in or create an account to post a story. Stories are reviewed by a league admin before they appear.");return}
-    editing=s||null;pendingBlob=null;dropPhoto=false;$("nPhoto").value="";
-    $("nFormTitle").textContent=s?"Edit story":"Write a story";$("nSave").textContent=s?"Save changes":"Post story";
+    editing=asCopy?null:(s||null);pendingBlob=null;dropPhoto=false;$("nPhoto").value="";
+    $("nFormTitle").textContent=asCopy?"Write a story from this example":s?"Edit story":"Write a story";$("nSave").textContent=s&&!asCopy?"Save changes":"Post story";
     $("nTitle").value=s?s.title||"":"";$("nCat").value=s&&s.cat?s.cat:"League news";$("nDate").value=s&&s.date?s.date:today();
     $("nSummary").value=s?s.summary||"":"";$("nBody").value=s?s.body||"":"";$("nAlt").value=s?s.photoAlt||"":"";$("nFeatured").checked=s?s.featured!==false:true;
-    setPreview(s&&s.photoId?mediaSrc(s.photoId):null);
+    setPreview(s&&s.photoId&&!asCopy?mediaSrc(s.photoId):null);if(asCopy){$("nAlt").value="";$("nDate").value=today()}
     $("nPhotoNote").textContent=assets?"Large photos are resized to 2,000 pixels before upload.":"Photo uploads aren't available in this view. You can still post the story without a photo.";
     $("nPhoto").disabled=!assets;nmsg("");
     $("newsDrawer").hidden=false;setTimeout(function(){$("nTitle").focus()},30);

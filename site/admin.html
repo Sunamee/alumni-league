@@ -73,7 +73,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="regs">Registrations</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review queue</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI runs</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview access</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Program logos</a></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -145,6 +145,16 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       <p class="msg" id="fmMsg" aria-live="polite"></p>
       <details><summary style="cursor:pointer;font-weight:700;font-size:14px">Show the list</summary><div id="fmWords" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div></details>
     </div>
+  </section>
+
+  <!-- STORIES -->
+  <section id="t-stories" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Stories</h2>
+      <p class="muted" style="margin:0">Every story posted on the site. Edit opens the story editor on the site; you can change the headline, category, date, summary, story, photo and whether it's in the home page slideshow. While no real stories exist, the site shows example stories; open one there and choose <b>Edit a copy</b> to start from it.</p>
+      <div class="acts"><a class="btn primary" href="../#news">Open League news</a><a class="btn" href="../#home">Open the home page slideshow</a></div>
+    </div>
+    <div id="stList" style="display:grid;gap:10px"></div>
   </section>
 
   <!-- REGISTRATIONS -->
@@ -258,8 +268,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview","import","ads","forum","regs"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs()}
+  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){show(b.getAttribute("data-tab"))}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -636,6 +646,30 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       });
     })();
   };
+
+  /* ---------- stories ---------- */
+  function loadStories(){
+    var box=$("stList");box.textContent="";box.appendChild(el("p","muted","Loading…"));
+    sb.from("news").select("id,title,category,published_on,featured,summary,photo_path,created_at").order("published_on",{ascending:false}).order("created_at",{ascending:false}).limit(500).then(function(r){
+      box.textContent="";
+      if(r.error){box.appendChild(el("p","msg err",r.error.message));return}
+      if(!(r.data||[]).length){box.appendChild(el("p","muted","No stories posted yet, so the site is showing example stories. Post one with + Story on the home page or League news, or open an example and choose Edit a copy."));return}
+      r.data.forEach(function(n){
+        var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,n.title));h.appendChild(el("span","chip",n.category||"League news"));if(n.featured)h.appendChild(el("span","chip","In slideshow"));h.appendChild(el("span","when",n.published_on||""));c.appendChild(h);
+        if(n.summary){var sm=el("p","muted",n.summary);sm.style.margin="6px 0 0";c.appendChild(sm)}
+        var acts=el("div","acts");acts.style.marginTop="10px";
+        var ed=el("a","btn small primary","Edit");ed.href="../#news/"+n.id+"/edit";acts.appendChild(ed);
+        var op=el("a","btn small","View");op.href="../#news/"+n.id;acts.appendChild(op);
+        var ft=el("button","btn small",n.featured?"Remove from slideshow":"Add to slideshow");ft.type="button";
+        ft.onclick=function(){ft.disabled=true;sb.from("news").update({featured:!n.featured}).eq("id",n.id).then(function(x){if(x.error){ft.disabled=false;msgBox(c,x.error.message);return}loadStories()})};acts.appendChild(ft);
+        var dl=el("button","btn small danger","Delete");dl.type="button";
+        dl.onclick=function(){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="Delete permanently?";return}dl.disabled=true;
+          sb.from("news").delete().eq("id",n.id).then(function(x){if(x.error){dl.disabled=false;msgBox(c,x.error.message);return}if(n.photo_path)sb.storage.from("media").remove([n.photo_path]).then(function(){},function(){});loadStories()})};
+        acts.appendChild(dl);c.appendChild(acts);box.appendChild(c);
+      });
+    });
+  }
+  function msgBox(c,t){var m=el("p","msg err",t);c.appendChild(m)}
 
   /* ---------- registrations ---------- */
   var regs=[];

@@ -1144,5 +1144,25 @@ swap_final(r'''      <label for="aPath">Path after high school<select id="aPath"
       <label for="aGender">Male/Female<select id="aGender"><option value="">Not set</option><option>Male</option><option>Female</option></select></label>''')
 swap_final(r'''collegeLevel:$("aLevel").value,proTeam:''', r'''collegeLevel:$("aLevel").value,gender:$("aGender").value,proTeam:''')
 
+# ---------- stories: edit a copy of an example, deep links to a story or its editor ----------
+swap_final(r'''        <button class="btn small" type="button" id="rdEdit">Edit story</button>''', r'''        <button class="btn small primary" type="button" id="rdCopy" hidden>Edit a copy</button>
+        <button class="btn small" type="button" id="rdEdit">Edit story</button>''')
+swap_final(r'''    $("rdTools").hidden=!(canEdit&&!s.ex);delConfirm(false);$("rdMsg").textContent="";''', r'''    $("rdTools").hidden=!canEdit;delConfirm(false);$("rdMsg").textContent="";
+    $("rdCopy").hidden=!s.ex;if(s.ex){$("rdEdit").hidden=true;$("rdDel").hidden=true;$("rdMsg").textContent="This is an example story. Edit a copy to post your own version; the examples disappear once your first real story is posted."}''')
+swap_final(r'''  $("rdEdit").onclick=function(){var s=current;closeStory();openEditor(s)};''', r'''  $("rdEdit").onclick=function(){var s=current;closeStory();openEditor(s)};
+  $("rdCopy").onclick=function(){var s=current;closeStory();openEditor(s,true)};
+  function newsFromHash(){
+    var m=/^#news\/([0-9a-fA-F-]{36})(\/edit)?$/.exec(location.hash);if(!m)return;
+    var s=stories.filter(function(x){return String(x.id)===m[1]})[0];if(!s)return;
+    history.replaceState(null,"","#news");if(m[2])openEditor(s);else openStory(s);
+  }
+  window.addEventListener("hashchange",function(){setTimeout(newsFromHash,0)});''')
+swap_final(r'''  function openEditor(s){''', r'''  function openEditor(s,asCopy){''')
+swap_final(r'''    editing=s||null;pendingBlob=null;dropPhoto=false;$("nPhoto").value="";
+    $("nFormTitle").textContent=s?"Edit story":"Write a story";$("nSave").textContent=s?"Save changes":"Post story";''', r'''    editing=asCopy?null:(s||null);pendingBlob=null;dropPhoto=false;$("nPhoto").value="";
+    $("nFormTitle").textContent=asCopy?"Write a story from this example":s?"Edit story":"Write a story";$("nSave").textContent=s&&!asCopy?"Save changes":"Post story";''')
+swap_final(r'''    setPreview(s&&s.photoId?mediaSrc(s.photoId):null);''', r'''    setPreview(s&&s.photoId&&!asCopy?mediaSrc(s.photoId):null);if(asCopy){$("nAlt").value="";$("nDate").value=today()}''')
+swap_final(r'''  function renderHeads(){''', r'''  function renderHeads(){setTimeout(newsFromHash,0);''')
+
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))
