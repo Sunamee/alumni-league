@@ -96,7 +96,7 @@
     list.forEach(function(s){
       var a=el("a","sd-card");a.href="#school/"+encodeURIComponent(s.slug);
       var cr=el("span","sd-crest",initials(s.name));cr.style.background=s.c?s.c[0]:hue(s.name);cr.setAttribute("aria-hidden","true");if(window.ALLogos)ALLogos.applyKey(cr,"school",s.slug);a.appendChild(cr);
-      var t=el("span","sd-t");t.appendChild(el("b",null,s.name));t.appendChild(el("small",null,[s.city?s.city+", AZ":"",s.conference,s.mascot].filter(Boolean).join(" · ")));a.appendChild(t);
+      var t=el("span","sd-t");t.appendChild(el("b",null,(window.ALShort?ALShort(s.name):s.name)));t.appendChild(el("small",null,[s.city?s.city+", AZ":"",s.conference,s.mascot].filter(Boolean).join(" · ")));a.appendChild(t);
       var n=atSchool(s,L).length;a.appendChild(el("span","sd-n",n?(n===1?"1 alum":n+" alumni"):""));
       box.appendChild(a);
     });
@@ -216,7 +216,7 @@
       else{var ini=el("span","spp-in",String(a.name||"?").split(/\s+/).map(function(w){return w[0]||""}).slice(0,2).join("").toUpperCase());ini.setAttribute("aria-hidden","true");c.appendChild(ini)}
       if(aS(a)){var t0=el("span","spp-as","All-State");c.appendChild(t0)}
       var t=el("span","spp-t");t.appendChild(el("b",null,a.name));
-      t.appendChild(el("small",null,[a.gradYear?"Class of "+a.gradYear:"",a.college||(a.proTeam?"Pro":"")].filter(Boolean).join(" \u00b7 ")));c.appendChild(t);
+      t.appendChild(el("small",null,[a.gradYear?"Class of "+a.gradYear:"",(window.ALShort?ALShort(a.college):a.college)||(a.proTeam?"Pro":"")].filter(Boolean).join(" \u00b7 ")));c.appendChild(t);
       c.setAttribute("aria-label",a.name+(a.gradYear?", class of "+a.gradYear:"")+(a.college?", "+a.college:"")+". Open profile.");
       box.appendChild(c);
     });

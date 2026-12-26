@@ -71,7 +71,7 @@
     var chip=el("div","ap-org"),h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
     var mark=el("span","clogo ap-org-mark",initials(shown).slice(0,3));mark.style.background=ORG_COLORS[h%ORG_COLORS.length];mark.setAttribute("aria-hidden","true");
     if(inf&&inf.src&&L.fill)L.fill(mark,inf.src);
-    var t=el("div","ap-org-t");t.appendChild(el("b",null,shown));var pl=inf&&inf.place;if(pl||sub)t.appendChild(el("small",null,pl||sub));
+    var t=el("div","ap-org-t");t.appendChild(el("b",null,(window.ALShort?ALShort(shown):shown)));var pl=inf&&inf.place;if(pl||sub)t.appendChild(el("small",null,pl||sub));
     chip.appendChild(mark);chip.appendChild(t);return chip;
   }
   function orgRow(a){
@@ -86,7 +86,7 @@
     $("apEyebrow").textContent=[a.sport,a.position].filter(Boolean).join(" \u00b7 ");
     $("apName").textContent=a.name;
     var m=$("apMeta");m.textContent="";
-    if(a.school){var s=a.school_slug?el("a",null,a.school):el("b",null,a.school);if(a.school_slug)s.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);m.appendChild(s)}
+    if(a.school){var s=a.school_slug?el("a",null,(window.ALShort?ALShort(a.school):a.school)):el("b",null,(window.ALShort?ALShort(a.school):a.school));if(a.school_slug)s.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);m.appendChild(s)}
     if(a.city)m.appendChild(el("span",null,a.city+", AZ"));
     if(a.gradYear)m.appendChild(el("span",null,"Class of "+a.gradYear));
     var c=$("apCollege");c.textContent="";var orgs=orgRow(a);if(orgs)c.appendChild(orgs);else if(D)c.appendChild(D.collegeCell(a));

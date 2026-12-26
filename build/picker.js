@@ -70,7 +70,7 @@
       var hits=(q?L.map(function(p){return [score(p,q),p]}).filter(function(x){return x[0]>=0}).sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]}):L.slice().sort(function(a,b){return (b.athlete_count||0)-(a.athlete_count||0)})).slice(0,8);
       hits.forEach(function(p,i){
         var li=el("li","pk-opt");li.id=id+"-"+i;li.setAttribute("role","option");li.setAttribute("aria-selected","false");
-        li.appendChild(badge(p,p.name));var t=el("span","pk-t");t.appendChild(el("b",null,p.label||p.name));
+        li.appendChild(badge(p,p.name));var t=el("span","pk-t");t.appendChild(el("b",null,(window.ALShort?ALShort(p.label||p.name):p.label||p.name)));
         var sub=[kind==="school"?(p.city?p.city+", AZ":""):p.label&&p.label!==p.name?p.name:"",p.level,p.athlete_count?(p.athlete_count===1?"1 alum":p.athlete_count+" alumni"):""].filter(Boolean).join(" · ");
         if(sub)t.appendChild(el("small",null,sub));li.appendChild(t);
         li.addEventListener("mousedown",function(e){e.preventDefault();choose(p)});box.appendChild(li);items.push(p);

@@ -1432,7 +1432,7 @@ swap_final(r'''  var awType="All-State";
         w.appendChild(tg);w.appendChild(more);
       }
       li.appendChild(w);
-      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));li.appendChild(proCell(r.a));ul.appendChild(li);
+      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a,true));li.appendChild(proCell(r.a));ul.appendChild(li);
     });
   }
   ["awfSport","awfType","awfYear"].forEach(function(id){$(id).addEventListener("change",function(){awShow=50;renderAwards()})});
@@ -1479,6 +1479,26 @@ head=head.replace('/* program logos */', '''/* awards: one row per player, all h
 .aw-list>li{align-items:start!important}
 .aw-list>li>.aw-yr,.aw-list>li>.prog-cell{margin-top:4px}
 /* program logos */''',1)
+
+# ---------- short display names + one pro logo on Awards ----------
+head=head.replace('</head>', '''<script>/* display names: "High School" -> "HS", "University" -> "Univ." (stored names stay full) */window.ALShort=function(n){return n==null?n:String(n).replace(/\\bHigh School\\b/g,"HS").replace(/\\bUniversity\\b/g,"Univ.")};</script>
+</head>''',1)
+swap_final(r'''var t=el("div","pc-t");t.appendChild(el("b",null,a.school||"\u2014"));''', r'''var t=el("div","pc-t");t.appendChild(el("b",null,ALShort(a.school)||"\u2014"));''')
+swap_final(r'''t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,(window.ALLogos''', r'''t.appendChild(el("b",null,ALShort(a.college)));t.appendChild(el("small",null,(window.ALLogos''')
+swap_final(r'''t.appendChild(el("small",null,[a.sport,a.school,"Class of "''', r'''t.appendChild(el("small",null,[a.sport,ALShort(a.school),"Class of "''')
+swap_final(r'''  function collegeCell(a){
+    var wrap=el("div","college prog-cell");''', r'''  function collegeCell(a,noPro){
+    var wrap=el("div","college prog-cell");''')
+swap_final(r'''    var pro=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;
+    if(!pro){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
+    wrap.appendChild(logo);wrap.appendChild(t);wrap.appendChild(pro);return wrap;''', r'''    if(noPro){wrap.appendChild(logo);wrap.appendChild(t);return wrap}
+    var pro=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;
+    if(!pro){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
+    wrap.appendChild(logo);wrap.appendChild(t);wrap.appendChild(pro);return wrap;''')
+swap_final(r'''t.appendChild(el("b",null,a.path==="Pro"?"Professional":a.path==="Coaching"?"Coaching":"\u2014"));t.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));''', r'''t.appendChild(el("b",null,noPro?"\u2014":a.path==="Pro"?"Professional":a.path==="Coaching"?"Coaching":"\u2014"));t.appendChild(el("small",null,noPro?"No college":a.proTeam||a.collegeLevel||""));''')
+
+# ---------- short names in the College filter menu ----------
+swap_final(r'''.map(function(c){return [c,c+" ("+cs[c]+")"]}));''', r'''.map(function(c){return [c,ALShort(c)+" ("+cs[c]+")"]}));''')
 
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re

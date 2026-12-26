@@ -24,7 +24,7 @@
   function sportsList(){var D0=D(),L=D0?D0.athletes():[],n={};L.forEach(function(a){if(a.sport)n[a.sport]=(n[a.sport]||0)+1});return Object.keys(n).sort(function(a,b){return n[b]-n[a]})}
   function pool(){var D0=D(),c=cats(state.sport).filter(function(x){return x[0]===state.cat})[0];var codes=c?c[1]:null;return (D0?D0.athletes():[]).filter(function(a){return a.sport===state.sport&&fits(a,codes)})}
   function byId(id){var D0=D();return (D0?D0.athletes():[]).filter(function(a){return a.id===id})[0]}
-  function sub(a){return [a.position,a.school,a.gradYear?"Class of "+a.gradYear:""].filter(Boolean).join(" · ")}
+  function sub(a){return [a.position,(window.ALShort?ALShort(a.school):a.school),a.gradYear?"Class of "+a.gradYear:""].filter(Boolean).join(" · ")}
   function logoBox(kind,name){var b=el("span","clogo rk-logo",String(name||"?").replace(/\b(high|school|university|college|of|the)\b/gi," ").trim().split(/\s+/).map(function(w){return w[0]||""}).slice(0,3).join("").toUpperCase());b.setAttribute("aria-hidden","true");if(name&&window.ALLogos)ALLogos.apply(b,kind,name);return b}
 
   /* ---------- picker row: sport and category ---------- */

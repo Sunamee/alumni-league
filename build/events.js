@@ -57,7 +57,7 @@
     if(!box)return;box.textContent="";
     var m=el("div","mono",abbr(s));box.appendChild(m);
     if(window.ALLogos)try{ALLogos.apply(m,"school",s.name)}catch(_){}
-    box.appendChild(el("h2",null,s.name));
+    box.appendChild(el("h2",null,(window.ALShort?ALShort(s.name):s.name)));
     box.appendChild(el("span",null,[s.city,home?"Home":"Away"].filter(Boolean).join(" · ")));
   }
   function show(i){
