@@ -92,6 +92,11 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 
   <!-- QUEUE -->
   <section id="t-queue" hidden style="display:grid;gap:14px">
+    <div class="card" id="ptReview" hidden>
+      <h2 style="font-size:22px;text-transform:uppercase">Photo tags waiting for review</h2>
+      <p class="muted" style="margin:0">Signed-in visitors tagged these players in team photos. The marker shows where they clicked. Approve to show the tag on the photo and on the player's profile.</p>
+      <div id="ptList" style="display:grid;gap:12px;margin-top:12px"></div>
+    </div>
     <div class="stats" id="qStats"></div>
     <div class="bar">
       <label for="fKind">Type<select id="fKind"><option value="">All types</option><option value="school">Schools</option><option value="athlete">Athletes</option><option value="award">Awards</option><option value="team_photo">Team photos</option><option value="athlete_photo">Athlete photos</option><option value="news">News</option><option value="correction">Corrections</option><option value="removal">Removal requests</option></select></label>
@@ -314,7 +319,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 
   /* ---------- tabs ---------- */
   function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
-    if(t==="queue")loadQueue(true);if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames()}
+    if(t==="queue"){loadQueue(true);loadPhotoTags()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){var t=b.getAttribute("data-tab");show(t);try{history.replaceState(null,"","#"+t)}catch(_){}}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -333,6 +338,29 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
         var b=el("button","btn ok small","Approve all "+runs[id]+" schools");b.type="button";
         b.onclick=function(){b.disabled=true;sb.rpc("approve_run",{p_run:id,p_kind:"school"}).then(function(x){if(x.error){msg("qMsg",x.error.message,"err");b.disabled=false;return}msg("qMsg","Approved "+x.data.approved+" schools"+(x.data.failed?", "+x.data.failed+" couldn't be applied":"")+".","ok");loadSchools();loadQueue(true)})};
         h.appendChild(b);c.appendChild(h);bulk.appendChild(c);
+      });
+    });
+  }
+  /* ---------- photo tags waiting for review ---------- */
+  function loadPhotoTags(){
+    var box=$("ptList");
+    sb.from("photo_tag_requests").select("id,x,y,created_at,requested_by,athletes(id,name,grad_year),team_photos(image_path,season_year)").order("created_at").limit(100).then(function(r){
+      box.textContent="";var L=(r&&r.data)||[];$("ptReview").hidden=!L.length;
+      L.forEach(function(q){
+        var c=el("div");c.style.cssText="display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px";
+        var fr=el("div");fr.style.cssText="position:relative;line-height:0";
+        var im=el("img");im.alt="";im.loading="lazy";im.style.cssText="width:100%;border-radius:8px;display:block";
+        if(q.team_photos&&q.team_photos.image_path)im.src=sb.storage.from("media").getPublicUrl(q.team_photos.image_path).data.publicUrl;fr.appendChild(im);
+        var dot=el("span");dot.style.cssText="position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #FFFFFF;background:#E0312B;box-shadow:0 0 0 2px rgba(0,0,0,.4);left:"+(q.x*100)+"%;top:"+(q.y*100)+"%";fr.appendChild(dot);
+        c.appendChild(fr);
+        var t=el("div");var nm=q.athletes?q.athletes.name:"(removed athlete)";
+        t.appendChild(el("b",null,nm));t.appendChild(el("p","muted",(q.team_photos?q.team_photos.season_year+" team photo":"Team photo")+" \u00b7 tagged "+new Date(q.created_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})));
+        var acts=el("div","acts");
+        var ok=el("button","btn small primary","Approve");ok.type="button";var no=el("button","btn small","Reject");no.type="button";
+        function act(yes){ok.disabled=no.disabled=true;sb.rpc("photo_tag_review",{p_request:q.id,p_approve:yes}).then(function(x){if(x.error){ok.disabled=no.disabled=false;t.appendChild(el("p","msg err",x.error.message));return}loadPhotoTags()})}
+        ok.onclick=function(){act(true)};no.onclick=function(){act(false)};acts.appendChild(ok);acts.appendChild(no);
+        if(q.athletes){var v=el("a","btn small","Player profile");v.href="index.html#athlete/"+q.athletes.id;v.target="_blank";v.rel="noopener";acts.appendChild(v)}
+        t.appendChild(acts);c.appendChild(t);box.appendChild(c);
       });
     });
   }

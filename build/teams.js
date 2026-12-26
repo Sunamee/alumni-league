@@ -156,6 +156,10 @@
       if(p.credit)t.appendChild(el("small",null,"Photo: "+p.credit));
       if(p.athletes&&p.athletes.length){var tg=el("small","th-tags");tg.appendChild(document.createTextNode("In this photo: "));
         p.athletes.forEach(function(x,k){if(k)tg.appendChild(document.createTextNode(", "));var l=el("a",null,x.name);l.href="#athlete/"+encodeURIComponent(x.id);tg.appendChild(l)});t.appendChild(tg)}
+      if(!p.ex&&window.ALTag){var tb=el("button","th-tagview");tb.type="button";var nPlaced=(p.athletes||[]).filter(function(x){return x.x!=null}).length;
+        tb.textContent=nPlaced?"See who's in this photo ("+nPlaced+")":"Tag players in this photo";
+        tb.onclick=function(){stop();cur.paused=true;setPlay();ALTag.open(p,{title:p.season_year+" "+team,returnFocus:tb,onChange:function(){cur.wantYear=p.season_year;cur.slug=null;render()}})};t.appendChild(tb);
+        im.style.cursor="zoom-in";im.onclick=function(){tb.click()}}
       cap.appendChild(t);f.appendChild(cap);stage.appendChild(f);
       var y=el("button","th-y"+(i===cur.idx?" on":""),String(p.season_year));y.type="button";y.setAttribute("aria-label","Show the "+p.season_year+" team");if(i===cur.idx)y.setAttribute("aria-current","true");
       y.onclick=function(){go(i,slides);cur.paused=true;setPlay()};years.appendChild(y);

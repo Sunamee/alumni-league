@@ -101,7 +101,7 @@
     var ph=$("apPhoto");ph.textContent="";
     var first=photosOnly()[0],main=first&&AL.mediaUrl(first.image_path)||(a.photoPath&&AL.mediaUrl(a.photoPath));
     if(main){var im=el("img");im.src=main;im.alt=a.name;ph.appendChild(im);ph.onclick=function(){if(first)openBox(cur.photos.indexOf(first))};ph.classList.add("has")}
-    else{ph.appendChild(el("span",null,initials(a.name)));ph.onclick=null;ph.classList.remove("has")}
+    else{ph.appendChild(el("span",null,initials(a.name)));ph.onclick=null;ph.classList.remove("has");ph.classList.remove("from-team");ph.removeAttribute("role");ph.removeAttribute("tabindex");ph.setAttribute("aria-hidden","true");setTimeout(paintCrops,0)}
     var bio=$("apBio");bio.textContent="";
     if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){par=par.trim();if(par)bio.appendChild(clampPara("p",par))});
     else bio.appendChild(el("p","muted",real(a)?"No bio yet.":"Bios appear here once athletes are added to the database."));
@@ -146,7 +146,35 @@
     });
   }
 
+  /* ---------- the player cut out of tagged team photos ---------- */
+  function spotted(a){
+    return (cur.teams||[]).map(function(t){var me=(t.athletes||[]).filter(function(x){return String(x.id)===String(a.id)&&x.x!=null&&x.y!=null})[0];return me?{t:t,x:me.x,y:me.y}:null})
+      .filter(Boolean).sort(function(m,n){return n.t.season_year-m.t.season_year});
+  }
+  function cropEl(src,x,y,size,zoom){
+    var c=el("span","ap-crop");c.style.width=c.style.height=size+"px";var im=el("img");im.alt="";im.decoding="async";im.draggable=false;
+    im.onload=function(){var W=size*zoom,H=W*im.naturalHeight/Math.max(1,im.naturalWidth);
+      im.style.width=W+"px";im.style.height=H+"px";
+      im.style.left=Math.min(0,Math.max(size-W,size/2-x*W))+"px";im.style.top=Math.min(0,Math.max(size-H,size/2-y*H))+"px";im.style.opacity=1};
+    im.src=src;c.appendChild(im);return c;
+  }
+  function openSpot(s,a,from){if(window.ALTag)ALTag.open(s.t,{highlight:a.id,title:s.t.season_year+" "+(a.school||"")+" "+(s.t.sport||""),link:"#school/"+encodeURIComponent(s.t.school_slug)+"/"+s.t.sport_slug+"/"+s.t.season_year,returnFocus:from,onChange:function(){paintTeams()}})}
+  function paintCrops(){
+    var a=cur.a,box=$("apCrops");if(!box||!a)return;box.textContent="";
+    var L=real(a)?spotted(a):[];box.hidden=!L.length;
+    if(L.length){
+      box.appendChild(el("span","ap-crops-h","Seen in team photos"));var row=el("div","ap-crops-row");
+      L.slice(0,6).forEach(function(s){var b=el("button","ap-crop-btn");b.type="button";b.appendChild(cropEl(AL.mediaUrl(s.t.image_path),s.x,s.y,84,6));
+        b.appendChild(el("small",null,s.t.season_year+" team"));b.setAttribute("aria-label","Open the "+s.t.season_year+" team photo with "+a.name+" highlighted");b.onclick=function(){openSpot(s,a,b)};row.appendChild(b)});
+      box.appendChild(row);
+    }
+    var ph=$("apPhoto");
+    if(ph&&!ph.querySelector("img")&&L.length){var s=L[0];ph.textContent="";ph.classList.add("has","from-team");
+      var size=Math.round(ph.getBoundingClientRect().width)||180;ph.appendChild(cropEl(AL.mediaUrl(s.t.image_path),s.x,s.y,size,5));
+      var tg=el("span","ap-photo-tag","From "+s.t.season_year+" team photo");ph.appendChild(tg);ph.onclick=function(){openSpot(s,a,ph)};ph.setAttribute("aria-hidden","false");ph.setAttribute("role","button");ph.tabIndex=0;ph.setAttribute("aria-label","Open the "+s.t.season_year+" team photo with "+a.name+" highlighted")}
+  }
   function paintTeams(){
+    paintCrops();
     var box=$("apTeams");box.textContent="";var a=cur.a;if(!a)return;
     $("apTeamsNote").textContent=a.school&&a.gradYear?"Team photos from "+a.school+" "+(a.sport||"")+" during "+(a.gradYear-3)+"\u2013"+a.gradYear+", and any photo this athlete is tagged in.":"";
     if(!real(a)){box.appendChild(el("p","muted","Team photos appear here once schools add them."));return}
@@ -156,6 +184,9 @@
       var c=el("a","ap-team");c.href="#school/"+encodeURIComponent(t.school_slug)+"/"+t.sport_slug+"/"+t.season_year;
       var im=el("img");im.loading="lazy";im.src=AL.mediaUrl(t.image_path);im.alt=(t.caption||t.sport+" team, "+t.season_year+" season");c.appendChild(im);
       var cap=el("span","ap-team-cap");cap.appendChild(el("b","num",String(t.season_year)));cap.appendChild(el("span",null,t.tagged?"In this photo":"Team photo"));c.appendChild(cap);
+      if(window.ALTag)c.onclick=function(e){e.preventDefault();ALTag.open(t,{highlight:a.id,title:t.season_year+" "+(a.school||"")+" "+(t.sport||""),link:c.href,returnFocus:c,
+        onChange:function(p){t.tagged=(p.athletes||[]).some(function(x){return String(x.id)===String(a.id)});paintTeams()}})};
+      c.setAttribute("aria-label",t.season_year+" team photo"+(t.tagged?", "+a.name+" is in this photo":"")+". Opens the photo with player tags.");
       box.appendChild(c);
     });
   }

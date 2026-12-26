@@ -777,8 +777,9 @@ sportsmenu = open(teams_js.replace("teams.js", "sportsmenu.js"), encoding="utf-8
 register = open(teams_js.replace("teams.js", "register.js"), encoding="utf-8").read()
 picker = open(teams_js.replace("teams.js", "picker.js"), encoding="utf-8").read()
 rank = open(teams_js.replace("teams.js", "rank.js"), encoding="utf-8").read()
+phototag = open(teams_js.replace("teams.js", "phototag.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n" + s[last:]
 
 # ---------- aligned program cells (high school, college, pro) ----------
 def swap_final(a, b):
@@ -1283,6 +1284,76 @@ head=head.replace('/* program logos */', '''/* profile: 2x2 grid (About | About 
 .ap-quad>.sec:first-child:has(+ #apRecord[hidden]){grid-column:1/-1}
 .ap-quad .ap-gallery,.ap-quad .ap-teams{min-width:0}
 @media (max-width:900px){.ap-quad{grid-template-columns:minmax(0,1fr)}}
+/* program logos */''',1)
+
+# ---------- team photo viewer styles ----------
+head=head.replace('/* program logos */', '''/* team photo viewer with player tags */
+html.pt-lock{overflow:hidden}
+.pt-box{position:fixed;inset:0;z-index:2147483000;background:#0B1019;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#FFFFFF}
+.pt-box[hidden]{display:none}
+.pt-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px}
+.pt-title{font-size:16px;margin-right:auto}
+.pt-acts{display:flex;gap:8px;flex-wrap:wrap}
+.pt-acts .btn:not(.primary){background:rgba(255,255,255,.1);color:#FFFFFF;border-color:rgba(255,255,255,.3)}
+.pt-stage{display:grid;place-items:center;padding:6px 14px;min-height:0;overflow:auto}
+.pt-frame{position:relative;display:inline-block;line-height:0;max-width:100%}
+.pt-frame img{display:block;max-width:min(1400px,100%);max-height:calc(100vh - 210px);width:auto;height:auto;border-radius:10px;user-select:none}
+.pt-frame.tagging img{cursor:crosshair;outline:3px dashed rgba(255,208,138,.9);outline-offset:3px}
+.pt-spot{position:absolute;inset:0;border-radius:10px;pointer-events:none;background:radial-gradient(circle at var(--sx) var(--sy),transparent 0,transparent 7%,rgba(0,0,0,.62) 13%)}
+.pt-dots{position:absolute;inset:0;pointer-events:none}
+.pt-dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #FFFFFF;background:rgba(224,49,43,.85);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.4);cursor:pointer;pointer-events:auto;padding:0;line-height:1}
+.pt-dot:focus-visible{outline:3px solid #FFD08A;outline-offset:3px}
+.pt-lab{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:700 12.5px/1.2 var(--f-body,system-ui);color:#FFFFFF;background:rgba(10,19,34,.88);padding:4px 8px;border-radius:6px;opacity:0;transition:opacity .15s;pointer-events:none}
+.pt-dot:hover .pt-lab,.pt-dot:focus-visible .pt-lab,.pt-dot.pt-hl .pt-lab,.pt-dot.pt-open .pt-lab,.pt-frame.tagging .pt-lab{opacity:1}
+.pt-dot.pt-hl{width:64px;height:64px;margin:-32px 0 0 -32px;background:transparent;border:4px solid #FFD08A;box-shadow:0 0 0 3px rgba(0,0,0,.4),0 0 24px rgba(255,208,138,.7)}
+.pt-dot.pt-hl .pt-lab{background:#FFD08A;color:#0A1322;font-size:14px}
+.pt-dot.pt-wait{background:rgba(255,255,255,.25);border-style:dashed;cursor:default}
+.pt-dot.pt-new{background:#FFD08A;pointer-events:none}
+.pt-card,.pt-pick{position:absolute;z-index:3;transform:translate(18px,-50%);width:min(290px,78vw);background:#FFFFFF;color:#0A1322;border-radius:12px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);line-height:1.35;display:grid;gap:6px}
+.pt-card.pt-left,.pt-pick.pt-left{transform:translate(calc(-100% - 18px),-50%)}
+.pt-card[hidden],.pt-pick[hidden]{display:none}
+.pt-card b{font-size:16px}
+.pt-card small{color:#5B6472;font-size:12.5px}
+.pt-card-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pt-pick label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.pt-pick input{font:inherit;font-weight:400;font-size:15px;padding:9px 11px;border:1px solid #CBD2DC;border-radius:8px;width:100%;box-sizing:border-box}
+.pt-res{display:grid;gap:2px;max-height:230px;overflow:auto}
+.pt-opt{all:unset;box-sizing:border-box;display:grid;gap:1px;padding:7px 9px;border-radius:8px;cursor:pointer}
+.pt-opt:hover,.pt-opt:focus-visible{background:#F1F3F6;outline:none}
+.pt-opt b{font-size:14px}.pt-opt small{font-size:12px;color:#5B6472}
+.pt-none{margin:4px 0;font-size:13px;color:#5B6472}
+.pt-foot{padding:8px 18px 16px;display:grid;gap:8px;justify-items:center;text-align:center}
+.pt-hint{margin:0;font-size:13.5px;color:#C9CED6}
+.pt-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.pt-in{font-size:12.5px;color:#C9CED6;margin-right:4px}
+.pt-chip{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#FFFFFF}
+.pt-chip:hover,.pt-chip:focus-visible{background:rgba(255,255,255,.24)}
+.pt-chip.on{background:#FFD08A;color:#0A1322}
+.pt-msg{margin:0;font-size:13.5px;min-height:1em}
+.pt-msg.ok{color:#9BE3B5}.pt-msg.err{color:#FFB4AE}
+.pt-msg .btn{margin-left:6px}
+.th-tagview{all:unset;cursor:pointer;display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);color:#FFFFFF;border:1px solid rgba(255,255,255,.45)}
+.th-tagview:hover,.th-tagview:focus-visible{background:rgba(255,255,255,.3)}
+.ap-team{cursor:zoom-in}
+@media (max-width:640px){.pt-card,.pt-pick{transform:none!important;left:8px!important;right:8px;width:auto;top:auto!important;bottom:8px;position:absolute}.pt-frame img{max-height:calc(100vh - 260px)}}
+/* program logos */''',1)
+
+# ---------- profile: player crops from tagged team photos ----------
+swap_final(r'''<div class="ap-bio" id="apBio"></div>''', r'''<div class="ap-crops" id="apCrops" hidden></div>
+    <div class="ap-bio" id="apBio"></div>''')
+head=head.replace('/* program logos */', '''/* profile: the player cut out of tagged team photos */
+.ap-crops{margin:0 0 18px}
+.ap-crops[hidden]{display:none}
+.ap-crops-h{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ap-crops-row{display:flex;flex-wrap:wrap;gap:12px}
+.ap-crop-btn{all:unset;cursor:zoom-in;display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.ap-crop-btn:focus-visible .ap-crop{outline:3px solid var(--copper);outline-offset:2px}
+.ap-crop{position:relative;display:block;overflow:hidden;border-radius:50%;background:var(--surface);box-shadow:0 0 0 3px #FFD08A,0 4px 12px rgba(10,19,34,.18)}
+.ap-crop img{position:absolute;max-width:none;opacity:0;transition:opacity .2s}
+.ap-crop-btn:hover .ap-crop{box-shadow:0 0 0 3px var(--copper),0 6px 16px rgba(10,19,34,.25)}
+.ap-photo.from-team{position:relative;cursor:zoom-in;overflow:hidden}
+.ap-photo.from-team .ap-crop{border-radius:inherit;box-shadow:none;width:100%!important;height:100%!important}
+.ap-photo-tag{position:absolute;left:8px;right:8px;bottom:8px;font-size:11px;font-weight:700;text-align:center;color:#FFFFFF;background:rgba(10,19,34,.72);padding:4px 6px;border-radius:6px;line-height:1.2}
 /* program logos */''',1)
 
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------

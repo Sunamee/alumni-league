@@ -166,3 +166,7 @@ With `config.js` left blank, the site runs on clearly labeled example athletes, 
 ## Rivalry games
 
 Run `supabase/rivalry.sql` once (already applied to the live project). Add games on admin.html → Rivalry games: name, sport, date, start time, doors, venue, and home and away teams. Upcoming games appear in the Rivalry Games page's matchup banner (left/right arrows, swipe or keyboard arrows), in its Upcoming rivalry games grid (next 10, 5 across) and in the home page's Upcoming Events (next 3). Played games drop off the next day. With no upcoming games, labeled example games are shown. Ticket reservations and the fundraising meter still belong to the Copper Cup game.
+
+## Team photo tags
+
+Run `supabase/phototags.sql` once (already applied to the live project). Anyone signed in can open a team photo (school page or a player profile), choose Tag a player, click on the player and pick their name. Admin tags show immediately; other tags wait in admin.html → Review → Photo tags waiting for review. Tagged players get a marker that opens their profile and social links, a spotlight when the photo is opened from their profile, and close-ups ("Seen in team photos") in their About section; with no main photo, the newest close-up becomes their profile picture.

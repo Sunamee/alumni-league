@@ -887,6 +887,68 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
 .ap-quad>.sec:first-child:has(+ #apRecord[hidden]){grid-column:1/-1}
 .ap-quad .ap-gallery,.ap-quad .ap-teams{min-width:0}
 @media (max-width:900px){.ap-quad{grid-template-columns:minmax(0,1fr)}}
+/* team photo viewer with player tags */
+html.pt-lock{overflow:hidden}
+.pt-box{position:fixed;inset:0;z-index:2147483000;background:#0B1019;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#FFFFFF}
+.pt-box[hidden]{display:none}
+.pt-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px}
+.pt-title{font-size:16px;margin-right:auto}
+.pt-acts{display:flex;gap:8px;flex-wrap:wrap}
+.pt-acts .btn:not(.primary){background:rgba(255,255,255,.1);color:#FFFFFF;border-color:rgba(255,255,255,.3)}
+.pt-stage{display:grid;place-items:center;padding:6px 14px;min-height:0;overflow:auto}
+.pt-frame{position:relative;display:inline-block;line-height:0;max-width:100%}
+.pt-frame img{display:block;max-width:min(1400px,100%);max-height:calc(100vh - 210px);width:auto;height:auto;border-radius:10px;user-select:none}
+.pt-frame.tagging img{cursor:crosshair;outline:3px dashed rgba(255,208,138,.9);outline-offset:3px}
+.pt-spot{position:absolute;inset:0;border-radius:10px;pointer-events:none;background:radial-gradient(circle at var(--sx) var(--sy),transparent 0,transparent 7%,rgba(0,0,0,.62) 13%)}
+.pt-dots{position:absolute;inset:0;pointer-events:none}
+.pt-dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #FFFFFF;background:rgba(224,49,43,.85);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.4);cursor:pointer;pointer-events:auto;padding:0;line-height:1}
+.pt-dot:focus-visible{outline:3px solid #FFD08A;outline-offset:3px}
+.pt-lab{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:700 12.5px/1.2 var(--f-body,system-ui);color:#FFFFFF;background:rgba(10,19,34,.88);padding:4px 8px;border-radius:6px;opacity:0;transition:opacity .15s;pointer-events:none}
+.pt-dot:hover .pt-lab,.pt-dot:focus-visible .pt-lab,.pt-dot.pt-hl .pt-lab,.pt-dot.pt-open .pt-lab,.pt-frame.tagging .pt-lab{opacity:1}
+.pt-dot.pt-hl{width:64px;height:64px;margin:-32px 0 0 -32px;background:transparent;border:4px solid #FFD08A;box-shadow:0 0 0 3px rgba(0,0,0,.4),0 0 24px rgba(255,208,138,.7)}
+.pt-dot.pt-hl .pt-lab{background:#FFD08A;color:#0A1322;font-size:14px}
+.pt-dot.pt-wait{background:rgba(255,255,255,.25);border-style:dashed;cursor:default}
+.pt-dot.pt-new{background:#FFD08A;pointer-events:none}
+.pt-card,.pt-pick{position:absolute;z-index:3;transform:translate(18px,-50%);width:min(290px,78vw);background:#FFFFFF;color:#0A1322;border-radius:12px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.45);line-height:1.35;display:grid;gap:6px}
+.pt-card.pt-left,.pt-pick.pt-left{transform:translate(calc(-100% - 18px),-50%)}
+.pt-card[hidden],.pt-pick[hidden]{display:none}
+.pt-card b{font-size:16px}
+.pt-card small{color:#5B6472;font-size:12.5px}
+.pt-card-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pt-pick label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.pt-pick input{font:inherit;font-weight:400;font-size:15px;padding:9px 11px;border:1px solid #CBD2DC;border-radius:8px;width:100%;box-sizing:border-box}
+.pt-res{display:grid;gap:2px;max-height:230px;overflow:auto}
+.pt-opt{all:unset;box-sizing:border-box;display:grid;gap:1px;padding:7px 9px;border-radius:8px;cursor:pointer}
+.pt-opt:hover,.pt-opt:focus-visible{background:#F1F3F6;outline:none}
+.pt-opt b{font-size:14px}.pt-opt small{font-size:12px;color:#5B6472}
+.pt-none{margin:4px 0;font-size:13px;color:#5B6472}
+.pt-foot{padding:8px 18px 16px;display:grid;gap:8px;justify-items:center;text-align:center}
+.pt-hint{margin:0;font-size:13.5px;color:#C9CED6}
+.pt-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.pt-in{font-size:12.5px;color:#C9CED6;margin-right:4px}
+.pt-chip{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#FFFFFF}
+.pt-chip:hover,.pt-chip:focus-visible{background:rgba(255,255,255,.24)}
+.pt-chip.on{background:#FFD08A;color:#0A1322}
+.pt-msg{margin:0;font-size:13.5px;min-height:1em}
+.pt-msg.ok{color:#9BE3B5}.pt-msg.err{color:#FFB4AE}
+.pt-msg .btn{margin-left:6px}
+.th-tagview{all:unset;cursor:pointer;display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);color:#FFFFFF;border:1px solid rgba(255,255,255,.45)}
+.th-tagview:hover,.th-tagview:focus-visible{background:rgba(255,255,255,.3)}
+.ap-team{cursor:zoom-in}
+@media (max-width:640px){.pt-card,.pt-pick{transform:none!important;left:8px!important;right:8px;width:auto;top:auto!important;bottom:8px;position:absolute}.pt-frame img{max-height:calc(100vh - 260px)}}
+/* profile: the player cut out of tagged team photos */
+.ap-crops{margin:0 0 18px}
+.ap-crops[hidden]{display:none}
+.ap-crops-h{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ap-crops-row{display:flex;flex-wrap:wrap;gap:12px}
+.ap-crop-btn{all:unset;cursor:zoom-in;display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.ap-crop-btn:focus-visible .ap-crop{outline:3px solid var(--copper);outline-offset:2px}
+.ap-crop{position:relative;display:block;overflow:hidden;border-radius:50%;background:var(--surface);box-shadow:0 0 0 3px #FFD08A,0 4px 12px rgba(10,19,34,.18)}
+.ap-crop img{position:absolute;max-width:none;opacity:0;transition:opacity .2s}
+.ap-crop-btn:hover .ap-crop{box-shadow:0 0 0 3px var(--copper),0 6px 16px rgba(10,19,34,.25)}
+.ap-photo.from-team{position:relative;cursor:zoom-in;overflow:hidden}
+.ap-photo.from-team .ap-crop{border-radius:inherit;box-shadow:none;width:100%!important;height:100%!important}
+.ap-photo-tag{position:absolute;left:8px;right:8px;bottom:8px;font-size:11px;font-weight:700;text-align:center;color:#FFFFFF;background:rgba(10,19,34,.72);padding:4px 6px;border-radius:6px;line-height:1.2}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -1195,6 +1257,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
   <div class="ap-quad">
   <section class="sec">
     <div class="sec-head"><span class="eyebrow">Bio</span><h2>About</h2></div>
+    <div class="ap-crops" id="apCrops" hidden></div>
     <div class="ap-bio" id="apBio"></div>
   </section>
   <section class="sec ap-record" id="apRecord" hidden>
@@ -2407,6 +2470,10 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
       if(p.credit)t.appendChild(el("small",null,"Photo: "+p.credit));
       if(p.athletes&&p.athletes.length){var tg=el("small","th-tags");tg.appendChild(document.createTextNode("In this photo: "));
         p.athletes.forEach(function(x,k){if(k)tg.appendChild(document.createTextNode(", "));var l=el("a",null,x.name);l.href="#athlete/"+encodeURIComponent(x.id);tg.appendChild(l)});t.appendChild(tg)}
+      if(!p.ex&&window.ALTag){var tb=el("button","th-tagview");tb.type="button";var nPlaced=(p.athletes||[]).filter(function(x){return x.x!=null}).length;
+        tb.textContent=nPlaced?"See who's in this photo ("+nPlaced+")":"Tag players in this photo";
+        tb.onclick=function(){stop();cur.paused=true;setPlay();ALTag.open(p,{title:p.season_year+" "+team,returnFocus:tb,onChange:function(){cur.wantYear=p.season_year;cur.slug=null;render()}})};t.appendChild(tb);
+        im.style.cursor="zoom-in";im.onclick=function(){tb.click()}}
       cap.appendChild(t);f.appendChild(cap);stage.appendChild(f);
       var y=el("button","th-y"+(i===cur.idx?" on":""),String(p.season_year));y.type="button";y.setAttribute("aria-label","Show the "+p.season_year+" team");if(i===cur.idx)y.setAttribute("aria-current","true");
       y.onclick=function(){go(i,slides);cur.paused=true;setPlay()};years.appendChild(y);
@@ -2674,7 +2741,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     var ph=$("apPhoto");ph.textContent="";
     var first=photosOnly()[0],main=first&&AL.mediaUrl(first.image_path)||(a.photoPath&&AL.mediaUrl(a.photoPath));
     if(main){var im=el("img");im.src=main;im.alt=a.name;ph.appendChild(im);ph.onclick=function(){if(first)openBox(cur.photos.indexOf(first))};ph.classList.add("has")}
-    else{ph.appendChild(el("span",null,initials(a.name)));ph.onclick=null;ph.classList.remove("has")}
+    else{ph.appendChild(el("span",null,initials(a.name)));ph.onclick=null;ph.classList.remove("has");ph.classList.remove("from-team");ph.removeAttribute("role");ph.removeAttribute("tabindex");ph.setAttribute("aria-hidden","true");setTimeout(paintCrops,0)}
     var bio=$("apBio");bio.textContent="";
     if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){par=par.trim();if(par)bio.appendChild(clampPara("p",par))});
     else bio.appendChild(el("p","muted",real(a)?"No bio yet.":"Bios appear here once athletes are added to the database."));
@@ -2719,7 +2786,35 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     });
   }
 
+  /* ---------- the player cut out of tagged team photos ---------- */
+  function spotted(a){
+    return (cur.teams||[]).map(function(t){var me=(t.athletes||[]).filter(function(x){return String(x.id)===String(a.id)&&x.x!=null&&x.y!=null})[0];return me?{t:t,x:me.x,y:me.y}:null})
+      .filter(Boolean).sort(function(m,n){return n.t.season_year-m.t.season_year});
+  }
+  function cropEl(src,x,y,size,zoom){
+    var c=el("span","ap-crop");c.style.width=c.style.height=size+"px";var im=el("img");im.alt="";im.decoding="async";im.draggable=false;
+    im.onload=function(){var W=size*zoom,H=W*im.naturalHeight/Math.max(1,im.naturalWidth);
+      im.style.width=W+"px";im.style.height=H+"px";
+      im.style.left=Math.min(0,Math.max(size-W,size/2-x*W))+"px";im.style.top=Math.min(0,Math.max(size-H,size/2-y*H))+"px";im.style.opacity=1};
+    im.src=src;c.appendChild(im);return c;
+  }
+  function openSpot(s,a,from){if(window.ALTag)ALTag.open(s.t,{highlight:a.id,title:s.t.season_year+" "+(a.school||"")+" "+(s.t.sport||""),link:"#school/"+encodeURIComponent(s.t.school_slug)+"/"+s.t.sport_slug+"/"+s.t.season_year,returnFocus:from,onChange:function(){paintTeams()}})}
+  function paintCrops(){
+    var a=cur.a,box=$("apCrops");if(!box||!a)return;box.textContent="";
+    var L=real(a)?spotted(a):[];box.hidden=!L.length;
+    if(L.length){
+      box.appendChild(el("span","ap-crops-h","Seen in team photos"));var row=el("div","ap-crops-row");
+      L.slice(0,6).forEach(function(s){var b=el("button","ap-crop-btn");b.type="button";b.appendChild(cropEl(AL.mediaUrl(s.t.image_path),s.x,s.y,84,6));
+        b.appendChild(el("small",null,s.t.season_year+" team"));b.setAttribute("aria-label","Open the "+s.t.season_year+" team photo with "+a.name+" highlighted");b.onclick=function(){openSpot(s,a,b)};row.appendChild(b)});
+      box.appendChild(row);
+    }
+    var ph=$("apPhoto");
+    if(ph&&!ph.querySelector("img")&&L.length){var s=L[0];ph.textContent="";ph.classList.add("has","from-team");
+      var size=Math.round(ph.getBoundingClientRect().width)||180;ph.appendChild(cropEl(AL.mediaUrl(s.t.image_path),s.x,s.y,size,5));
+      var tg=el("span","ap-photo-tag","From "+s.t.season_year+" team photo");ph.appendChild(tg);ph.onclick=function(){openSpot(s,a,ph)};ph.setAttribute("aria-hidden","false");ph.setAttribute("role","button");ph.tabIndex=0;ph.setAttribute("aria-label","Open the "+s.t.season_year+" team photo with "+a.name+" highlighted")}
+  }
   function paintTeams(){
+    paintCrops();
     var box=$("apTeams");box.textContent="";var a=cur.a;if(!a)return;
     $("apTeamsNote").textContent=a.school&&a.gradYear?"Team photos from "+a.school+" "+(a.sport||"")+" during "+(a.gradYear-3)+"\u2013"+a.gradYear+", and any photo this athlete is tagged in.":"";
     if(!real(a)){box.appendChild(el("p","muted","Team photos appear here once schools add them."));return}
@@ -2729,6 +2824,9 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
       var c=el("a","ap-team");c.href="#school/"+encodeURIComponent(t.school_slug)+"/"+t.sport_slug+"/"+t.season_year;
       var im=el("img");im.loading="lazy";im.src=AL.mediaUrl(t.image_path);im.alt=(t.caption||t.sport+" team, "+t.season_year+" season");c.appendChild(im);
       var cap=el("span","ap-team-cap");cap.appendChild(el("b","num",String(t.season_year)));cap.appendChild(el("span",null,t.tagged?"In this photo":"Team photo"));c.appendChild(cap);
+      if(window.ALTag)c.onclick=function(e){e.preventDefault();ALTag.open(t,{highlight:a.id,title:t.season_year+" "+(a.school||"")+" "+(t.sport||""),link:c.href,returnFocus:c,
+        onChange:function(p){t.tagged=(p.athletes||[]).some(function(x){return String(x.id)===String(a.id)});paintTeams()}})};
+      c.setAttribute("aria-label",t.season_year+" team photo"+(t.tagged?", "+a.name+" is in this photo":"")+". Opens the photo with player tags.");
       box.appendChild(c);
     });
   }
@@ -3616,6 +3714,162 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   document.addEventListener("al:data",function(){if(location.hash.split("/")[0]==="#vote")ready.then(load)});
   window.addEventListener("beforeunload",function(e){if(dirty&&location.hash.split("/")[0]==="#vote"){e.preventDefault();e.returnValue=""}});
   onRoute();
+})();
+</script>
+
+<script>
+/* Team photo viewer with player tags.
+   ALTag.open(photo, {highlight: athleteId, title, link, onChange})
+   - shows the photo large with a marker on every tagged player; a marker opens a card with
+     the player's name, profile link and social media links
+   - with highlight, that player is spotlighted and labeled
+   - anyone signed in can tag: click "Tag a player", click on the player, pick their name.
+     Admin tags show at once; everyone else's wait for an admin's review. */
+(function(){
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  var SOC={instagram:"Instagram",x:"X",tiktok:"TikTok",youtube:"YouTube",hudl:"Hudl",facebook:"Facebook",website:"Website"};
+  var box,frame,img,spot,dots,card,pick,msgEl,list,tagBtn,titleEl,linkEl,hintEl,st={};
+
+  function people(){try{return window.ALData?ALData.athletes():[]}catch(_){return []}}
+  function person(id){var L=people();for(var i=0;i<L.length;i++)if(String(L[i].id)===String(id))return L[i];return null}
+  function real(p){return p&&p.id&&!p.ex&&/^[0-9a-f-]{36}$/i.test(String(p.id))}
+  function say(t,k){msgEl.textContent=t||"";msgEl.className="pt-msg"+(k?" "+k:"")}
+
+  function build(){
+    box=el("div","pt-box");box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Team photo");
+    var bar=el("div","pt-bar");titleEl=el("b","pt-title");bar.appendChild(titleEl);
+    var acts=el("div","pt-acts");
+    tagBtn=el("button","btn small primary pt-tagbtn","Tag a player");tagBtn.type="button";tagBtn.onclick=toggleTag;acts.appendChild(tagBtn);
+    linkEl=el("a","btn small pt-link","School page");acts.appendChild(linkEl);
+    var x=el("button","btn small pt-close","Close");x.type="button";x.onclick=close;acts.appendChild(x);
+    bar.appendChild(acts);box.appendChild(bar);
+    var stage=el("div","pt-stage");frame=el("div","pt-frame");
+    img=el("img");img.alt="";img.draggable=false;frame.appendChild(img);
+    spot=el("div","pt-spot");spot.hidden=true;frame.appendChild(spot);
+    dots=el("div","pt-dots");frame.appendChild(dots);
+    card=el("div","pt-card");card.hidden=true;frame.appendChild(card);
+    pick=el("form","pt-pick");pick.hidden=true;frame.appendChild(pick);
+    stage.appendChild(frame);box.appendChild(stage);
+    var foot=el("div","pt-foot");hintEl=el("p","pt-hint");foot.appendChild(hintEl);
+    list=el("div","pt-list");foot.appendChild(list);msgEl=el("p","pt-msg");msgEl.setAttribute("aria-live","polite");foot.appendChild(msgEl);
+    box.appendChild(foot);document.body.appendChild(box);
+    frame.addEventListener("click",function(e){
+      if(!st.tagging||e.target.closest(".pt-pick,.pt-dot,.pt-card"))return;
+      var r=img.getBoundingClientRect();var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      if(x<0||x>1||y<0||y>1)return;openPick(x,y);
+    });
+    box.addEventListener("click",function(e){if(e.target===box||e.target.classList.contains("pt-stage"))close()});
+    document.addEventListener("keydown",function(e){
+      if(box.hidden)return;
+      if(e.key==="Escape"){if(!pick.hidden){pick.hidden=true;paint();return}if(!card.hidden){card.hidden=true;return}if(st.tagging){toggleTag();return}close()}
+    });
+  }
+
+  function open(p,o){
+    if(!box)build();
+    o=o||{};st={p:p,o:o,tagging:false,pending:[]};
+    img.src=p.src||(window.AL&&AL.mediaUrl?AL.mediaUrl(p.image_path):"");img.alt=p.caption||((p.sport||"Team")+" team photo, "+p.season_year+" season");
+    titleEl.textContent=o.title||(p.season_year+" "+(p.sport||"team")+" photo");
+    if(o.link){linkEl.href=o.link;linkEl.hidden=false;linkEl.onclick=function(){close()}}else linkEl.hidden=true;
+    tagBtn.hidden=!real(p);tagBtn.textContent="Tag a player";frame.classList.remove("tagging");
+    card.hidden=true;pick.hidden=true;say("");
+    box.hidden=false;document.documentElement.classList.add("pt-lock");
+    if(img.complete)paint();else img.onload=paint;
+    paint();
+    setTimeout(function(){var h=o.highlight&&dots.querySelector('[data-id="'+o.highlight+'"]');(h||tagBtn.hidden?box.querySelector(".pt-close"):tagBtn).focus()},30);
+  }
+  function close(){if(!box)return;box.hidden=true;document.documentElement.classList.remove("pt-lock");img.removeAttribute("src");if(st.o&&st.o.returnFocus)try{st.o.returnFocus.focus()}catch(_){}}
+
+  function tags(){return (st.p.athletes||[])}
+  function paint(){
+    var p=st.p,hl=st.o.highlight;dots.textContent="";list.textContent="";spot.hidden=true;
+    var placed=tags().filter(function(t){return t.x!=null&&t.y!=null});
+    placed.forEach(function(t){
+      var d=el("button","pt-dot"+(String(t.id)===String(hl)?" pt-hl":""));d.type="button";d.dataset.id=t.id;
+      d.style.left=(t.x*100)+"%";d.style.top=(t.y*100)+"%";d.setAttribute("aria-label",t.name+": show profile and links");
+      var lab=el("span","pt-lab",t.name);d.appendChild(lab);
+      d.onclick=function(e){e.stopPropagation();showCard(t)};dots.appendChild(d);
+      if(String(t.id)===String(hl)){spot.hidden=false;spot.style.setProperty("--sx",(t.x*100)+"%");spot.style.setProperty("--sy",(t.y*100)+"%")}
+    });
+    st.pending.forEach(function(t){var d=el("span","pt-dot pt-wait");d.style.left=(t.x*100)+"%";d.style.top=(t.y*100)+"%";d.appendChild(el("span","pt-lab",t.name+" (waiting for review)"));dots.appendChild(d)});
+    var all=tags();
+    if(all.length){
+      list.appendChild(el("span","pt-in","In this photo:"));
+      all.forEach(function(t){
+        var b=el(t.x!=null?"button":"a","pt-chip"+(String(t.id)===String(hl)?" on":""),t.name);
+        if(t.x!=null){b.type="button";b.onclick=function(){showCard(t)}}else{b.href="#athlete/"+encodeURIComponent(t.id);b.onclick=close;b.title="Not pinpointed in the photo yet"}
+        list.appendChild(b);
+      });
+    }
+    var hlTag=hl&&all.filter(function(t){return String(t.id)===String(hl)})[0];
+    hintEl.textContent=st.tagging?"Click on a player in the photo, then pick their name.":
+      hl&&!(hlTag&&hlTag.x!=null)?(real(p)?"This player isn't pinpointed in this photo yet. Spot them? Choose Tag a player.":""):
+      placed.length?"Click a marker to see the player and their links.":(real(p)?"No one is pinpointed in this photo yet. Choose Tag a player to start.":"");
+  }
+
+  function showCard(t){
+    pick.hidden=true;card.textContent="";var a=person(t.id)||{};
+    card.appendChild(el("b",null,t.name));
+    var sub=[a.gradYear?"Class of "+a.gradYear:"",a.position||""].filter(Boolean).join(" \u00b7 ");if(sub)card.appendChild(el("small",null,sub));
+    var row=el("div","pt-card-links");
+    var pr=el("a","btn small primary","View profile");pr.href="#athlete/"+encodeURIComponent(t.id);pr.onclick=close;row.appendChild(pr);
+    Object.keys(SOC).forEach(function(k){var u=a.socials&&a.socials[k];if(!u||!/^https:\/\//.test(u))return;var l=el("a","btn small",SOC[k]);l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow ugc";row.appendChild(l)});
+    card.appendChild(row);
+    if(!(a.socials&&Object.keys(SOC).some(function(k){return a.socials[k]})))card.appendChild(el("small","pt-nosoc","No social links on this profile yet."));
+    place(card,t.x,t.y);card.hidden=false;
+    [].forEach.call(dots.querySelectorAll(".pt-dot"),function(d){d.classList.toggle("pt-open",d.dataset.id===String(t.id))});
+    var f=card.querySelector("a");if(f)f.focus({preventScroll:true});
+  }
+  function place(node,x,y){node.style.left=(x*100)+"%";node.style.top=(y*100)+"%";node.classList.toggle("pt-left",x>0.6);node.classList.toggle("pt-up",y>0.6)}
+
+  /* ---------- tagging ---------- */
+  function toggleTag(){
+    if(!st.tagging){
+      var ready=window.AL&&AL.ready?AL.ready:Promise.resolve();
+      ready.then(function(){
+        if(!(AL.session&&AL.session.user)){say("Sign in to tag players. Your tags are reviewed before they show.","err");
+          var b=document.getElementById("authBtn");if(b&&!b.hidden){var s=el("button","btn small","Sign in");s.type="button";s.onclick=function(){close();b.click()};msgEl.appendChild(document.createTextNode(" "));msgEl.appendChild(s)}return}
+        st.tagging=true;tagBtn.textContent="Done tagging";frame.classList.add("tagging");card.hidden=true;say("");paint();
+      });
+    }else{st.tagging=false;tagBtn.textContent="Tag a player";frame.classList.remove("tagging");pick.hidden=true;paint()}
+  }
+  function candidates(q){
+    var p=st.p,L=people().filter(function(a){return real(a)}),sch=(p.school_slug||""),sp=(p.sport||"").toLowerCase();
+    q=q.trim().toLowerCase();
+    if(q)L=L.filter(function(a){return String(a.name).toLowerCase().indexOf(q)>=0});
+    function score(a){var s=0;if(a.school_slug===sch)s+=4;if(String(a.sport||"").toLowerCase()===sp)s+=2;if(a.gradYear&&p.season_year>=a.gradYear-3&&p.season_year<=a.gradYear)s+=3;return s}
+    if(!q)L=L.filter(function(a){return a.school_slug===sch});
+    return L.sort(function(x,y){return score(y)-score(x)||String(x.name).localeCompare(y.name)}).slice(0,8);
+  }
+  function openPick(x,y){
+    card.hidden=true;pick.textContent="";st.at={x:x,y:y};
+    var mark=el("span","pt-dot pt-new");mark.style.left=(x*100)+"%";mark.style.top=(y*100)+"%";dots.appendChild(mark);
+    var lab=el("label",null,"Who is this?");var inp=el("input");inp.type="search";inp.placeholder="Type a name";inp.autocomplete="off";inp.maxLength=80;inp.setAttribute("aria-label","Player name");lab.appendChild(inp);pick.appendChild(lab);
+    var res=el("div","pt-res");res.setAttribute("role","listbox");pick.appendChild(res);
+    var cancel=el("button","btn small ghost","Cancel");cancel.type="button";cancel.onclick=function(){pick.hidden=true;paint()};pick.appendChild(cancel);
+    function draw(){
+      res.textContent="";var c=candidates(inp.value);
+      if(!c.length){res.appendChild(el("p","pt-none",inp.value.trim()?"No player by that name in the database.":"Type a name to search every athlete."));return}
+      c.forEach(function(a){var b=el("button","pt-opt");b.type="button";b.setAttribute("role","option");b.appendChild(el("b",null,a.name));b.appendChild(el("small",null,[a.school,a.gradYear?"Class of "+a.gradYear:"",a.sport].filter(Boolean).join(" \u00b7 ")));b.onclick=function(){save(a)};res.appendChild(b)});
+    }
+    inp.oninput=draw;pick.onsubmit=function(e){e.preventDefault();var f=res.querySelector(".pt-opt");if(f)f.click()};
+    draw();place(pick,x,y);pick.hidden=false;inp.focus({preventScroll:true});
+  }
+  function save(a){
+    var at=st.at,p=st.p;if(!at)return;
+    [].forEach.call(pick.querySelectorAll("button,input"),function(b){b.disabled=true});say("Saving…");
+    AL.sb.rpc("photo_tag",{p_photo:p.id,p_athlete:a.id,p_x:at.x,p_y:at.y}).then(function(r){
+      pick.hidden=true;
+      if(r.error){say(r.error.message,"err");paint();return}
+      if(r.data==="approved"){
+        var L=(p.athletes||[]).filter(function(t){return String(t.id)!==String(a.id)});L.push({id:a.id,name:a.name,x:at.x,y:at.y});
+        L.sort(function(m,n){return String(m.name).localeCompare(n.name)});p.athletes=L;say(a.name+" is tagged.","ok");
+        if(st.o.onChange)try{st.o.onChange(p)}catch(_){}
+      }else{st.pending.push({name:a.name,x:at.x,y:at.y});say("Thanks! "+a.name+"'s tag was sent for review. It shows here once an admin approves it.","ok")}
+      paint();
+    },function(){pick.hidden=true;say("Couldn't save the tag. Try again.","err");paint()});
+  }
+  window.ALTag={open:open,close:close};
 })();
 </script>
 <!-- pic-nav -->
