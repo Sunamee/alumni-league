@@ -1356,6 +1356,79 @@ head=head.replace('/* program logos */', '''/* profile: the player cut out of ta
 .ap-photo-tag{position:absolute;left:8px;right:8px;bottom:8px;font-size:11px;font-weight:700;text-align:center;color:#FFFFFF;background:rgba(10,19,34,.72);padding:4px 6px;border-radius:6px;line-height:1.2}
 /* program logos */''',1)
 
+# ---------- awards page: Sport / Honors / Year menus ----------
+swap_final(r'''    <div class="aw-tabs" role="group" aria-label="Choose an honor" id="awTabs"></div>
+    <ul class="aw-list" id="awList"></ul>''', r'''    <div class="filters aw-filters" role="search" aria-label="Filter awards">
+      <label for="awSport">Sport<select id="awSport"><option value="">All sports</option></select></label>
+      <label for="awType">Honors<select id="awType"><option value="">All honors</option></select></label>
+      <label for="awYear">Year<select id="awYear"><option value="">All years</option></select></label>
+      <button class="btn small ghost aw-clear" type="button" id="awClear">Clear filters</button>
+    </div>
+    <p class="count-line" id="awCount" aria-live="polite"></p>
+    <ul class="aw-list" id="awList"></ul>
+    <div class="aw-more"><button class="btn" type="button" id="awMore" hidden>Show more</button></div>''')
+swap_final(r'''  var awType="All-State";
+  function renderAwards(){
+    var tabs=$("awTabs"),ul=$("awList");tabs.textContent="";ul.textContent="";
+    var rows=[];athletes().forEach(function(a){(a.awards||[]).forEach(function(w){rows.push({a:a,w:w})})});
+    AWARD_TYPES.filter(function(t){return t==="All-State"||t==="All-League"||t==="Honorable Mention"||rows.some(function(r){return r.w.type===t})}).forEach(function(t){
+      var n=rows.filter(function(r){return r.w.type===t}).length;
+      var b=el("button","aw-tab"+(t===awType?" on":""),t+" \u00b7 "+n);b.type="button";b.setAttribute("aria-pressed",t===awType?"true":"false");
+      b.onclick=function(){awType=t;renderAwards()};tabs.appendChild(b);
+    });
+    var list=rows.filter(function(r){return r.w.type===awType}).sort(function(x,y){return (y.w.year||0)-(x.w.year||0)||String(x.a.name).localeCompare(y.a.name)});
+    if(!list.length){var li=el("li");li.appendChild(el("span","muted","No "+awType+" honors on record yet."));li.style.display="block";ul.appendChild(li);return}
+    list.forEach(function(r){
+      var li=el("li");li.appendChild(el("span","aw-yr num",String(r.w.year||"\u2014")));
+      var w=el("div","aw-who");w.appendChild(athLink(r.a));w.appendChild(el("small",null,r.a.sport||""));li.appendChild(w);
+      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));ul.appendChild(li);
+    });
+  }
+''', r'''  var awShow=100;
+  function renderAwards(){
+    var ul=$("awList");ul.textContent="";
+    var rows=[];athletes().forEach(function(a){(a.awards||[]).forEach(function(w){rows.push({a:a,w:w})})});
+    var fs=$("awSport").value,ft=$("awType").value,fy=$("awYear").value;
+    function ok(r,skip){return (skip==="s"||!fs||r.a.sport===fs)&&(skip==="t"||!ft||r.w.type===ft)&&(skip==="y"||!fy||String(r.w.year||"")===fy)}
+    function fill(sel,label,vals,cur,key){
+      sel.textContent="";var o0=el("option",null,label);o0.value="";sel.appendChild(o0);
+      vals.forEach(function(v){var n=rows.filter(function(r){return ok(r,key)&&(key==="s"?r.a.sport===v:key==="t"?r.w.type===v:String(r.w.year||"")===v)}).length;
+        var o=el("option",null,v+" ("+n+")");o.value=v;if(!n&&v!==cur)o.disabled=true;sel.appendChild(o)});
+      sel.value=vals.indexOf(cur)>=0?cur:"";
+    }
+    var sports=[];rows.forEach(function(r){if(r.a.sport&&sports.indexOf(r.a.sport)<0)sports.push(r.a.sport)});sports.sort();
+    var types=AWARD_TYPES.filter(function(t){return rows.some(function(r){return r.w.type===t})});
+    var years=[];rows.forEach(function(r){var y=r.w.year?String(r.w.year):"";if(y&&years.indexOf(y)<0)years.push(y)});years.sort(function(a,b){return b-a});
+    fill($("awSport"),"All sports",sports,fs,"s");fill($("awType"),"All honors",types,ft,"t");fill($("awYear"),"All years",years,fy,"y");
+    fs=$("awSport").value;ft=$("awType").value;fy=$("awYear").value;
+    $("awClear").hidden=!(fs||ft||fy);
+    var list=rows.filter(function(r){return ok(r)}).sort(function(x,y){return (y.w.year||0)-(x.w.year||0)||((AWARD_ORDER[x.w.type]||99)-(AWARD_ORDER[y.w.type]||99))||String(x.a.name).localeCompare(y.a.name)});
+    $("awCount").textContent=list.length?"Showing "+Math.min(list.length,awShow)+" of "+list.length+(list.length===1?" honor":" honors"):"";
+    $("awMore").hidden=list.length<=awShow;
+    if(!list.length){var li=el("li");li.appendChild(el("span","muted","No honors match these filters."));li.style.display="block";ul.appendChild(li);return}
+    list.slice(0,awShow).forEach(function(r){
+      var li=el("li");li.appendChild(el("span","aw-yr num",String(r.w.year||"\u2014")));
+      var w=el("div","aw-who");w.appendChild(athLink(r.a));
+      var bd=el("span","badge "+awardCls(r.w.type)+" aw-badge",awardLabel(r.w));if(r.w.note)bd.title=r.w.note;
+      var sub=el("small");sub.appendChild(bd);sub.appendChild(document.createTextNode(" "+(r.a.sport||"")));w.appendChild(sub);li.appendChild(w);
+      li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));ul.appendChild(li);
+    });
+  }
+  ["awSport","awType","awYear"].forEach(function(id){$(id).addEventListener("change",function(){awShow=100;renderAwards()})});
+  $("awClear").onclick=function(){$("awSport").value=$("awType").value=$("awYear").value="";awShow=100;renderAwards()};
+  $("awMore").onclick=function(){awShow+=100;renderAwards()};
+''')
+head=head.replace('/* program logos */', '''/* awards page: sport / honors / year menus */
+.aw-filters{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important;align-items:end;margin-bottom:6px}
+.aw-clear{align-self:end;height:44px}
+.aw-clear[hidden]{display:none}
+.aw-badge{margin-right:4px;vertical-align:middle}
+.aw-more{display:flex;justify-content:center;margin-top:14px}
+@media (max-width:720px){.aw-filters{grid-template-columns:1fr 1fr!important}.aw-clear{grid-column:1/-1;height:auto}}
+@media (max-width:440px){.aw-filters{grid-template-columns:1fr!important}}
+/* program logos */''',1)
+s=s.replace('<p>All-State, All-League and Honorable Mention honors earned by Arizona athletes, newest first.</p>','<p>Every honor earned by Arizona athletes, newest first. Narrow the list by sport, honor and year.</p>',1)
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
