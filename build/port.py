@@ -1359,14 +1359,14 @@ head=head.replace('/* program logos */', '''/* profile: the player cut out of ta
 # ---------- awards page: Sport / Honors / Year menus ----------
 swap_final(r'''    <div class="aw-tabs" role="group" aria-label="Choose an honor" id="awTabs"></div>
     <ul class="aw-list" id="awList"></ul>''', r'''    <div class="filters aw-filters" role="search" aria-label="Filter awards">
-      <label for="awSport">Sport<select id="awSport"><option value="">All sports</option></select></label>
-      <label for="awType">Honors<select id="awType"><option value="">All honors</option></select></label>
-      <label for="awYear">Year<select id="awYear"><option value="">All years</option></select></label>
-      <button class="btn small ghost aw-clear" type="button" id="awClear">Clear filters</button>
+      <label for="awfSport">Sport<select id="awfSport"><option value="">All sports</option></select></label>
+      <label for="awfType">Honors<select id="awfType"><option value="">All honors</option></select></label>
+      <label for="awfYear">Year<select id="awfYear"><option value="">All years</option></select></label>
+      <button class="btn small ghost aw-clear" type="button" id="awfClear">Clear filters</button>
     </div>
-    <p class="count-line" id="awCount" aria-live="polite"></p>
+    <p class="count-line" id="awfCount" aria-live="polite"></p>
     <ul class="aw-list" id="awList"></ul>
-    <div class="aw-more"><button class="btn" type="button" id="awMore" hidden>Show more</button></div>''')
+    <div class="aw-more"><button class="btn" type="button" id="awfMore" hidden>Show more</button></div>''')
 swap_final(r'''  var awType="All-State";
   function renderAwards(){
     var tabs=$("awTabs"),ul=$("awList");tabs.textContent="";ul.textContent="";
@@ -1384,11 +1384,11 @@ swap_final(r'''  var awType="All-State";
       li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));ul.appendChild(li);
     });
   }
-''', r'''  var awShow=100;
+''', r'''  var awShow=50;
   function renderAwards(){
     var ul=$("awList");ul.textContent="";
     var rows=[];athletes().forEach(function(a){(a.awards||[]).forEach(function(w){rows.push({a:a,w:w})})});
-    var fs=$("awSport").value,ft=$("awType").value,fy=$("awYear").value;
+    var fs=$("awfSport").value,ft=$("awfType").value,fy=$("awfYear").value;
     function ok(r,skip){return (skip==="s"||!fs||r.a.sport===fs)&&(skip==="t"||!ft||r.w.type===ft)&&(skip==="y"||!fy||String(r.w.year||"")===fy)}
     function fill(sel,label,vals,cur,key){
       sel.textContent="";var o0=el("option",null,label);o0.value="";sel.appendChild(o0);
@@ -1399,12 +1399,12 @@ swap_final(r'''  var awType="All-State";
     var sports=[];rows.forEach(function(r){if(r.a.sport&&sports.indexOf(r.a.sport)<0)sports.push(r.a.sport)});sports.sort();
     var types=AWARD_TYPES.filter(function(t){return rows.some(function(r){return r.w.type===t})});
     var years=[];rows.forEach(function(r){var y=r.w.year?String(r.w.year):"";if(y&&years.indexOf(y)<0)years.push(y)});years.sort(function(a,b){return b-a});
-    fill($("awSport"),"All sports",sports,fs,"s");fill($("awType"),"All honors",types,ft,"t");fill($("awYear"),"All years",years,fy,"y");
-    fs=$("awSport").value;ft=$("awType").value;fy=$("awYear").value;
-    $("awClear").hidden=!(fs||ft||fy);
+    fill($("awfSport"),"All sports",sports,fs,"s");fill($("awfType"),"All honors",types,ft,"t");fill($("awfYear"),"All years",years,fy,"y");
+    fs=$("awfSport").value;ft=$("awfType").value;fy=$("awfYear").value;
+    $("awfClear").hidden=!(fs||ft||fy);
     var list=rows.filter(function(r){return ok(r)}).sort(function(x,y){return (y.w.year||0)-(x.w.year||0)||((AWARD_ORDER[x.w.type]||99)-(AWARD_ORDER[y.w.type]||99))||String(x.a.name).localeCompare(y.a.name)});
-    $("awCount").textContent=list.length?"Showing "+Math.min(list.length,awShow)+" of "+list.length+(list.length===1?" honor":" honors"):"";
-    $("awMore").hidden=list.length<=awShow;
+    $("awfCount").textContent=list.length?"Showing "+Math.min(list.length,awShow)+" of "+list.length+(list.length===1?" honor":" honors"):"";
+    $("awfMore").hidden=list.length<=awShow;
     if(!list.length){var li=el("li");li.appendChild(el("span","muted","No honors match these filters."));li.style.display="block";ul.appendChild(li);return}
     list.slice(0,awShow).forEach(function(r){
       var li=el("li");li.appendChild(el("span","aw-yr num",String(r.w.year||"\u2014")));
@@ -1414,9 +1414,9 @@ swap_final(r'''  var awType="All-State";
       li.appendChild(hsCell(r.a));li.appendChild(collegeCell(r.a));ul.appendChild(li);
     });
   }
-  ["awSport","awType","awYear"].forEach(function(id){$(id).addEventListener("change",function(){awShow=100;renderAwards()})});
-  $("awClear").onclick=function(){$("awSport").value=$("awType").value=$("awYear").value="";awShow=100;renderAwards()};
-  $("awMore").onclick=function(){awShow+=100;renderAwards()};
+  ["awfSport","awfType","awfYear"].forEach(function(id){$(id).addEventListener("change",function(){awShow=50;renderAwards()})});
+  $("awfClear").onclick=function(){$("awfSport").value=$("awfType").value=$("awfYear").value="";awShow=50;renderAwards()};
+  $("awfMore").onclick=function(){awShow+=50;renderAwards()};
 ''')
 head=head.replace('/* program logos */', '''/* awards page: sport / honors / year menus */
 .aw-filters{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important;align-items:end;margin-bottom:6px}
