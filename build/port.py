@@ -380,6 +380,11 @@ head = """<!doctype html>
 .ap-acc{margin-top:14px;padding:10px 14px;border-left:3px solid var(--copper);background:var(--surface);border-radius:0 10px 10px 0}
 .ap-acc b{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .ap-acc p{margin:4px 0 0}
+.ap-more{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--copper);white-space:nowrap}
+.ap-more::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.ap-more[aria-expanded="true"]::after{transform:rotate(225deg) translate(-2px,0)}
+.ap-more:hover{text-decoration:underline}
+.ap-more:focus-visible{outline:2px solid var(--copper);outline-offset:3px;border-radius:4px}
 /* ad slots */
 .ad-slot{display:grid;justify-items:center;gap:4px}
 .ad-lb{margin:22px auto 4px;padding:0 16px;max-width:1280px}

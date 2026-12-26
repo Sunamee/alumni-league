@@ -2,6 +2,18 @@
 (function(){
   "use strict";
   var $=function(id){return document.getElementById(id)};
+  /* long paragraphs show their first ~200 characters with a Read more toggle */
+  var CLAMP=200,clampId=0;
+  function clampPara(tag,text){
+    var p=el(tag,"ap-par");text=String(text||"").trim();
+    if(text.length<=CLAMP+40){p.textContent=text;return p}
+    var cut=text.lastIndexOf(" ",CLAMP);if(cut<CLAMP*0.6)cut=CLAMP;
+    var short=text.slice(0,cut).replace(/[\s,;:.\u2013\u2014-]+$/,"")+"\u2026",id="apMore"+(++clampId);
+    var body=el("span","ap-par-text",short);body.id=id;p.appendChild(body);
+    var b=el("button","ap-more","Read more");b.type="button";b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",id);
+    b.onclick=function(){var open=b.getAttribute("aria-expanded")!=="true";body.textContent=open?text:short;b.textContent=open?"Show less":"Read more";b.setAttribute("aria-expanded",open?"true":"false")};
+    p.appendChild(document.createTextNode(" "));p.appendChild(b);return p;
+  }
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
   var AL=window.AL||{demo:true};
   function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
@@ -75,9 +87,9 @@
     if(main){var im=el("img");im.src=main;im.alt=a.name;ph.appendChild(im);ph.onclick=function(){if(first)openBox(cur.photos.indexOf(first))};ph.classList.add("has")}
     else{ph.appendChild(el("span",null,initials(a.name)));ph.onclick=null;ph.classList.remove("has")}
     var bio=$("apBio");bio.textContent="";
-    if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){bio.appendChild(el("p",null,par.trim()))});
+    if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){par=par.trim();if(par)bio.appendChild(clampPara("p",par))});
     else bio.appendChild(el("p","muted",real(a)?"No bio yet.":"Bios appear here once athletes are added to the database."));
-    [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));d.appendChild(el("p",null,x[1]));bio.appendChild(d)});
+    [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));d.appendChild(clampPara("p",x[1]));bio.appendChild(d)});
     var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul=$("apSrcs");ul.textContent="";
     srcs.slice(0,8).forEach(function(u){var li=el("li"),l=el("a",null,u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""));l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow";li.appendChild(l);ul.appendChild(li)});
     $("apVerify").textContent=a.verification?"Record based on: "+a.verification+".":"";
