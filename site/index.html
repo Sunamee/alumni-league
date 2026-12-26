@@ -839,6 +839,34 @@ button.spp.add{font:inherit;cursor:pointer;color:var(--muted);font-weight:700;fo
 button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
 @media (max-width:900px){.sp-split{grid-template-columns:1fr}.sp-split .th-frame{aspect-ratio:16/9;height:auto;min-height:0}.spp-t b{font-size:14px}}
 @media (max-width:640px){.sp-split .th-frame{aspect-ratio:4/3}}
+/* alumni database table: whole words only, cards on narrow screens */
+.table-wrap table{min-width:0}
+#rows td{word-break:normal;overflow-wrap:normal;hyphens:manual;line-height:1.35}
+#rows .prog-cell .pc-t b{overflow-wrap:normal;word-break:normal}
+#rows .prog-cell .pc-t small{display:block;line-height:1.35;margin-top:2px}
+#rows .prog-cell{min-width:180px}
+#rows td.ath{min-width:160px}
+#rows td.ath>b{display:block}
+#rows td:nth-child(3){white-space:nowrap}
+#rows td:nth-child(4){min-width:200px}
+#rows .prog-cell .pc-t{min-width:0}
+#rows td:last-child{white-space:nowrap;width:1%}
+@media (max-width:1240px){
+  .table-wrap{overflow:visible;border:0;background:none;border-radius:0}
+  .table-wrap table,.table-wrap tbody{display:block;width:100%}
+  .table-wrap thead{display:none}
+  #rows tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 22px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--raised);margin-bottom:12px}
+  #rows td{display:block;padding:0;border:0;min-width:0!important;width:auto!important;white-space:normal}
+  #rows td.ath{grid-column:1/-1;order:0;font-size:15px}
+  #rows td.ath>b{white-space:normal}
+  #rows td:nth-child(2){order:1}#rows td:nth-child(5){order:2}#rows td:nth-child(3){order:3}#rows td:nth-child(4){order:4}
+  #rows td:last-child{grid-column:1/-1;order:5}
+  #rows td:last-child:not(:has(.row-actions>*)){display:none}
+  #rows td:last-child .row-actions{justify-content:flex-start}
+  #rows td[data-l]::before{content:attr(data-l);display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  #rows .prog-cell{min-width:0}
+}
+@media (max-width:560px){#rows tr{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -1561,7 +1589,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
     var logo,t=el("div","pc-t");
     if(a.college){
       logo=slotBox("clogo",initials(a.college),colorFor(a.college));if(window.ALLogos)ALLogos.apply(logo,"college",a.college);
-      t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,[a.collegeLevel,a.path&&a.path!=="College"?a.path:""].filter(Boolean).join(" \u00b7 ")));
+      t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,[a.collegeLevel==="College (level not listed)"?"":a.collegeLevel,a.path&&a.path!=="College"?a.path:""].filter(Boolean).join(" \u00b7 ")));
     }else{
       logo=slotBox("clogo empty","\u2014");
       t.appendChild(el("b",null,a.path==="Pro"?"Pro":a.path==="Coaching"?"Coaching":"\u2014"));t.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));
@@ -1651,7 +1679,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
         }
       }else if(usingExamples()){ra.appendChild(el("span","example-flag","Example"))}
       c6.appendChild(ra);
-      [c1,c2,c3,c4,c5,c6].forEach(function(c){tr.appendChild(c)});tb.appendChild(tr);
+      c2.dataset.l="School";c3.dataset.l="Sport";c4.dataset.l="Honors";c5.dataset.l="College";[c1,c2,c3,c4,c5,c6].forEach(function(c){tr.appendChild(c)});tb.appendChild(tr);
     });
     if(!list.length){var tr2=document.createElement("tr");var td=el("td","muted","No athletes match these filters.");td.colSpan=6;tr2.appendChild(td);tb.appendChild(tr2)}
     var total=athletes().length;

@@ -1202,6 +1202,39 @@ head=head.replace('/* ad slots */', '''/* rivalry page: upcoming games grid */
 
 swap_final(r'''  <p style="margin-top:12px"><span class="example-flag">Example event and alumni</span></p>''', r'''  <p style="margin-top:12px" id="rvHeroEx"><span class="example-flag">Example event and alumni</span></p>''')
 
+# ---------- alumni database: readable table, cards on narrow screens ----------
+head=head.replace('/* program logos */', '''/* alumni database table: whole words only, cards on narrow screens */
+.table-wrap table{min-width:0}
+#rows td{word-break:normal;overflow-wrap:normal;hyphens:manual;line-height:1.35}
+#rows .prog-cell .pc-t b{overflow-wrap:normal;word-break:normal}
+#rows .prog-cell .pc-t small{display:block;line-height:1.35;margin-top:2px}
+#rows .prog-cell{min-width:180px}
+#rows td.ath{min-width:160px}
+#rows td.ath>b{display:block}
+#rows td:nth-child(3){white-space:nowrap}
+#rows td:nth-child(4){min-width:200px}
+#rows .prog-cell .pc-t{min-width:0}
+#rows td:last-child{white-space:nowrap;width:1%}
+@media (max-width:1240px){
+  .table-wrap{overflow:visible;border:0;background:none;border-radius:0}
+  .table-wrap table,.table-wrap tbody{display:block;width:100%}
+  .table-wrap thead{display:none}
+  #rows tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 22px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--raised);margin-bottom:12px}
+  #rows td{display:block;padding:0;border:0;min-width:0!important;width:auto!important;white-space:normal}
+  #rows td.ath{grid-column:1/-1;order:0;font-size:15px}
+  #rows td.ath>b{white-space:normal}
+  #rows td:nth-child(2){order:1}#rows td:nth-child(5){order:2}#rows td:nth-child(3){order:3}#rows td:nth-child(4){order:4}
+  #rows td:last-child{grid-column:1/-1;order:5}
+  #rows td:last-child:not(:has(.row-actions>*)){display:none}
+  #rows td:last-child .row-actions{justify-content:flex-start}
+  #rows td[data-l]::before{content:attr(data-l);display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  #rows .prog-cell{min-width:0}
+}
+@media (max-width:560px){#rows tr{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}}
+/* program logos */''',1)
+swap_final(r'''[c1,c2,c3,c4,c5,c6].forEach(function(c){tr.appendChild(c)});''', r'''c2.dataset.l="School";c3.dataset.l="Sport";c4.dataset.l="Honors";c5.dataset.l="College";[c1,c2,c3,c4,c5,c6].forEach(function(c){tr.appendChild(c)});''')
+swap_final(r'''[a.collegeLevel,a.path&&a.path!=="College"?a.path:""]''', r'''[a.collegeLevel==="College (level not listed)"?"":a.collegeLevel,a.path&&a.path!=="College"?a.path:""]''')
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
