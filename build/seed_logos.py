@@ -27,7 +27,7 @@ for name, tid in sorted(m.items()):
     if name in NOT_D1: continue
     t = teams[tid]
     level = lv[name].most_common(1)[0][0] if lv[name] else None
-    if level in ("Professional", "Not playing in college"): level = None
+    if level in ("Professional", "Pro", "Not playing in college"): level = None
     vals.append(("college", slug(name), name, title(t["link"]), level, f"{ESPN}ncaa/500/{tid}.png", f"Seed: ESPN team {tid}"))
 LEAGUES = {"MLB": "mlb", "NFL": "nfl", "NBA": "nba", "WNBA": "wnba", "NHL": "nhl", "MLS": "mls"}
 for k, v in LEAGUES.items():

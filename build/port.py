@@ -1164,5 +1164,10 @@ swap_final(r'''    editing=s||null;pendingBlob=null;dropPhoto=false;$("nPhoto").
 swap_final(r'''    setPreview(s&&s.photoId?mediaSrc(s.photoId):null);''', r'''    setPreview(s&&s.photoId&&!asCopy?mediaSrc(s.photoId):null);if(asCopy){$("nAlt").value="";$("nDate").value=today()}''')
 swap_final(r'''  function renderHeads(){''', r'''  function renderHeads(){setTimeout(newsFromHash,0);''')
 
+# ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
+import re as _re
+s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
+head=_re.sub(r"\bProfessional\b","Pro",head);head=_re.sub(r"\bprofessional\b","pro",head)
+
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

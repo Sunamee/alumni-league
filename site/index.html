@@ -1021,7 +1021,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       <label for="fGender">Male/Female<select id="fGender"><option value="">Male &amp; female</option><option>Male</option><option>Female</option></select></label>
       <label for="fYear">Graduation year<select id="fYear"><option value="">Any year</option></select></label>
       <label for="fCollege">College attended<select id="fCollege"><option value="">Any college</option><option value="*">Any college (played in college)</option></select></label>
-      <label for="fPro">Professional team<select id="fPro"><option value="">Any pro team</option><option value="*">Any pro team (all pros)</option></select></label>
+      <label for="fPro">Pro team<select id="fPro"><option value="">Any pro team</option><option value="*">Any pro team (all pros)</option></select></label>
       <label for="fAward">Honors &amp; awards<select id="fAward"><option value="">Any honor</option>
         <optgroup label="Honors"><option value="t:Player of the Year">Player of the Year</option><option value="t:All-State">All-State</option><option value="t:All-Conference">All-Conference</option><option value="t:All-League">All-League</option><option value="t:All-Region">All-Region</option><option value="team:First Team">First-Team</option><option value="team:Second Team">Second-Team</option><option value="t:Honorable Mention">Honorable Mention</option></optgroup>
         <optgroup label="More accolades"><option value="t:All-American">All-American</option><option value="gatorade">Gatorade Player of the Year</option><option value="t:State Champion">State Champion</option><option value="t:All-City">All-City</option><option value="t:Hall of Fame">Hall of Fame</option><option value="drafted">Drafted by a pro team</option><option value="intl">Olympic / international</option><option value="any">Any honor on record</option></optgroup>
@@ -1384,7 +1384,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       <datalist id="regSchools"></datalist>
       <div class="rg-two">
         <label>5. College<input id="rgCollege" maxlength="160" placeholder="Leave blank if none"></label>
-        <label>6. Professional team(s)<input id="rgPro" maxlength="300" placeholder="e.g. Arizona Cardinals, Phoenix Mercury"></label>
+        <label>6. Pro team(s)<input id="rgPro" maxlength="300" placeholder="e.g. Arizona Cardinals, Phoenix Mercury"></label>
       </div>
       <label>7. Awards &amp; honors<textarea id="rgHonors" rows="3" maxlength="2000" placeholder="e.g. All-State 2008, All-Region 2007, team captain"></textarea></label>
       <div class="rg-three">
@@ -1460,7 +1460,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
 (function(){
   "use strict";
   var SPORTS=["Basketball","Football","Baseball","Softball","Soccer","Volleyball","Track & Field","Cross Country","Wrestling","Swimming & Diving","Tennis","Golf","Beach Volleyball","Lacrosse","Gymnastics","Field Hockey","Ice Hockey","Cycling","Archery","Judo","Boxing","Mixed Martial Arts","Badminton"];
-  var LEVELS=["NCAA Division I","NCAA Division II","NCAA Division III","NCAA (division not listed)","NAIA","NJCAA (Junior College)","College (level not listed)","Professional","Not playing in college"];
+  var LEVELS=["NCAA Division I","NCAA Division II","NCAA Division III","NCAA (division not listed)","NAIA","NJCAA (Junior College)","College (level not listed)","Pro","Not playing in college"];
   var AWARD_TYPES=["Player of the Year", "All-American", "All-State", "All-Conference", "All-Region", "All-League", "All-City", "Honorable Mention", "State Champion", "Hall of Fame"];
   var AWARD_ORDER={};AWARD_TYPES.forEach(function(t,i){AWARD_ORDER[t]=i});
   function awardCls(t){return t==="Player of the Year"||t==="All-American"||t==="State Champion"||t==="Hall of Fame"?"star":t==="All-State"?"state":t==="Honorable Mention"?"hm":"league"}
@@ -1480,7 +1480,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
     {id:"ex8",name:"Caleb Morris",school:"Palo Fierro High School",city:"Yuma",sport:"Baseball",position:"Pitcher",gradYear:2018,path:"College",college:"Arizona Western College",collegeLevel:"NJCAA (Junior College)",awards:[{type:"All-State",year:2018},{type:"All-League",year:2017}]}
   ];
   var ROSTER_HOME=[{n:"Isaiah Hunt",no:"34",d:"Class of 2016 · Arizona State · All-State"},{n:"Marcus Delgado",no:"3",d:"Class of 2022 · Grand Canyon · All-State"},{n:"Tyler Nguyen",no:"11",d:"Class of 2019 · Ottawa Arizona · All-League"},{n:"Andre Lewis",no:"23",d:"Class of 2014 · Coyotes assistant coach"},{n:"Kendall Price",no:"5",d:"Class of 2017 · Grand Canyon · All-League"}];
-  var ROSTER_AWAY=[{n:"Aaliyah Brooks",no:"21",d:"Class of 2021 · Northern Arizona · All-State"},{n:"Devin Castillo",no:"2",d:"Class of 2018 · Arizona Western · All-State"},{n:"Destiny Okafor",no:"8",d:"Class of 2022 · Arizona Christian · Honorable Mention"},{n:"Malik Johnson",no:"15",d:"Class of 2015 · Professional overseas · All-State"},{n:"Ryan Patel",no:"30",d:"Class of 2019 · Grand Canyon · All-League"}];
+  var ROSTER_AWAY=[{n:"Aaliyah Brooks",no:"21",d:"Class of 2021 · Northern Arizona · All-State"},{n:"Devin Castillo",no:"2",d:"Class of 2018 · Arizona Western · All-State"},{n:"Destiny Okafor",no:"8",d:"Class of 2022 · Arizona Christian · Honorable Mention"},{n:"Malik Johnson",no:"15",d:"Class of 2015 · Pro overseas · All-State"},{n:"Ryan Patel",no:"30",d:"Class of 2019 · Grand Canyon · All-League"}];
 
   var $=function(id){return document.getElementById(id)};
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -1534,7 +1534,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
       t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,[a.collegeLevel,a.path&&a.path!=="College"?a.path:""].filter(Boolean).join(" \u00b7 ")));
     }else{
       logo=slotBox("clogo empty","\u2014");
-      t.appendChild(el("b",null,a.path==="Pro"?"Professional":a.path==="Coaching"?"Coaching":"\u2014"));t.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));
+      t.appendChild(el("b",null,a.path==="Pro"?"Pro":a.path==="Coaching"?"Coaching":"\u2014"));t.appendChild(el("small",null,a.proTeam||a.collegeLevel||""));
     }
     var pro=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;
     if(!pro){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
@@ -1588,7 +1588,7 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
     var fy=$("fYear").value;if(fy){if(fy.charAt(0)==="d"){var d=+fy.slice(1);if(!(a.gradYear>=d&&a.gradYear<d+10))return false}else if(String(a.gradYear)!==fy)return false}
     var fg=$("fGender").value;if(fg&&a.gender!==fg)return false;
     var fc=$("fCollege").value;if(fc==="*"){if(!a.college||a.collegeLevel==="Not playing in college")return false}else if(fc&&a.college!==fc)return false;
-    var fp=$("fPro").value;if(fp==="*"){if(!(a.proTeam||a.path==="Pro"||a.collegeLevel==="Professional"))return false}else if(fp&&!proTokens(a.proTeam).some(function(t){return t===fp||proLabel(t)===fp}))return false;
+    var fp=$("fPro").value;if(fp==="*"){if(!(a.proTeam||a.path==="Pro"||a.collegeLevel==="Pro"))return false}else if(fp&&!proTokens(a.proTeam).some(function(t){return t===fp||proLabel(t)===fp}))return false;
     var aw=$("fAward").value;if(aw&&!honorMatch(a,aw))return false;
     return true;
   }
@@ -1630,8 +1630,8 @@ button.spp.add:hover{color:var(--ink);border-color:var(--ink)}
 
   /* ---------- render: home stats + school page ---------- */
   function countAwards(list,type){return list.reduce(function(n,a){return n+(a.awards||[]).filter(function(w){return w.type===type}).length},0)}
-  function inPros(list){return list.filter(function(a){return a.path==="Pro"||a.collegeLevel==="Professional"}).length}
-function inCollege(list){return list.filter(function(a){return a.college&&a.collegeLevel!=="Not playing in college"&&a.collegeLevel!=="Professional"}).length}
+  function inPros(list){return list.filter(function(a){return a.path==="Pro"||a.collegeLevel==="Pro"}).length}
+function inCollege(list){return list.filter(function(a){return a.college&&a.collegeLevel!=="Not playing in college"&&a.collegeLevel!=="Pro"}).length}
   function renderStats(){
     var L=real;
     $("sAth").textContent=L.length;
@@ -1732,7 +1732,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   }
   function renderCollege(){
     var box=$("collegeLevels");box.textContent="";
-    var L=athletes().filter(function(a){return a.college&&a.collegeLevel!=="Not playing in college"&&a.collegeLevel!=="Professional"});
+    var L=athletes().filter(function(a){return a.college&&a.collegeLevel!=="Not playing in college"&&a.collegeLevel!=="Pro"});
     if(!L.length){box.appendChild(el("p","muted","No alumni with a college on record yet. Add a college when you add an athlete."));return}
     LEVELS.forEach(function(lv){
       var g=L.filter(function(a){return a.collegeLevel===lv}).sort(function(x,y){return (y.gradYear||0)-(x.gradYear||0)});if(!g.length)return;

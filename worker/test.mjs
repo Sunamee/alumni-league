@@ -20,8 +20,8 @@ test("maps college levels and sports", () => {
   assert.equal(normLevel("NCAA D1"), "NCAA Division I");
   assert.equal(normLevel("Division II"), "NCAA Division II");
   assert.equal(normLevel("juco"), "NJCAA (Junior College)");
-  assert.equal(normLevel("", "Pro"), "Professional");
-  assert.equal(normLevel("signed with MLB club"), "Professional");
+  assert.equal(normLevel("", "Pro"), "Pro");
+  assert.equal(normLevel("signed with MLB club"), "Pro");
   assert.equal(normSport("Girls Basketball"), "Basketball");
   assert.equal(normSport("track and field"), "Track & Field");
   assert.equal(normSport("Pickleball"), null);

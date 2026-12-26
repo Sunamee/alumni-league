@@ -6,7 +6,7 @@ export const SPORTS = ["Basketball", "Football", "Baseball", "Softball", "Soccer
   "Wrestling", "Swimming & Diving", "Tennis", "Golf", "Beach Volleyball", "Lacrosse", "Gymnastics", "Field Hockey", "Ice Hockey",
   "Cycling", "Archery", "Judo", "Boxing", "Mixed Martial Arts", "Badminton"];
 export const LEVELS = ["NCAA Division I", "NCAA Division II", "NCAA Division III", "NCAA (division not listed)", "NAIA", "NJCAA (Junior College)",
-  "College (level not listed)", "Professional", "Not playing in college"];
+  "College (level not listed)", "Pro", "Not playing in college"];
 export const CONFERENCES = ["6A", "5A", "4A", "3A", "2A", "1A"];
 
 export function slugify(t) {
@@ -52,8 +52,8 @@ export function normAward(type) {
 
 export function normLevel(level, path) {
   const t = String(level ?? "").toLowerCase();
-  if (!t) return path === "Pro" ? "Professional" : null;
-  if (/pro|mlb|nba|nfl|wnba|mls|nwsl|overseas|minor league/.test(t)) return "Professional";
+  if (!t) return path === "Pro" ? "Pro" : null;
+  if (/pro|mlb|nba|nfl|wnba|mls|nwsl|overseas|minor league/.test(t)) return "Pro";
   if (/juco|junior college|njcaa|community college/.test(t)) return "NJCAA (Junior College)";
   if (/naia/.test(t)) return "NAIA";
   if (/(division|d)\s*(iii|3)\b/.test(t)) return "NCAA Division III";
@@ -93,7 +93,7 @@ export function cleanAthlete(a, { thisYear = new Date().getFullYear() } = {}) {
   if (!/\s/.test(name)) return null;                           // need a full name
   let path = ["College", "Pro", "Coaching", "Other"].includes(a?.path) ? a.path : null;
   const collegeLevel = normLevel(a?.collegeLevel ?? a?.college_level, path);
-  if (!path) path = collegeLevel === "Professional" ? "Pro" : a?.college ? "College" : null;
+  if (!path) path = collegeLevel === "Pro" ? "Pro" : a?.college ? "College" : null;
   const awards = [];
   for (const w of Array.isArray(a?.awards) ? a.awards : []) {
     const type = normAward(w?.type ?? w);

@@ -5,7 +5,7 @@ SRC, OUT, REPORT = sys.argv[1], sys.argv[2], sys.argv[3]
 rows = list(csv.DictReader(open(SRC, encoding="utf-8-sig", newline="")))
 
 SPORT = {"Track and Field": "Track & Field", "Swimming": "Swimming & Diving", "Diving": "Swimming & Diving"}
-PRO_LEVELS = {"NFL", "Independent", "Triple-A", "High-A", "MLB", "NFL (archive-listed)", "Single-A", "Double-A", "Professional",
+PRO_LEVELS = {"NFL", "Independent", "Triple-A", "High-A", "MLB", "NFL (archive-listed)", "Single-A", "Double-A", "Professional", "Pro",
               "Rookie", "Short-season A", "CFL (archive-listed)", "Arena (archive-listed)", "USFL (archive-listed)",
               "AFA (archive-listed)", "WFL (archive-listed)"}
 
@@ -44,7 +44,7 @@ def awards_from(text):
 def level_and_path(r):
     lvl, pro, college = g(r, "Highest Documented Sport Level"), g(r, "Professional League / Level"), g(r, "College(s)")
     if lvl in PRO_LEVELS or (pro and lvl not in ("International / Olympic", "International competition")):
-        return "Professional", "Pro"
+        return "Pro", "Pro"
     if lvl in ("NCAA roster", "NCAA"):
         return "NCAA (division not listed)", "College"
     if lvl == "Junior college":
@@ -71,7 +71,7 @@ def bio_for(r, other_schools):
         parts.append("College: " + col.replace("; ", ", ") + (f" ({cs})" if cs else "") + "." + (" " + ca.rstrip(".") + "." if ca else ""))
     pl, pt, ps, pa = g(r, "Professional League / Level"), g(r, "Professional Teams (if listed)"), g(r, "Professional Seasons Documented"), g(r, "Professional Accolades / Achievements")
     if pl or ps:
-        s = "Professional: " + (pl.replace("; ", ", ") if pl else "")
+        s = "Pro: " + (pl.replace("; ", ", ") if pl else "")
         if pt: s += f" ({pt.replace('; ', ', ')})"
         if ps and ps != pl: s += f", {ps}"
         parts.append(s.strip(" ,") + "." + (" " + pa.rstrip(".") + "." if pa and pa not in ("MLB",) else ""))

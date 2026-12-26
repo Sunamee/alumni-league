@@ -308,7 +308,7 @@ async function logos() {
         const nm = p.label || p.name;
         const what = p.kind === "school" ? `${nm}, a high school in Arizona (USA)`
           : p.kind === "college" ? `${nm}, a college athletics program${p.level ? " (" + p.level + ")" : ""} that Arizona high school athletes went on to play for`
-          : `${nm}, a professional sports team or league${p.level ? " (" + p.level + ")" : ""}`;
+          : `${nm}, a pro sports team or league${p.level ? " (" + p.level + ")" : ""}`;
         const { data, found, usage } = await ask(`Find web pages that show the official athletics logo of ${what}.
 Prefer, in this order: the program's own official athletics website, its MaxPreps school page (for high schools), its Wikipedia article.
 Answer with {"pages":[{"url":"https://...","why":"one short line"}]}: at most 3 page URLs taken from your search results, best first.
