@@ -1532,6 +1532,13 @@ head=head.replace('/* program logos */', '''.brand-name{display:flex;align-items
 .brand-name b{display:block;line-height:1;padding-top:2px}
 /* program logos */''',1)
 
+# ---------- home page labels ----------
+swap_final(r'''<a class="btn primary ev-cta" href="#rivalry">Get rivalry game tickets</a>''', r'''<a class="btn primary ev-cta" href="#rivalry">Rivalry Games</a>''')
+swap_final(r'''<li><a href="#athletes"><i></i>Alumni database</a></li>''', r'''<li><a href="#athletes"><i></i>Alumni Database</a></li>''')
+swap_final(r'''<li><a href="#rivalry"><i class="g"></i>Rivalry games</a></li>''', r'''<li><a href="#rivalry"><i class="g"></i>Rivalry Games</a></li>''')
+swap_final(r'''href="#athletes" style="justify-self:start">Open the alumni database</a>''', r'''href="#athletes" style="justify-self:start">Alumni Database</a>''')
+swap_final(r'''var go=el("button","btn primary","Read the story →");''', r'''var go=el("button","btn primary","Read Story");go.setAttribute("aria-label","Read story: "+s.title);''')
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
