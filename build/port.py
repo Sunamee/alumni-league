@@ -1510,6 +1510,24 @@ head=head.replace('/* program logos */', '''/* college bound: one Awards badge l
 .cb-awards:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 /* program logos */''',1)
 
+# ---------- header: no 'Arizona' under the name; name lines up with the tabs ----------
+swap_final(r'''aria-label="Alumni League Arizona home"''', r'''aria-label="Alumni League home"''')
+swap_final(r'''<span><b>Alumni League</b><small>Arizona</small></span>''', r'''<span class="brand-name"><b>Alumni League</b></span>''')
+head=head.replace('/* program logos */', '''.brand-name{display:flex;align-items:center}
+@media (max-width:1100px){.top nav .nav{padding-left:21px}}
+@media (min-width:1101px) and (max-width:1560px){
+  .hsearch{position:relative;flex:0 0 36px!important;width:36px;min-width:36px!important;max-width:36px;height:36px}
+  .hsearch button{display:none!important}
+  .hsearch input{position:absolute;right:0;top:0;width:34px;padding:0 0 0 36px;color:transparent;cursor:pointer;z-index:5;transition:width .2s ease,padding .2s ease;
+    background:#2A2D32 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2'/%3E%3Cpath d='M16 16l4.5 4.5' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 9px 50%/18px 18px}
+  .hsearch input::placeholder{color:transparent}
+  .hsearch input::-webkit-search-cancel-button{display:none}
+  .hsearch input:focus,.hsearch input:not(:placeholder-shown){width:300px;padding:0 14px 0 36px;color:#FFFFFF;cursor:text;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .hsearch input:focus::placeholder{color:#9AA1AB}
+}
+.brand-name b{display:block;line-height:1;padding-top:2px}
+/* program logos */''',1)
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)

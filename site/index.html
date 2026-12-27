@@ -983,6 +983,19 @@ html.pt-lock{overflow:hidden}
 .cb-awards{display:inline-flex;align-items:center;align-self:flex-start;justify-self:start;gap:4px;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;background:#FDE9B6;color:#5B3B00;text-decoration:none;border:1px solid #F1CF7A}
 .cb-awards:hover{background:#F8D981}
 .cb-awards:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.brand-name{display:flex;align-items:center}
+@media (max-width:1100px){.top nav .nav{padding-left:21px}}
+@media (min-width:1101px) and (max-width:1560px){
+  .hsearch{position:relative;flex:0 0 36px!important;width:36px;min-width:36px!important;max-width:36px;height:36px}
+  .hsearch button{display:none!important}
+  .hsearch input{position:absolute;right:0;top:0;width:34px;padding:0 0 0 36px;color:transparent;cursor:pointer;z-index:5;transition:width .2s ease,padding .2s ease;
+    background:#2A2D32 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2'/%3E%3Cpath d='M16 16l4.5 4.5' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 9px 50%/18px 18px}
+  .hsearch input::placeholder{color:transparent}
+  .hsearch input::-webkit-search-cancel-button{display:none}
+  .hsearch input:focus,.hsearch input:not(:placeholder-shown){width:300px;padding:0 14px 0 36px;color:#FFFFFF;cursor:text;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .hsearch input:focus::placeholder{color:#9AA1AB}
+}
+.brand-name b{display:block;line-height:1;padding-top:2px}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -999,9 +1012,9 @@ html.pt-lock{overflow:hidden}
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#home" aria-label="Alumni League Arizona home">
+    <a class="brand" href="#home" aria-label="Alumni League home">
       <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--blue)"/><g transform="translate(20 30)"><path d="M-18 0 A18 18 0 0 1 18 0 Z" fill="var(--gold)"/><path d="M0 0 L-18 0 A18 18 0 0 1 -15.6 -9 Z M0 0 L-12.7 -12.7 A18 18 0 0 1 -4.7 -17.4 Z M0 0 L4.7 -17.4 A18 18 0 0 1 12.7 -12.7 Z M0 0 L15.6 -9 A18 18 0 0 1 18 0 Z" fill="var(--red)"/><path d="M0 -10 l2.9 6 6.6 .8 -4.9 4.5 1.3 6.5 -5.9 -3.3 -5.9 3.3 1.3 -6.5 -4.9 -4.5 6.6 -.8z" transform="translate(0 4) scale(.62)" fill="var(--copper)" stroke="#FFFFFF" stroke-width="1.2"/></g></svg>
-      <span><b>Alumni League</b><small>Arizona</small></span>
+      <span class="brand-name"><b>Alumni League</b></span>
     </a>
     <nav aria-label="Main"><ul class="nav">
       <li><a href="#home" data-nav="home">Home</a></li>
