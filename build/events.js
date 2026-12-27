@@ -48,7 +48,9 @@
       var w=el("span","rv-when"),dd=el("time",null,fmt(e.date,{weekday:"short",month:"short",day:"numeric",year:"numeric"}));dd.dateTime=e.date;w.appendChild(dd);if(e.time)w.appendChild(el("span","rv-time",e.time));
       tx.appendChild(w);b.appendChild(tx);b.setAttribute("aria-label","Show "+e.title+" in the matchup banner");
       b.onclick=function(){show(list.indexOf(e));var h=document.querySelector(".rival-hero");if(h){h.scrollIntoView({behavior:"smooth",block:"start"});try{h.focus({preventScroll:true})}catch(_){}}};
-      li.appendChild(b);g.appendChild(li);
+      li.appendChild(b);
+      if(e.ticket){var tk=el("a","rv-tk","Tickets");tk.href=e.ticket;tk.target="_blank";tk.rel="noopener noreferrer";tk.setAttribute("aria-label","Buy tickets for "+e.title+" (opens the ticket seller in a new tab)");li.appendChild(tk);li.classList.add("has-tk")}
+      g.appendChild(li);
     });
     var ex=$("rvEvEx");if(ex)ex.hidden=!list.slice(0,10).some(function(e){return e.example});
   }
@@ -70,6 +72,10 @@
       gi.appendChild(el("span",null,fmt(e.date,{weekday:"long",month:"long",day:"numeric",year:"numeric"})));
       var tm=[e.doors?"Doors "+e.doors:"",e.time?"Start "+e.time:""].filter(Boolean).join(" · ");if(tm)gi.appendChild(el("span",null,tm));
       if(e.venue)gi.appendChild(el("span",null,e.venue));}
+    var bt=$("rvBuy");if(!bt){bt=el("a","btn primary rv-buy");bt.id="rvBuy";bt.target="_blank";bt.rel="noopener noreferrer";
+      bt.innerHTML='<span>Buy tickets</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var gi2=h.querySelector(".gameinfo");if(gi2)gi2.parentNode.insertBefore(bt,gi2.nextSibling);else h.appendChild(bt)}
+    bt.hidden=!e.ticket;if(e.ticket){bt.href=e.ticket;bt.setAttribute("aria-label","Buy tickets for "+e.title+" (opens the ticket seller in a new tab)")}else bt.removeAttribute("href");
     var n=$("rvCount");if(n)n.textContent=(cur+1)+" / "+list.length;
     var one=list.length<2;["rvPrev","rvNext"].forEach(function(id){var b=$(id);if(b)b.hidden=one});
     var f=$("rvHeroEx");if(f)f.hidden=!e.example;
@@ -88,7 +94,8 @@
     var x0=null;h.addEventListener("touchstart",function(ev){x0=ev.touches[0].clientX},{passive:true});
     h.addEventListener("touchend",function(ev){if(x0==null)return;var dx=ev.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1))});
   }
-  function fromRow(r){return {id:r.id,date:r.game_date,time:r.game_time,doors:r.doors_time,title:r.title,kicker:r.kicker,sport:r.sport,venue:r.venue,
+  function safeUrl(u){return typeof u==="string"&&/^https:\/\/[^\s<>"]+$/.test(u)?u:""}
+  function fromRow(r){return {id:r.id,ticket:safeUrl(r.ticket_url),date:r.game_date,time:r.game_time,doors:r.doors_time,title:r.title,kicker:r.kicker,sport:r.sport,venue:r.venue,
     home:{name:r.home_name,city:r.home_city,abbr:r.home_abbr},away:{name:r.away_name,city:r.away_city,abbr:r.away_abbr}}}
   function load(){
     if(!(window.AL&&AL.sb&&!AL.demo))return;

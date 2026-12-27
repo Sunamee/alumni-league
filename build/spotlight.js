@@ -37,12 +37,13 @@
     box.textContent="";
     var narrow=window.matchMedia&&matchMedia("(max-width: 700px)").matches,limit=MAX;
     picks.slice(0,limit).forEach(function(a){
-      var c=el("a","spp spot");c.href="#athlete/"+encodeURIComponent(a.id);c.style.setProperty("--pc",hue(a.name));
-      if(a.photoPath&&window.AL&&AL.mediaUrl){var im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=AL.mediaUrl(a.photoPath);c.appendChild(im)}
-      else{var ini=el("span","spp-in",String(a.name||"?").split(/\s+/).map(function(w){return w[0]||""}).slice(0,2).join("").toUpperCase());ini.setAttribute("aria-hidden","true");c.appendChild(ini)}
-      if(aS(a))c.appendChild(el("span","spp-as","All-State"));
-      var t=el("span","spp-t");t.appendChild(el("b",null,a.name));
-      t.appendChild(el("small",null,[a.sport,a.gradYear?"\u2019"+String(a.gradYear).slice(-2):""].filter(Boolean).join(" \u00b7 ")));
+      var c=el("a","spot");c.href="#athlete/"+encodeURIComponent(a.id);
+      var ph=el("span","spot-ph");ph.style.setProperty("--pc",hue(a.name));c.appendChild(ph);
+      if(a.photoPath&&window.AL&&AL.mediaUrl){var im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=AL.mediaUrl(a.photoPath);ph.appendChild(im)}
+      else{var ini=el("span","spot-in",String(a.name||"?").split(/\s+/).map(function(w){return w[0]||""}).slice(0,2).join("").toUpperCase());ini.setAttribute("aria-hidden","true");ph.appendChild(ini)}
+      if(aS(a))ph.appendChild(el("span","spot-as","All-State"));
+      var t=el("span","spot-t");t.appendChild(el("b",null,a.name));
+      t.appendChild(el("small",null,[a.sport,a.gradYear?"Class of "+a.gradYear:""].filter(Boolean).join(" \u00b7 ")));
       var where=short(a.college)||(a.proTeam?short(a.proTeam):"")||short(a.school);if(where)t.appendChild(el("small",null,where));
       c.appendChild(t);
       c.setAttribute("aria-label",a.name+", "+[a.sport,a.gradYear?"class of "+a.gradYear:"",a.school].filter(Boolean).join(", ")+". Open profile.");

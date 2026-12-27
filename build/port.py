@@ -780,8 +780,9 @@ picker = open(teams_js.replace("teams.js", "picker.js"), encoding="utf-8").read(
 rank = open(teams_js.replace("teams.js", "rank.js"), encoding="utf-8").read()
 phototag = open(teams_js.replace("teams.js", "phototag.js"), encoding="utf-8").read()
 spotlight = open(teams_js.replace("teams.js", "spotlight.js"), encoding="utf-8").read()
+pages_js = open(teams_js.replace("teams.js", "pages.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n\n<script>\n" + spotlight + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n\n<script>\n" + spotlight + "</script>\n\n<script>\n" + pages_js + "</script>\n" + s[last:]
 
 # ---------- aligned program cells (high school, college, pro) ----------
 def swap_final(a, b):
@@ -1558,13 +1559,19 @@ head=head.replace('/* program logos */', '''/* spotlight */
 .spot-sec{display:grid;gap:12px}
 .spot-head{margin-bottom:0}
 .spot-note{margin:0;font-size:13.5px;color:var(--muted)}
-.spot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.spot-grid .spp{aspect-ratio:4/3}
-.spot-grid .spp .spp-in{font-size:clamp(28px,4vw,54px)}
-.spot-grid .spp-t b{font-size:15px}.spot-grid .spp-t small{font-size:12px}
+.spot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.spot{position:relative;display:grid;gap:10px;align-content:start;text-decoration:none;color:var(--ink);padding:10px;border-radius:16px;background:var(--raised);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);transition:transform .15s ease,box-shadow .15s ease}
+.spot:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.14),0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+.spot-ph{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--pc,#1D2B45);color:#FFFFFF}
+.spot-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.spot-in{font-family:var(--f-display);font-weight:800;font-size:clamp(40px,5vw,72px);letter-spacing:.02em;opacity:.95}
+.spot-as{position:absolute;left:8px;bottom:8px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--state);color:var(--state-ink)}
+.spot-t{display:grid;gap:2px;text-align:center;padding:0 4px 4px;min-width:0}
+.spot-t b{font-family:var(--f-display);font-size:21px;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere}
+.spot-t small{font-size:13px;color:var(--muted);line-height:1.3}
 .spot-more{justify-self:center}
-@media (max-width:700px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spot-grid .spp{aspect-ratio:1}}
-.spot-star{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(5,10,20,.55);color:#FFFFFF;cursor:pointer;padding:0}
+@media (max-width:700px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.spot{padding:7px}.spot-t b{font-size:17px}.spot-t small{font-size:12px}}
+.spot-star{position:absolute;top:16px;right:16px;z-index:2;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(5,10,20,.55);color:#FFFFFF;cursor:pointer;padding:0}
 .spot-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .spot-star.on{color:#F5B301}.spot-star.on svg{fill:currentColor}
 .spot-star:hover{background:rgba(5,10,20,.8)}
@@ -1574,6 +1581,24 @@ head=head.replace('/* program logos */', '''/* spotlight */
 .ap-star.on{border-color:#F5B301;background:#FFF6D6}.ap-star.on svg{fill:#F5B301;stroke:#B98500}
 .ap-star:disabled{opacity:.6;cursor:default}
 /* program logos */''',1)
+
+# ---------- footer: 3x3 menu and its pages ----------
+_pdir = teams_js.replace("teams.js", "")
+swap_final('<footer>\n  <div class="wrap"><span>Alumni League Arizona · A permanent home for every program\'s alumni</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>\n</footer>',
+  open(_pdir + "pages.html", encoding="utf-8").read() + """
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="ft-brand"><b>Arizona</b><span>Alumni League Arizona · A permanent home for every program's alumni</span></div>
+    <nav class="ft-menu" aria-label="Footer"><ul>
+      <li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li>
+      <li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li>
+      <li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li>
+    </ul></nav>
+    <div class="ft-bottom"><span>© 2026 Alumni League Arizona</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>
+  </div>
+</footer>""")
+swap_final('"register","vote"];', '"register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness"];')
+head=head.replace('/* program logos */', open(_pdir + "pages.css", encoding="utf-8").read() + '\n/* program logos */',1)
 
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re

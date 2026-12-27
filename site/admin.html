@@ -78,7 +78,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="rivalry">Rivalry</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Logo</a></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="rivalry">Rivalry</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><button type="button" data-tab="msgs">Messages</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Logo</a></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -158,6 +158,9 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
           <label style="flex:2 1 260px">Venue<input id="rgVenue" maxlength="160" placeholder="Coyote Gym, Cholla Springs HS"></label>
         </div>
         <div class="bar">
+          <label style="flex:3 1 420px">Ticket link (optional)<input id="rgTicket" type="url" maxlength="500" inputmode="url" placeholder="https://www.your-ticket-seller.com/event/…" aria-describedby="rgTicketHint"><small id="rgTicketHint" class="muted" style="font-weight:400">Paste the event page from your ticket seller (GoFan, Eventbrite, Ticketmaster, HomeTown and so on). A "Buy tickets" button opens it in a new tab.</small></label>
+        </div>
+        <div class="bar">
           <label style="flex:2 1 260px">Home team<input id="rgHome" maxlength="80" required placeholder="Cholla Springs Coyotes"></label>
           <label style="flex:1 1 150px">Home city<input id="rgHomeCity" maxlength="60" placeholder="Gilbert"></label>
           <label style="flex:0 1 110px">Initials<input id="rgHomeAbbr" maxlength="4" placeholder="CS"></label>
@@ -210,6 +213,19 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   </section>
 
   <!-- REGISTRATIONS -->
+  <section id="t-msgs" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Messages</h2>
+      <p class="muted" style="margin:0">What people send from the Contact Us, Join Us, Fundraiser and Fitness pages. Only admins can see these. Reply by email, then mark a message handled.</p>
+      <div class="bar">
+        <label>Form<select id="msF"><option value="">All forms</option><option value="contact">Contact Us</option><option value="join">Join Us</option><option value="fundraiser">Fundraiser</option><option value="fitness">Fitness</option></select></label>
+        <label>Status<select id="msS"><option value="new">New</option><option value="handled">Handled</option><option value="archived">Archived</option><option value="">All</option></select></label>
+        <button class="btn" type="button" id="msCsv">Download CSV</button>
+      </div>
+      <div class="stats" id="msStats"></div>
+    </div>
+    <div id="msList" style="display:grid;gap:10px"></div>
+  </section>
   <section id="t-regs" hidden style="display:grid;gap:14px">
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase">Registrations</h2>
@@ -314,14 +330,14 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     $("who").textContent=session.user.email||"";$("signOut").hidden=false;
     return Promise.resolve({data:AL.isAdmin}).then(function(x){
       if(x.data!==true){$("gateText").textContent="";var p=$("gateText");p.appendChild(document.createTextNode("This account isn't an admin yet. An existing admin, or you in the Supabase SQL editor, can add it with: "));p.appendChild(el("code",null,"insert into admins (user_id, email) values ('"+session.user.id+"', '"+(session.user.email||"").replace(/'/g,"")+"');"));return}
-      $("gate").hidden=true;$("tabs").hidden=false;show(["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry"].indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"queue");loadSchools();
+      $("gate").hidden=true;$("tabs").hidden=false;show(["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs"].indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"queue");loadSchools();
     });
   });
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
-    if(t==="queue"){loadQueue(true);loadPhotoTags();forumBadge()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames()}
+  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
+    if(t==="queue"){loadQueue(true);loadPhotoTags();forumBadge();msgBadge()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames();if(t==="msgs")loadMsgs()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){var t=b.getAttribute("data-tab");show(t);try{history.replaceState(null,"","#"+t)}catch(_){}}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -623,9 +639,49 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       });
     });
   }
+  /* ---------- messages from the footer pages ---------- */
+  var MSK={contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness"},msRows=[];
+  function msgBadge(){if(!sb)return;sb.from("site_messages").select("id",{count:"exact",head:true}).eq("status","new").then(function(r){var b=document.querySelector('#tabs [data-tab="msgs"]');if(b&&!r.error)b.textContent=r.count?"Messages ("+r.count+")":"Messages"})}
+  function loadMsgs(){
+    var box=$("msList");box.textContent="";msgBadge();
+    var q=sb.from("site_messages").select("*").order("created_at",{ascending:false}).limit(500);
+    if($("msF").value)q=q.eq("kind",$("msF").value);if($("msS").value)q=q.eq("status",$("msS").value);
+    q.then(function(r){
+      if(r.error){box.appendChild(el("p","msg err",/site_messages|schema cache/.test(r.error.message)?"Messages aren't set up yet.":r.error.message));return}
+      msRows=r.data||[];$("msStats").textContent=msRows.length+" message"+(msRows.length===1?"":"s");
+      if(!msRows.length){box.appendChild(el("p","muted","Nothing here."));return}
+      msRows.forEach(function(m){
+        var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,m.name));h.appendChild(el("span","chip",MSK[m.kind]||m.kind));
+        if(m.topic)h.appendChild(el("span","chip",m.topic));if(m.status!=="new")h.appendChild(el("span","chip",m.status==="handled"?"Handled":"Archived"));
+        h.appendChild(el("span","when",new Date(m.created_at).toLocaleString()));c.appendChild(h);
+        var who=el("p","muted");who.style.margin="6px 0 0";who.style.fontSize="13.5px";
+        var ma=el("a",null,m.email);ma.href="mailto:"+encodeURIComponent(m.email).replace(/%40/g,"@")+"?subject="+encodeURIComponent("Re: your "+(MSK[m.kind]||"message")+" message to Alumni League");who.appendChild(ma);
+        [m.phone,m.organization].filter(Boolean).forEach(function(x){who.appendChild(document.createTextNode(" · "+x))});c.appendChild(who);
+        var d=m.details||{},parts=Object.keys(d).map(function(k){var v=d[k];return k.replace(/_/g," ").replace(/^./,function(x){return x.toUpperCase()})+": "+(Array.isArray(v)?v.join(", "):v)});
+        if(parts.length){var dp=el("p",null,parts.join("  ·  "));dp.style.margin="6px 0 0";dp.style.fontSize="13.5px";c.appendChild(dp)}
+        var body=el("p",null,m.message);body.style.whiteSpace="pre-wrap";body.style.margin="8px 0 0";body.style.fontSize="14.5px";c.appendChild(body);
+        var a=el("div","acts");a.style.marginTop="10px";
+        function set(st){return function(){sb.from("site_messages").update({status:st}).eq("id",m.id).then(function(x){if(!x.error)loadMsgs()})}}
+        var rp=el("a","btn small primary","Reply by email");rp.href=ma.href;a.appendChild(rp);
+        if(m.status!=="handled"){var hb=el("button","btn small","Mark handled");hb.type="button";hb.onclick=set("handled");a.appendChild(hb)}
+        if(m.status!=="new"){var nb=el("button","btn small ghost","Mark new");nb.type="button";nb.onclick=set("new");a.appendChild(nb)}
+        if(m.status!=="archived"){var ab=el("button","btn small ghost","Archive");ab.type="button";ab.onclick=set("archived");a.appendChild(ab)}
+        var del=el("button","btn small danger","Delete");del.type="button";del.onclick=function(){if(del.dataset.sure!=="1"){del.dataset.sure="1";del.textContent="Delete permanently?";return}sb.from("site_messages").delete().eq("id",m.id).then(function(x){if(!x.error)loadMsgs()})};a.appendChild(del);
+        c.appendChild(a);box.appendChild(c);
+      });
+    });
+  }
+  $("msF").onchange=loadMsgs;$("msS").onchange=loadMsgs;
+  $("msCsv").onclick=function(){
+    var cols=["created_at","kind","status","name","email","phone","topic","organization","message","details"];
+    var esc=function(v){v=v==null?"":typeof v==="object"?JSON.stringify(v):String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    var csv=cols.join(",")+"\n"+msRows.map(function(m){return cols.map(function(k){return esc(m[k])}).join(",")}).join("\n");
+    var u=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download="alumni-league-messages.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+  };
+
   /* ---------- rivalry games ---------- */
   var rgEditing=null;
-  var RGF={title:"rgTitle",sport:"rgSport",kicker:"rgKicker",game_date:"rgDate",game_time:"rgTime",doors_time:"rgDoors",venue:"rgVenue",home_name:"rgHome",home_city:"rgHomeCity",home_abbr:"rgHomeAbbr",away_name:"rgAway",away_city:"rgAwayCity",away_abbr:"rgAwayAbbr"};
+  var RGF={title:"rgTitle",sport:"rgSport",kicker:"rgKicker",game_date:"rgDate",game_time:"rgTime",doors_time:"rgDoors",venue:"rgVenue",home_name:"rgHome",home_city:"rgHomeCity",home_abbr:"rgHomeAbbr",away_name:"rgAway",away_city:"rgAwayCity",away_abbr:"rgAwayAbbr",ticket_url:"rgTicket"};
   function rgReset(){rgEditing=null;$("rgForm").reset();$("rgActive").checked=true;$("rgFormH").textContent="Add a rivalry game";$("rgGo").textContent="Add game";$("rgCancel").hidden=true}
   function rgEdit(g){rgEditing=g.id;Object.keys(RGF).forEach(function(k){$(RGF[k]).value=g[k]||""});$("rgActive").checked=g.active;$("rgFormH").textContent="Edit rivalry game";$("rgGo").textContent="Save changes";$("rgCancel").hidden=false;$("rgMsg").textContent="";$("rgForm").scrollIntoView({behavior:"smooth",block:"start"})}
   $("rgCancel").onclick=rgReset;
@@ -634,6 +690,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     Object.keys(RGF).forEach(function(k){var v=$(RGF[k]).value.trim();row[k]=v||null});
     if(row.home_abbr)row.home_abbr=row.home_abbr.toUpperCase();if(row.away_abbr)row.away_abbr=row.away_abbr.toUpperCase();
     if(!row.title||!row.game_date||!row.home_name||!row.away_name){msg("rgMsg","Add the game name, date, home team and away team.","err");return}
+    if(row.ticket_url&&!/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(row.ticket_url)){msg("rgMsg","The ticket link must be a full web address that starts with https://","err");$("rgTicket").focus();return}
     $("rgGo").disabled=true;
     var q=rgEditing?sb.from("rivalry_games").update(row).eq("id",rgEditing):sb.from("rivalry_games").insert(row);
     q.then(function(r){$("rgGo").disabled=false;if(r.error){msg("rgMsg",r.error.message,"err");return}
@@ -650,6 +707,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
         h.appendChild(el("span","chip",g.game_date<t?"Played":g.active?"On the site":"Hidden"));if(g.sport)h.appendChild(el("span","chip",g.sport));
         h.appendChild(el("span","when",new Date(g.game_date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})+(g.game_time?" · "+g.game_time:"")));c.appendChild(h);
         var m=el("p","muted",g.home_name+" vs. "+g.away_name+(g.venue?" · "+g.venue:""));m.style.margin="6px 0 0";c.appendChild(m);
+        var tk=el("p","muted");tk.style.margin="4px 0 0";tk.style.fontSize="13px";
+        if(g.ticket_url){tk.appendChild(document.createTextNode("Tickets: "));var ta=el("a",null,g.ticket_url.replace(/^https:\/\//,"").slice(0,70));ta.href=g.ticket_url;ta.target="_blank";ta.rel="noopener noreferrer";tk.appendChild(ta)}else tk.textContent="No ticket link yet";c.appendChild(tk);
         var acts=el("div","acts");acts.style.marginTop="10px";
         var e=el("button","btn small primary","Edit");e.type="button";e.onclick=function(){rgEdit(g)};acts.appendChild(e);
         var v=el("button","btn small",g.active?"Hide":"Show");v.type="button";v.onclick=function(){v.disabled=true;sb.from("rivalry_games").update({active:!g.active}).eq("id",g.id).then(function(x){if(x.error){v.disabled=false;return}loadGames()})};acts.appendChild(v);
