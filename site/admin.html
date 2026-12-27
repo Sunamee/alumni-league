@@ -216,7 +216,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   <section id="t-msgs" hidden style="display:grid;gap:14px">
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase">Messages</h2>
-      <p class="muted" style="margin:0">What people send from the Contact Us, Join Us, Fundraiser and Fitness pages. Only admins can see these. Reply by email, then mark a message handled.</p>
+      <p class="muted" style="margin:0">What people send from the Contact Us, Join Us, Fundraiser and Fitness pages. Only admins can see these. Each morning Claude drafts a reply to new messages and registrations. Nothing is sent until you choose <b>Approve and open email</b>, which opens your email app with the reply ready to send.</p>
       <div class="bar">
         <label>Form<select id="msF"><option value="">All forms</option><option value="contact">Contact Us</option><option value="join">Join Us</option><option value="fundraiser">Fundraiser</option><option value="fitness">Fitness</option></select></label>
         <label>Status<select id="msS"><option value="new">New</option><option value="handled">Handled</option><option value="archived">Archived</option><option value="">All</option></select></label>
@@ -639,6 +639,34 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       });
     });
   }
+  /* ---------- Claude's draft replies (written daily by a scheduled task; nothing is sent until an admin approves) ---------- */
+  function draftBox(row,table,toEmail,fallbackSubject,after){
+    var w=el("div","draft");w.style.cssText="margin-top:12px;border:1px solid #D9C7F5;background:#F8F4FF;border-radius:10px;padding:12px 14px;display:grid;gap:8px";
+    var hd=el("div");hd.style.cssText="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px";
+    var tag=el("b",null,"Claude's draft reply");tag.style.color="#5B2BB5";hd.appendChild(tag);
+    if(row.replied_at){hd.appendChild(el("span","chip","Approved "+new Date(row.replied_at).toLocaleDateString()))}
+    else if(row.draft_at)hd.appendChild(el("span","muted","written "+new Date(row.draft_at).toLocaleString()+" · waiting for your approval"));
+    w.appendChild(hd);
+    var subj=el("input");subj.value=row.draft_subject||fallbackSubject;subj.maxLength=200;subj.setAttribute("aria-label","Subject");subj.style.cssText="font:inherit;font-size:14px;padding:7px 10px;border:1px solid #CBB8EC;border-radius:8px;background:#fff";w.appendChild(subj);
+    var ta=el("textarea");ta.value=row.draft_reply||"";ta.rows=Math.min(14,Math.max(5,(row.draft_reply||"").split("\n").length+1));ta.maxLength=6000;ta.setAttribute("aria-label","Reply");ta.style.cssText="font:inherit;font-size:14px;line-height:1.5;padding:9px 10px;border:1px solid #CBB8EC;border-radius:8px;background:#fff;resize:vertical";w.appendChild(ta);
+    var a=el("div","acts"),m=el("span","muted");m.style.fontSize="13px";
+    function save(extra){var u=Object.assign({draft_subject:subj.value.trim()||null,draft_reply:ta.value.trim()||null},extra||{});return sb.from(table).update(u).eq(table==="registrations"?"user_id":"id",table==="registrations"?row.user_id:row.id)}
+    var ok=el("button","btn small primary",row.replied_at?"Open in email again":"Approve and open email");ok.type="button";
+    ok.onclick=function(){
+      if(!ta.value.trim()){m.textContent="The reply is empty.";return}
+      var body=ta.value.trim();if(body.length>1800)m.textContent="Long reply: if your email app cuts it off, use Copy reply and paste it.";
+      var href="mailto:"+encodeURIComponent(toEmail).replace(/%40/g,"@")+"?subject="+encodeURIComponent(subj.value.trim()||fallbackSubject)+"&body="+encodeURIComponent(body);
+      ok.disabled=true;save({replied_at:new Date().toISOString()}).then(function(x){ok.disabled=false;if(x.error){m.textContent=x.error.message;return}
+        if(table==="site_messages"&&row.status==="new")sb.from(table).update({status:"handled"}).eq("id",row.id).then(function(){after&&after()});else after&&after()});
+      location.href=href;
+    };a.appendChild(ok);
+    var cp=el("button","btn small","Copy reply");cp.type="button";cp.onclick=function(){try{navigator.clipboard.writeText(ta.value).then(function(){m.textContent="Copied."})}catch(_){ta.select();m.textContent="Press Ctrl+C or Cmd+C to copy."}};a.appendChild(cp);
+    var sv=el("button","btn small ghost","Save edits");sv.type="button";sv.onclick=function(){save().then(function(x){m.textContent=x.error?x.error.message:"Saved."})};a.appendChild(sv);
+    var dc=el("button","btn small ghost","Discard draft");dc.type="button";dc.onclick=function(){sb.from(table).update({draft_subject:null,draft_reply:null,draft_at:null}).eq(table==="registrations"?"user_id":"id",table==="registrations"?row.user_id:row.id).then(function(x){if(!x.error)after&&after()})};a.appendChild(dc);
+    a.appendChild(m);w.appendChild(a);return w;
+  }
+  function draftNote(){var p=el("p","muted","No draft yet. Claude writes drafts for new items each morning.");p.style.cssText="font-size:12.5px;margin:8px 0 0";return p}
+
   /* ---------- messages from the footer pages ---------- */
   var MSK={contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness"},msRows=[];
   function msgBadge(){if(!sb)return;sb.from("site_messages").select("id",{count:"exact",head:true}).eq("status","new").then(function(r){var b=document.querySelector('#tabs [data-tab="msgs"]');if(b&&!r.error)b.textContent=r.count?"Messages ("+r.count+")":"Messages"})}
@@ -660,9 +688,10 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
         var d=m.details||{},parts=Object.keys(d).map(function(k){var v=d[k];return k.replace(/_/g," ").replace(/^./,function(x){return x.toUpperCase()})+": "+(Array.isArray(v)?v.join(", "):v)});
         if(parts.length){var dp=el("p",null,parts.join("  ·  "));dp.style.margin="6px 0 0";dp.style.fontSize="13.5px";c.appendChild(dp)}
         var body=el("p",null,m.message);body.style.whiteSpace="pre-wrap";body.style.margin="8px 0 0";body.style.fontSize="14.5px";c.appendChild(body);
+        c.appendChild(m.draft_reply?draftBox(m,"site_messages",m.email,"Re: your "+(MSK[m.kind]||"message")+" to Alumni League",loadMsgs):draftNote());
         var a=el("div","acts");a.style.marginTop="10px";
         function set(st){return function(){sb.from("site_messages").update({status:st}).eq("id",m.id).then(function(x){if(!x.error)loadMsgs()})}}
-        var rp=el("a","btn small primary","Reply by email");rp.href=ma.href;a.appendChild(rp);
+        var rp=el("a","btn small"+(m.draft_reply?"":" primary"),"Reply by email");rp.href=ma.href;a.appendChild(rp);
         if(m.status!=="handled"){var hb=el("button","btn small","Mark handled");hb.type="button";hb.onclick=set("handled");a.appendChild(hb)}
         if(m.status!=="new"){var nb=el("button","btn small ghost","Mark new");nb.type="button";nb.onclick=set("new");a.appendChild(nb)}
         if(m.status!=="archived"){var ab=el("button","btn small ghost","Archive");ab.type="button";ab.onclick=set("archived");a.appendChild(ab)}
@@ -899,6 +928,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       [["Email",x.email],["High school",x.high_school+(x.grad_year?" (Class of "+x.grad_year+")":"")],["College",x.college],["Pro teams",x.pro_teams],["Honors",x.honors],["Play in an alumni game",x.play_game],["Coach in an alumni game",x.coach_game],["Share fundraising info",x.share_fundraising]].forEach(function(p){if(!p[1])return;dl.appendChild(el("dt","muted",p[0]));var dd=el("dd",null,p[1]);dd.style.margin="0";dl.appendChild(dd)});
       c.appendChild(dl);
       if((x.invites||[]).length){var ip=el("p",null,"Alumni to invite ("+x.invites.length+"): "+x.invites.map(function(i){return (i.name?i.name+" ":"")+"<"+i.email+">"}).join(", "));ip.style.cssText="font-size:13.5px;margin:10px 0 0";c.appendChild(ip)}
+      c.appendChild(x.draft_reply?draftBox(x,"registrations",x.email,"Welcome to Alumni League, "+String(x.full_name||"").split(" ")[0],loadRegs):draftNote());
       box.appendChild(c);
     });
   }
