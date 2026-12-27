@@ -1511,10 +1511,14 @@ head=head.replace('/* program logos */', '''/* college bound: one Awards badge l
 /* program logos */''',1)
 
 # ---------- header: no 'Arizona' under the name; name lines up with the tabs ----------
+import re as _re2
+_n0=len(s)
+s=_re2.sub(r'(<a class="brand"[^>]*>)\s*<svg\b.*?</svg>', r'\1', s, count=1, flags=_re2.S)
+assert len(s)<_n0, 'brand icon not found'
 swap_final(r'''aria-label="Alumni League Arizona home"''', r'''aria-label="Alumni League home"''')
 swap_final(r'''<span><b>Alumni League</b><small>Arizona</small></span>''', r'''<span class="brand-name"><b>Alumni League</b></span>''')
 head=head.replace('/* program logos */', '''.brand-name{display:flex;align-items:center}
-@media (max-width:1100px){.top nav .nav{padding-left:21px}}
+@media (max-width:1100px){.top nav .nav{margin-left:-12px}}
 @media (min-width:1101px) and (max-width:1560px){
   .hsearch{position:relative;flex:0 0 36px!important;width:36px;min-width:36px!important;max-width:36px;height:36px}
   .hsearch button{display:none!important}
