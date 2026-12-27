@@ -1588,13 +1588,13 @@ swap_final('<footer>\n  <div class="wrap"><span>Alumni League Arizona · A perma
   open(_pdir + "pages.html", encoding="utf-8").read() + """
 <footer class="site-foot">
   <div class="wrap">
-    <div class="ft-brand"><b>Arizona</b><span>Alumni League Arizona · A permanent home for every program's alumni</span></div>
+    <div class="ft-brand"><b>Arizona</b><span>Alumni League · Home to Arizona athletes, alumni and awards.</span></div>
     <nav class="ft-menu" aria-label="Footer"><ul>
       <li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li>
       <li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li>
       <li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li>
     </ul></nav>
-    <div class="ft-bottom"><span>© 2026 Alumni League Arizona</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>
+    <div class="ft-bottom"><span>© 2026 Alumni League. All rights reserved.</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>
   </div>
 </footer>""")
 swap_final('"register","vote"];', '"register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness"];')
