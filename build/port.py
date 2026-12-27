@@ -233,6 +233,7 @@ head = """<!doctype html>
 .rt-pin,.rt-hid{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--surface);color:var(--muted)}
 .rt-pin{background:var(--state);color:var(--state-ink)}
 .rt-hid{background:#FDE2E2;color:#8A1C1C}
+.rt-wait{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#FFF1C2;color:#7A5A00}
 .rt-empty{padding:16px 18px;color:var(--muted);font-size:14px}
 .rt-thread{padding:16px 18px;display:grid;gap:12px}
 .rt-th{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}

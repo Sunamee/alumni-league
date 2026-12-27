@@ -51,7 +51,7 @@
       if(!(r.data||[]).length){ul.appendChild(el("li","rt-empty","No topics yet. Start the first one about the rivalry."));return}
       r.data.forEach(function(t){
         var li=el("li"),a=el("button","rt-topic");a.type="button";a.onclick=function(){openThread(t.id)};
-        var h=el("span","rt-tt");if(t.pinned)h.appendChild(el("span","rt-pin","Pinned"));if(t.status==="hidden")h.appendChild(el("span","rt-hid","Hidden"));h.appendChild(document.createTextNode(t.title));a.appendChild(h);
+        var h=el("span","rt-tt");if(t.pinned)h.appendChild(el("span","rt-pin","Pinned"));if(t.status==="hidden")h.appendChild(el("span","rt-hid","Hidden"));if(t.status==="pending")h.appendChild(el("span","rt-wait","Waiting for approval"));h.appendChild(document.createTextNode(t.title));a.appendChild(h);
         a.appendChild(el("span","rt-tm","Started by "+t.author_name+" · "+(t.post_count===1?"1 post":t.post_count+" posts")+" · last post "+ago(t.last_post_at)));
         li.appendChild(a);ul.appendChild(li);
       });
@@ -65,7 +65,7 @@
       b.disabled=false;
       if(r.error){msg("rtNewMsg",r.error.message||"Couldn't post. Try again.","err");return}
       if(!r.data.ok){msg("rtNewMsg",blockedText(r.data),"err");if(r.data.banned){banned=true;setGate()}return}
-      $("rtTitle").value="";$("rtFirst").value="";$("rtNewForm").hidden=true;openThread(r.data.id);
+      $("rtTitle").value="";$("rtFirst").value="";$("rtNewForm").hidden=true;openThread(r.data.id);if(r.data.pending)setTimeout(function(){msg("rtReplyMsg","Thanks! Your topic was sent for review. Only you can see it until an admin approves it.","ok")},400);
     });
   });
 
@@ -89,7 +89,7 @@
   function mod(action,id,reason){return sb.rpc("forum_moderate",{p_action:action,p_id:id,p_reason:reason||null}).then(function(r){if(r.error){msg("rtReplyMsg",r.error.message,"err");throw r.error}})}
   function postEl(p){
     var a=el("article","rt-post"+(p.status==="hidden"?" hidden-post":""));
-    var h=el("header");h.appendChild(el("b",null,p.author_name));h.appendChild(el("span",null,ago(p.created_at)));if(p.status==="hidden")h.appendChild(el("span","rt-hid","Hidden"));a.appendChild(h);
+    var h=el("header");h.appendChild(el("b",null,p.author_name));h.appendChild(el("span",null,ago(p.created_at)));if(p.status==="hidden")h.appendChild(el("span","rt-hid","Hidden"));if(p.status==="pending")h.appendChild(el("span","rt-wait","Waiting for approval"));a.appendChild(h);
     var body=el("div","rt-text");paras(body,p.body);a.appendChild(body);
     var acts=el("div","rt-acts");
     if(me&&p.created_by!==me&&p.status==="visible"){
@@ -132,7 +132,7 @@
       b.disabled=false;
       if(r.error){msg("rtReplyMsg",r.error.message||"Couldn't post. Try again.","err");return}
       if(!r.data.ok){msg("rtReplyMsg",blockedText(r.data),"err");if(r.data.banned){banned=true;setGate();[].forEach.call($("rtReply").querySelectorAll("textarea,button"),function(x){x.disabled=true})}return}
-      openThread(open);
+      var wait=r.data.pending;openThread(open);if(wait)setTimeout(function(){msg("rtReplyMsg","Thanks! Your reply was sent for review and will appear once an admin approves it.","ok")},400);
     });
   });
   $("rtBack").onclick=list;

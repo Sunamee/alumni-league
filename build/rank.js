@@ -107,10 +107,12 @@
   function loadBallot(){
     saved=null;ballot=[];dirty=false;
     if(!sb||!me){paintGate();return}
-    sb.from("rank_ballots").select("id,updated_at,rank_picks(rank,athlete_id,reason)").eq("user_id",me).eq("sport",state.sport).eq("category",state.cat).maybeSingle().then(function(r){
+    sb.from("rank_ballots").select("id,status,updated_at,rank_picks(rank,athlete_id,reason)").eq("user_id",me).eq("sport",state.sport).eq("category",state.cat).maybeSingle().then(function(r){
       saved=r.data||null;
       if(saved)ballot=(saved.rank_picks||[]).sort(function(a,b){return a.rank-b.rank}).map(function(p){return {id:p.athlete_id,reason:p.reason}});
       paintGate();
+      if(saved&&saved.status==="pending")msg("Your Top 25 is waiting for approval. It counts toward the rankings once an admin approves it.");
+      else if(saved&&saved.status==="hidden")msg("An admin didn't approve this ballot. You can edit it and send it again.","err");
     });
   }
   function paintBallot(){
@@ -155,7 +157,7 @@
       b.disabled=false;
       if(r.error){msg(r.error.message||"Couldn't save your ballot. Try again.","err");return}
       if(!r.data.ok){msg(r.data.banned?"That ballot broke the language rules again. This account is now banned from voting and Rivalry Talk.":"One of your reasons uses language that isn't allowed (profanity, sexual or NSFW content, or slurs). Please rewrite it."+(r.data.left?" "+(r.data.left===1?"One more blocked post":r.data.left+" more blocked posts")+" in 24 hours and this account will be banned.":""),"err");if(r.data.banned){banned=true;paintGate()}return}
-      dirty=false;saved={id:r.data.id};msg("Your Top 25 is in. Thanks for voting!","ok");paintBallot();paintResults();
+      dirty=false;saved={id:r.data.id,status:r.data.pending?"pending":"visible"};msg(r.data.pending?"Thanks! Your Top 25 was sent for review. It counts toward the rankings once an admin approves it.":"Your Top 25 is in. Thanks for voting!","ok");paintBallot();paintResults();
     });
   };
   $("rkDel").onclick=function(){

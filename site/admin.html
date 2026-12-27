@@ -182,9 +182,11 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   <section id="t-forum" hidden style="display:grid;gap:14px">
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase">Rivalry Talk</h2>
-      <p class="muted" style="margin:0">The forum on the Rivalry Games page. Posts with blocked language are refused automatically, and 3 blocked attempts in 24 hours ban the account. Reported posts wait here for you. Hiding a post removes it from the site, and banning stops the person from posting.</p>
+      <p class="muted" style="margin:0">The forum on the Rivalry Games page. New topics, replies and Top 25 ballots from members wait below until you approve them; your own posts go live right away. Posts with blocked language are refused automatically, and 3 blocked attempts in 24 hours ban the account. Reported posts wait here for you. Hiding a post removes it from the site, and banning stops the person from posting.</p>
       <div class="stats" id="fmStats"></div>
     </div>
+    <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Posts waiting for approval</h3><div id="fmPending" style="display:grid;gap:10px"></div></div>
+    <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Top 25 ballots waiting for approval</h3><div id="fmBallots" style="display:grid;gap:10px"></div></div>
     <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Reported posts</h3><div id="fmReports" style="display:grid;gap:10px"></div></div>
     <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Blocked attempts (last 50)</h3><div id="fmFlags"></div></div>
     <div class="card"><h3 style="font-size:20px;text-transform:uppercase">Banned accounts</h3><div id="fmBans" style="display:grid;gap:8px"></div></div>
@@ -319,7 +321,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 
   /* ---------- tabs ---------- */
   function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
-    if(t==="queue"){loadQueue(true);loadPhotoTags()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames()}
+    if(t==="queue"){loadQueue(true);loadPhotoTags();forumBadge()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){var t=b.getAttribute("data-tab");show(t);try{history.replaceState(null,"","#"+t)}catch(_){}}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -660,7 +662,46 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   }
   /* ---------- forum moderation ---------- */
   function fmod(action,id,reason){return sb.rpc("forum_moderate",{p_action:action,p_id:id,p_reason:reason||null}).then(function(r){if(r.error){msg("fmMsg",r.error.message,"err");throw r.error}})}
+  function forumBadge(){
+    if(!sb)return;
+    Promise.all([sb.from("forum_posts").select("id",{count:"exact",head:true}).eq("status","pending"),sb.from("rank_ballots").select("id",{count:"exact",head:true}).eq("status","pending")]).then(function(r){
+      var n=(r[0].count||0)+(r[1].count||0),b=document.querySelector('#tabs [data-tab="forum"]');if(b)b.textContent=n?"Forum ("+n+")":"Forum";
+    });
+  }
+  function loadPendingForum(){
+    var box=$("fmPending"),bx=$("fmBallots");
+    sb.from("forum_posts").select("id,body,author_name,created_by,created_at,thread_id,forum_threads(title,status)").eq("status","pending").order("created_at").limit(200).then(function(r){
+      box.textContent="";
+      if(r.error){box.appendChild(el("p","msg err",r.error.message));return}
+      if(!(r.data||[]).length){box.appendChild(el("p","muted","Nothing waiting."));return}
+      r.data.forEach(function(p){var c=el("div","card"),h=el("div","item-h");
+        h.appendChild(el("b",null,p.author_name));
+        var t=p.forum_threads||{};h.appendChild(el("span","chip",t.status==="pending"?"New topic":"Reply"));
+        h.appendChild(el("span","when",(t.status==="pending"?"“":"in “")+(t.title||"")+"” · "+new Date(p.created_at).toLocaleString()));c.appendChild(h);
+        var q=el("p",null,p.body);q.style.whiteSpace="pre-wrap";q.style.margin="0";q.style.fontSize="14px";c.appendChild(q);
+        var a=el("div","acts");
+        var ok=el("button","btn small","Approve");ok.type="button";ok.onclick=function(){fmod("approve_post",p.id).then(loadForum)};a.appendChild(ok);
+        var no=el("button","btn small ghost","Reject");no.type="button";no.onclick=function(){fmod("reject_post",p.id).then(loadForum)};a.appendChild(no);
+        var bb=el("button","btn small danger","Ban "+p.author_name);bb.type="button";bb.onclick=function(){if(!confirm("Ban "+p.author_name+" from Rivalry Talk and voting? Their waiting posts are rejected too."))return;fmod("ban",p.created_by,"Post rejected in review").then(loadForum)};a.appendChild(bb);
+        c.appendChild(a);box.appendChild(c)});
+    });
+    sb.from("rank_ballots").select("id,voter_name,sport,category,updated_at,rank_picks(rank,reason,athlete_id,athletes(name))").eq("status","pending").order("updated_at").limit(100).then(function(r){
+      bx.textContent="";
+      if(r.error){bx.appendChild(el("p","msg err",r.error.message));return}
+      if(!(r.data||[]).length){bx.appendChild(el("p","muted","Nothing waiting."));return}
+      r.data.forEach(function(b){var c=el("div","card"),h=el("div","item-h");
+        h.appendChild(el("b",null,b.voter_name||"(no name)"));h.appendChild(el("span","chip",b.sport+" · "+b.category));h.appendChild(el("span","when",new Date(b.updated_at).toLocaleString()));c.appendChild(h);
+        var ol=el("ol");ol.style.margin="0";ol.style.paddingLeft="22px";ol.style.fontSize="14px";ol.style.display="grid";ol.style.gap="4px";
+        (b.rank_picks||[]).sort(function(x,y){return x.rank-y.rank}).forEach(function(p){var li=el("li");li.appendChild(el("b",null,(p.athletes&&p.athletes.name)||"Athlete"));li.appendChild(document.createTextNode(" — "+(p.reason||"")));ol.appendChild(li)});
+        c.appendChild(ol);
+        var a=el("div","acts");
+        var ok=el("button","btn small","Approve");ok.type="button";ok.onclick=function(){sb.rpc("rank_moderate",{p_ballot:b.id,p_hide:false}).then(loadForum)};a.appendChild(ok);
+        var no=el("button","btn small ghost","Reject");no.type="button";no.onclick=function(){sb.rpc("rank_moderate",{p_ballot:b.id,p_hide:true}).then(loadForum)};a.appendChild(no);
+        c.appendChild(a);bx.appendChild(c)});
+    });
+  }
   function loadForum(){
+    loadPendingForum();forumBadge();
     Promise.all([
       sb.from("forum_reports").select("id,post_id,reason,created_at,forum_posts(id,body,author_name,created_by,status,thread_id,forum_threads(title))").eq("resolved",false).order("created_at",{ascending:false}).limit(200),
       sb.from("forum_flags").select("user_id,matched,excerpt,created_at").order("created_at",{ascending:false}).limit(50),
