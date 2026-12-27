@@ -1553,6 +1553,8 @@ swap_final(r'''  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-la
   </section>
 ''')
 head=head.replace('/* program logos */', '''/* spotlight */
+.ap-main-tools{display:contents}
+.ap-main-tools[hidden]{display:none}
 .spot-sec{display:grid;gap:12px}
 .spot-head{margin-bottom:0}
 .spot-note{margin:0;font-size:13.5px;color:var(--muted)}

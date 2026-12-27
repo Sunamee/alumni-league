@@ -107,6 +107,9 @@
     var ph=$("apPhoto");ph.textContent="";
     var first=photosOnly()[0],main=first&&AL.mediaUrl(first.image_path)||(a.photoPath&&AL.mediaUrl(a.photoPath));
     if(main){var im=el("img");im.src=main;im.alt=a.name;ph.appendChild(im);ph.onclick=function(){if(first)openBox(cur.photos.indexOf(first))};ph.classList.add("has")}
+    var mt=$("apMainTools");if(!mt){mt=el("span","ap-main-tools");mt.id="apMainTools";$("apActions").appendChild(mt)}
+    mt.textContent="";mt.hidden=!(AL.isAdmin&&first);
+    if(AL.isAdmin&&first){var rmm=el("button","btn small ghost","Remove main photo");rmm.type="button";rmm.onclick=function(){if(confirm("Remove "+a.name+"'s main photo? The next photo becomes the main one."))removePhoto(first)};mt.appendChild(rmm)}
     else{ph.appendChild(el("span",null,initials(a.name)));ph.onclick=null;ph.classList.remove("has");ph.classList.remove("from-team");ph.removeAttribute("role");ph.removeAttribute("tabindex");ph.setAttribute("aria-hidden","true");setTimeout(paintCrops,0)}
     var bio=$("apBio");bio.textContent="";
     if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){par=par.trim();if(par)bio.appendChild(clampPara("p",par))});
@@ -122,10 +125,12 @@
 
   function paintGallery(){
     var g=$("apGallery");g.textContent="";var a=cur.a;if(!a)return;
-    var np=photosOnly().length,nv=cur.photos.length-np;
+    var main=photosOnly()[0],rest=cur.photos.filter(function(p){return p!==main});   // the main photo shows once, at the top of the profile
+    var np=photosOnly().length-(main?1:0),nv=cur.photos.length-photosOnly().length;
     $("apPhotoCount").textContent=[np?np+(np===1?" photo":" photos"):"",nv?nv+(nv===1?" video":" videos"):""].filter(Boolean).join(" \u00b7 ");
-    if(!cur.photos.length){g.appendChild(el("p","muted",real(a)?"No photos or videos yet. Add game, signing-day or college photos, highlight videos or YouTube links.":"Photos and videos appear here once athletes are added to the database."));return}
+    if(!rest.length){g.appendChild(el("p","muted",main?"No more photos or videos yet. Add game, signing-day or college photos, highlight videos or YouTube links.":real(a)?"No photos or videos yet. Add game, signing-day or college photos, highlight videos or YouTube links.":"Photos and videos appear here once athletes are added to the database."));return}
     cur.photos.forEach(function(p,i){
+      if(p===main)return;
       var t=p.media_type||"photo";
       var f=el("figure","ap-tile"),btn=el("button","ap-open");btn.type="button";btn.setAttribute("aria-label","Open "+(t==="photo"?"photo":"video")+" "+(i+1)+(p.caption?": "+p.caption:""));
       if(t==="photo"){var im=el("img");im.loading="lazy";im.src=AL.mediaUrl(p.image_path);im.alt=p.caption||a.name;btn.appendChild(im)}
@@ -135,7 +140,7 @@
       if(p.caption)f.appendChild(el("figcaption",null,p.caption));
       if(AL.isAdmin){
         var tools=el("div","ap-tools");
-        if(i>0){var mk=el("button","btn small",t==="photo"?"Make main photo":"Move to front");mk.type="button";mk.onclick=function(){setMain(p)};tools.appendChild(mk)}
+        if(t==="photo"||i>0){var mk=el("button","btn small",t==="photo"?"Make main photo":"Move to front");mk.type="button";mk.onclick=function(){setMain(p)};tools.appendChild(mk)}
         var rm=el("button","btn small ghost","Remove");rm.type="button";rm.onclick=function(){if(confirm("Remove this "+(t==="photo"?"photo":"video")+" from "+a.name+"'s profile?"))removePhoto(p)};tools.appendChild(rm);
         f.appendChild(tools);
       }
