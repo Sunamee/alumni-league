@@ -1102,13 +1102,15 @@ html.pt-lock{overflow:hidden}
 /* footer 3x3 menu */
 footer.site-foot{border-top:1px solid var(--line);margin-top:24px;padding-block:36px 40px;background:var(--surface);margin-inline:-20px;padding-inline:20px;color:var(--muted);font-size:13.5px}
 footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:start}
-.ft-brand{display:grid;gap:8px;max-width:360px}
+.ft-brand{display:grid;gap:8px;min-width:0}
+@media (min-width:761px){.ft-brand span{white-space:nowrap}}
 .ft-brand b{font-family:var(--f-display);font-size:28px;text-transform:uppercase;color:var(--ink);line-height:1}
 .ft-menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(140px,auto));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:10px 48px}
 .ft-menu a{color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
 .ft-menu a:hover{color:var(--copper);text-decoration:underline}
 .ft-bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;border-top:1px solid var(--line);padding-top:16px}
-@media (max-width:760px){footer.site-foot .wrap{grid-template-columns:1fr}.ft-menu ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.ft-menu a{font-size:14px}}
+@media (max-width:1100px){footer.site-foot .wrap{grid-template-columns:1fr}}
+@media (max-width:760px){.ft-menu ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.ft-menu a{font-size:14px}}
 /* rivalry tickets */
 .rv-buy{justify-self:center;font-size:16px;padding:13px 26px;background:#FFFFFF!important;border-color:#FFFFFF!important;color:#0C1D36!important;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .rv-buy:hover{filter:none;background:#FFF3E6!important}
