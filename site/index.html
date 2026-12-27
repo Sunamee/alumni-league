@@ -997,6 +997,25 @@ html.pt-lock{overflow:hidden}
   .hsearch input:focus::placeholder{color:#9AA1AB}
 }
 .brand-name b{display:block;line-height:1;padding-top:2px}
+/* spotlight */
+.spot-sec{display:grid;gap:12px}
+.spot-head{margin-bottom:0}
+.spot-note{margin:0;font-size:13.5px;color:var(--muted)}
+.spot-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.spot-grid .spp-t small{font-size:10.5px}
+.spot-more{justify-self:center}
+@media (max-width:1100px){.spot-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:860px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:420px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spot-star{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(5,10,20,.55);color:#FFFFFF;cursor:pointer;padding:0}
+.spot-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.spot-star.on{color:#F5B301}.spot-star.on svg{fill:currentColor}
+.spot-star:hover{background:rgba(5,10,20,.8)}
+.spot-star:focus-visible{outline:3px solid #FFFFFF;outline-offset:1px}
+.ap-star{display:inline-flex;align-items:center;gap:6px;margin-left:12px;vertical-align:middle;font:700 13px/1 var(--f-body,system-ui);padding:7px 12px;border-radius:999px;border:1.5px solid var(--line,#D5D9DF);background:var(--surface,#FFF);color:var(--ink,#111);cursor:pointer;text-transform:none;letter-spacing:0}
+.ap-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.ap-star.on{border-color:#F5B301;background:#FFF6D6}.ap-star.on svg{fill:#F5B301;stroke:#B98500}
+.ap-star:disabled{opacity:.6;cursor:default}
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
 .clogo.has-logo img,.sd-crest.has-logo img,.crest.has-logo img{width:84%;height:84%;object-fit:contain;display:block}
@@ -1093,6 +1112,13 @@ html.pt-lock{overflow:hidden}
   </div>
 
   <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
+
+  <section class="sec spot-sec" id="spotSec" aria-labelledby="spotH" hidden>
+    <div class="sec-head spot-head"><span class="eyebrow">Spotlight</span><h2 id="spotH">Spotlight players</h2></div>
+    <p class="spot-note" id="spotNote" hidden></p>
+    <div class="spot-grid" id="spotGrid"></div>
+    <button class="btn small spot-more" type="button" id="spotMore" hidden>Show all</button>
+  </section>
 
   <section class="sec" aria-label="Statewide totals">
     <div class="stats" id="stats">
@@ -2820,6 +2846,12 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     $("apEx").hidden=!/^ex/.test(String(a.id));
     $("apEyebrow").textContent=[a.sport,a.position].filter(Boolean).join(" \u00b7 ");
     $("apName").textContent=a.name;
+    if(window.AL&&AL.isAdmin&&!/^ex/.test(String(a.id))&&window.ALFeature){
+      var on=!!a.featuredAt,st=el("button","ap-star"+(on?" on":""));st.type="button";st.innerHTML=(window.ALStarSvg||"")+"<span></span>";
+      st.lastChild.textContent=on?"In Spotlight":"Add to Spotlight";st.setAttribute("aria-pressed",on?"true":"false");st.title=on?"Remove from the home page Spotlight":"Feature on the home page Spotlight";
+      st.onclick=function(){st.disabled=true;window.ALFeature(a,!on).then(function(){paintHead(a)},function(err){st.disabled=false;st.lastChild.textContent=err.message})};
+      $("apName").appendChild(st);
+    }
     var m=$("apMeta");m.textContent="";
     if(a.school){var s=a.school_slug?el("a",null,(window.ALShort?ALShort(a.school):a.school)):el("b",null,(window.ALShort?ALShort(a.school):a.school));if(a.school_slug)s.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);m.appendChild(s)}
     if(a.city)m.appendChild(el("span",null,a.city+", AZ"));
@@ -3967,6 +3999,78 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     },function(){pick.hidden=true;say("Couldn't save the tag. Try again.","err");paint()});
   }
   window.ALTag={open:open,close:close};
+})();
+</script>
+
+<script>
+/* ---------- Home page Spotlight: 8x8 grid of starred athletes under the Game Day ad ----------
+   Admins turn the star on or off on a player's profile (or on a card here).
+   Until any athlete is starred, the grid shows the most decorated athletes on record. */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  var MAX=64;
+  function hue(s){var h=0;s=String(s||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "hsl("+(h%360)+" 38% 30%)"}
+  function aS(a){return (a.awards||[]).filter(function(w){return w.type==="All-State"}).length}
+  function score(a){return (a.photoPath?1000:0)+aS(a)*60+(a.awards||[]).length*15+(a.proTeam?40:0)+(a.college?20:0)}
+  function short(x){return window.ALShort?ALShort(x):x}
+  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+  window.ALStarSvg=STAR;
+
+  /* turn a star on or off; resolves with the new featuredAt (or null) */
+  window.ALFeature=function(a,on){
+    if(!window.AL||!AL.sb||!AL.isAdmin)return Promise.reject(new Error("Only admins can feature athletes."));
+    return AL.sb.rpc("set_featured",{p_id:a.id,p_on:!!on}).then(function(r){
+      if(r.error)throw new Error(/set_featured|schema cache/.test(r.error.message||"")?"The Spotlight is still being set up.":r.error.message);
+      a.featuredAt=r.data||null;
+      if(AL.refresh)AL.refresh("athletes");
+      paint();document.dispatchEvent(new Event("al:spotlight"));
+      return a.featuredAt;
+    });
+  };
+
+  var showAll=false;
+  function paint(){
+    var box=$("spotGrid");if(!box)return;
+    var D=window.ALData,L=D&&D.athletes?D.athletes():[];
+    var admin=!!(window.AL&&AL.isAdmin);
+    var starred=L.filter(function(a){return a.featuredAt}).sort(function(x,y){return String(y.featuredAt).localeCompare(String(x.featuredAt))}).slice(0,MAX);
+    var picks=starred.length?starred:L.slice().sort(function(x,y){return score(y)-score(x)||String(x.name).localeCompare(y.name)}).slice(0,MAX);
+    var note=$("spotNote");
+    note.textContent=admin?(starred.length?starred.length+" of "+MAX+" spots starred. Tap a star to remove an athlete, or star athletes on their profiles.":"No athletes starred yet, so the most decorated athletes show here. Star athletes on their profiles to choose who appears."):"";
+    note.hidden=!admin;
+    box.textContent="";
+    var narrow=window.matchMedia&&matchMedia("(max-width: 700px)").matches,limit=narrow&&!showAll?16:MAX;
+    picks.slice(0,limit).forEach(function(a){
+      var c=el("a","spp spot");c.href="#athlete/"+encodeURIComponent(a.id);c.style.setProperty("--pc",hue(a.name));
+      if(a.photoPath&&window.AL&&AL.mediaUrl){var im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=AL.mediaUrl(a.photoPath);c.appendChild(im)}
+      else{var ini=el("span","spp-in",String(a.name||"?").split(/\s+/).map(function(w){return w[0]||""}).slice(0,2).join("").toUpperCase());ini.setAttribute("aria-hidden","true");c.appendChild(ini)}
+      if(aS(a))c.appendChild(el("span","spp-as","All-State"));
+      var t=el("span","spp-t");t.appendChild(el("b",null,a.name));
+      t.appendChild(el("small",null,[a.sport,a.gradYear?"\u2019"+String(a.gradYear).slice(-2):""].filter(Boolean).join(" \u00b7 ")));
+      var where=short(a.college)||(a.proTeam?short(a.proTeam):"")||short(a.school);if(where)t.appendChild(el("small",null,where));
+      c.appendChild(t);
+      c.setAttribute("aria-label",a.name+", "+[a.sport,a.gradYear?"class of "+a.gradYear:"",a.school].filter(Boolean).join(", ")+". Open profile.");
+      if(admin&&!/^ex/.test(String(a.id))){
+        var on=!!a.featuredAt,s=el("button","spot-star"+(on?" on":""));s.type="button";s.innerHTML=STAR;
+        s.setAttribute("aria-pressed",on?"true":"false");s.setAttribute("aria-label",(on?"Remove ":"Feature ")+a.name+(on?" from":" in")+" the Spotlight");s.title=on?"Remove from Spotlight":"Feature in Spotlight";
+        s.onclick=function(e){e.preventDefault();e.stopPropagation();s.disabled=true;window.ALFeature(a,!on).catch(function(err){s.disabled=false;note.hidden=false;note.textContent=err.message})};
+        c.appendChild(s);
+      }
+      box.appendChild(c);
+    });
+    var more=$("spotMore");more.hidden=!(narrow&&picks.length>16);more.textContent=showAll?"Show fewer":"Show all "+picks.length;
+    $("spotSec").hidden=!picks.length;
+  }
+  function init(){
+    if(!$("spotGrid"))return;
+    $("spotMore").onclick=function(){showAll=!showAll;paint()};
+    document.addEventListener("al:data",paint);
+    if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(paint);
+    window.addEventListener("resize",function(){clearTimeout(init.t);init.t=setTimeout(paint,200)});
+    paint();setTimeout(paint,1500);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
 <!-- pic-nav -->

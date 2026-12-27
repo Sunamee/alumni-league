@@ -779,8 +779,9 @@ register = open(teams_js.replace("teams.js", "register.js"), encoding="utf-8").r
 picker = open(teams_js.replace("teams.js", "picker.js"), encoding="utf-8").read()
 rank = open(teams_js.replace("teams.js", "rank.js"), encoding="utf-8").read()
 phototag = open(teams_js.replace("teams.js", "phototag.js"), encoding="utf-8").read()
+spotlight = open(teams_js.replace("teams.js", "spotlight.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n\n<script>\n" + spotlight + "</script>\n" + s[last:]
 
 # ---------- aligned program cells (high school, college, pro) ----------
 def swap_final(a, b):
@@ -1539,6 +1540,38 @@ swap_final(r'''<li><a href="#athletes"><i></i>Alumni database</a></li>''', r'''<
 swap_final(r'''<li><a href="#rivalry"><i class="g"></i>Rivalry games</a></li>''', r'''<li><a href="#rivalry"><i class="g"></i>Rivalry Games</a></li>''')
 swap_final(r'''href="#athletes" style="justify-self:start">Open the alumni database</a>''', r'''href="#athletes" style="justify-self:start">Alumni Database</a>''')
 swap_final(r'''var go=el("button","btn primary","Read the story →");''', r'''var go=el("button","btn primary","Read Story");go.setAttribute("aria-label","Read story: "+s.title);''')
+
+# ---------- home Spotlight 8x8 under the Game Day (leaderboard) ad ----------
+swap_final(r'''  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
+''', r'''  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
+
+  <section class="sec spot-sec" id="spotSec" aria-labelledby="spotH" hidden>
+    <div class="sec-head spot-head"><span class="eyebrow">Spotlight</span><h2 id="spotH">Spotlight players</h2></div>
+    <p class="spot-note" id="spotNote" hidden></p>
+    <div class="spot-grid" id="spotGrid"></div>
+    <button class="btn small spot-more" type="button" id="spotMore" hidden>Show all</button>
+  </section>
+''')
+head=head.replace('/* program logos */', '''/* spotlight */
+.spot-sec{display:grid;gap:12px}
+.spot-head{margin-bottom:0}
+.spot-note{margin:0;font-size:13.5px;color:var(--muted)}
+.spot-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.spot-grid .spp-t small{font-size:10.5px}
+.spot-more{justify-self:center}
+@media (max-width:1100px){.spot-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:860px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:420px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spot-star{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(5,10,20,.55);color:#FFFFFF;cursor:pointer;padding:0}
+.spot-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.spot-star.on{color:#F5B301}.spot-star.on svg{fill:currentColor}
+.spot-star:hover{background:rgba(5,10,20,.8)}
+.spot-star:focus-visible{outline:3px solid #FFFFFF;outline-offset:1px}
+.ap-star{display:inline-flex;align-items:center;gap:6px;margin-left:12px;vertical-align:middle;font:700 13px/1 var(--f-body,system-ui);padding:7px 12px;border-radius:999px;border:1.5px solid var(--line,#D5D9DF);background:var(--surface,#FFF);color:var(--ink,#111);cursor:pointer;text-transform:none;letter-spacing:0}
+.ap-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.ap-star.on{border-color:#F5B301;background:#FFF6D6}.ap-star.on svg{fill:#F5B301;stroke:#B98500}
+.ap-star:disabled{opacity:.6;cursor:default}
+/* program logos */''',1)
 
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re

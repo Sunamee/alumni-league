@@ -85,6 +85,12 @@
     $("apEx").hidden=!/^ex/.test(String(a.id));
     $("apEyebrow").textContent=[a.sport,a.position].filter(Boolean).join(" \u00b7 ");
     $("apName").textContent=a.name;
+    if(window.AL&&AL.isAdmin&&!/^ex/.test(String(a.id))&&window.ALFeature){
+      var on=!!a.featuredAt,st=el("button","ap-star"+(on?" on":""));st.type="button";st.innerHTML=(window.ALStarSvg||"")+"<span></span>";
+      st.lastChild.textContent=on?"In Spotlight":"Add to Spotlight";st.setAttribute("aria-pressed",on?"true":"false");st.title=on?"Remove from the home page Spotlight":"Feature on the home page Spotlight";
+      st.onclick=function(){st.disabled=true;window.ALFeature(a,!on).then(function(){paintHead(a)},function(err){st.disabled=false;st.lastChild.textContent=err.message})};
+      $("apName").appendChild(st);
+    }
     var m=$("apMeta");m.textContent="";
     if(a.school){var s=a.school_slug?el("a",null,(window.ALShort?ALShort(a.school):a.school)):el("b",null,(window.ALShort?ALShort(a.school):a.school));if(a.school_slug)s.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);m.appendChild(s)}
     if(a.city)m.appendChild(el("span",null,a.city+", AZ"));
