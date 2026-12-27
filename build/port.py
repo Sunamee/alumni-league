@@ -1541,7 +1541,7 @@ swap_final(r'''<li><a href="#rivalry"><i class="g"></i>Rivalry games</a></li>'''
 swap_final(r'''href="#athletes" style="justify-self:start">Open the alumni database</a>''', r'''href="#athletes" style="justify-self:start">Alumni Database</a>''')
 swap_final(r'''var go=el("button","btn primary","Read the story →");''', r'''var go=el("button","btn primary","Read Story");go.setAttribute("aria-label","Read story: "+s.title);''')
 
-# ---------- home Spotlight 4x4 under the Game Day (leaderboard) ad ----------
+# ---------- home Spotlight 4x2 under the Game Day (leaderboard) ad ----------
 swap_final(r'''  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
 ''', r'''  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
 
