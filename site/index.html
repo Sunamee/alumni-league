@@ -1001,12 +1001,12 @@ html.pt-lock{overflow:hidden}
 .spot-sec{display:grid;gap:12px}
 .spot-head{margin-bottom:0}
 .spot-note{margin:0;font-size:13.5px;color:var(--muted)}
-.spot-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-.spot-grid .spp-t small{font-size:10.5px}
+.spot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.spot-grid .spp{aspect-ratio:4/3}
+.spot-grid .spp .spp-in{font-size:clamp(28px,4vw,54px)}
+.spot-grid .spp-t b{font-size:15px}.spot-grid .spp-t small{font-size:12px}
 .spot-more{justify-self:center}
-@media (max-width:1100px){.spot-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media (max-width:860px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:420px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spot-grid .spp{aspect-ratio:1}}
 .spot-star{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(5,10,20,.55);color:#FFFFFF;cursor:pointer;padding:0}
 .spot-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .spot-star.on{color:#F5B301}.spot-star.on svg{fill:currentColor}
@@ -4003,13 +4003,13 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
 </script>
 
 <script>
-/* ---------- Home page Spotlight: 8x8 grid of starred athletes under the Game Day ad ----------
+/* ---------- Home page Spotlight: 4x4 grid of starred athletes under the Game Day ad ----------
    Admins turn the star on or off on a player's profile (or on a card here).
    Until any athlete is starred, the grid shows the most decorated athletes on record. */
 (function(){
   var $=function(id){return document.getElementById(id)};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-  var MAX=64;
+  var MAX=16;
   function hue(s){var h=0;s=String(s||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "hsl("+(h%360)+" 38% 30%)"}
   function aS(a){return (a.awards||[]).filter(function(w){return w.type==="All-State"}).length}
   function score(a){return (a.photoPath?1000:0)+aS(a)*60+(a.awards||[]).length*15+(a.proTeam?40:0)+(a.college?20:0)}
@@ -4040,7 +4040,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     note.textContent=admin?(starred.length?starred.length+" of "+MAX+" spots starred. Tap a star to remove an athlete, or star athletes on their profiles.":"No athletes starred yet, so the most decorated athletes show here. Star athletes on their profiles to choose who appears."):"";
     note.hidden=!admin;
     box.textContent="";
-    var narrow=window.matchMedia&&matchMedia("(max-width: 700px)").matches,limit=narrow&&!showAll?16:MAX;
+    var narrow=window.matchMedia&&matchMedia("(max-width: 700px)").matches,limit=MAX;
     picks.slice(0,limit).forEach(function(a){
       var c=el("a","spp spot");c.href="#athlete/"+encodeURIComponent(a.id);c.style.setProperty("--pc",hue(a.name));
       if(a.photoPath&&window.AL&&AL.mediaUrl){var im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=AL.mediaUrl(a.photoPath);c.appendChild(im)}
@@ -4059,7 +4059,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
       }
       box.appendChild(c);
     });
-    var more=$("spotMore");more.hidden=!(narrow&&picks.length>16);more.textContent=showAll?"Show fewer":"Show all "+picks.length;
+    var more=$("spotMore");more.hidden=true;more.textContent=showAll?"Show fewer":"Show all "+picks.length;
     $("spotSec").hidden=!picks.length;
   }
   function init(){

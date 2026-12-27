@@ -1,10 +1,10 @@
-/* ---------- Home page Spotlight: 8x8 grid of starred athletes under the Game Day ad ----------
+/* ---------- Home page Spotlight: 4x4 grid of starred athletes under the Game Day ad ----------
    Admins turn the star on or off on a player's profile (or on a card here).
    Until any athlete is starred, the grid shows the most decorated athletes on record. */
 (function(){
   var $=function(id){return document.getElementById(id)};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-  var MAX=64;
+  var MAX=16;
   function hue(s){var h=0;s=String(s||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "hsl("+(h%360)+" 38% 30%)"}
   function aS(a){return (a.awards||[]).filter(function(w){return w.type==="All-State"}).length}
   function score(a){return (a.photoPath?1000:0)+aS(a)*60+(a.awards||[]).length*15+(a.proTeam?40:0)+(a.college?20:0)}
@@ -35,7 +35,7 @@
     note.textContent=admin?(starred.length?starred.length+" of "+MAX+" spots starred. Tap a star to remove an athlete, or star athletes on their profiles.":"No athletes starred yet, so the most decorated athletes show here. Star athletes on their profiles to choose who appears."):"";
     note.hidden=!admin;
     box.textContent="";
-    var narrow=window.matchMedia&&matchMedia("(max-width: 700px)").matches,limit=narrow&&!showAll?16:MAX;
+    var narrow=window.matchMedia&&matchMedia("(max-width: 700px)").matches,limit=MAX;
     picks.slice(0,limit).forEach(function(a){
       var c=el("a","spp spot");c.href="#athlete/"+encodeURIComponent(a.id);c.style.setProperty("--pc",hue(a.name));
       if(a.photoPath&&window.AL&&AL.mediaUrl){var im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=AL.mediaUrl(a.photoPath);c.appendChild(im)}
@@ -54,7 +54,7 @@
       }
       box.appendChild(c);
     });
-    var more=$("spotMore");more.hidden=!(narrow&&picks.length>16);more.textContent=showAll?"Show fewer":"Show all "+picks.length;
+    var more=$("spotMore");more.hidden=true;more.textContent=showAll?"Show fewer":"Show all "+picks.length;
     $("spotSec").hidden=!picks.length;
   }
   function init(){

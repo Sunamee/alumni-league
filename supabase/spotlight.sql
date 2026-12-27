@@ -1,5 +1,5 @@
 -- =====================================================================
--- Home page Spotlight: admins star athletes to feature them in the 8x8 grid
+-- Home page Spotlight: admins star athletes to feature them in the 4x4 grid
 -- under the Game Day ad. featured_at is null when not featured; the newest
 -- stars show first. Only admins can turn a star on or off.
 -- =====================================================================
@@ -49,8 +49,8 @@ language plpgsql security definer set search_path = private, public as $$
 declare t timestamptz;
 begin
   perform private.require_admin();
-  if p_on and (select count(*) from athletes where featured_at is not null and id <> p_id) >= 64 then
-    raise exception 'The Spotlight holds 64 athletes. Turn off a star first.' using errcode = '54000';
+  if p_on and (select count(*) from athletes where featured_at is not null and id <> p_id) >= 16 then
+    raise exception 'The Spotlight holds 16 athletes. Turn off a star first.' using errcode = '54000';
   end if;
   update athletes set featured_at = case when p_on then coalesce(featured_at, now()) else null end where id = p_id returning featured_at into t;
   if not found then raise exception 'Athlete not found.' using errcode = 'P0002'; end if;

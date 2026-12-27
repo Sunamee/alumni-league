@@ -1541,7 +1541,7 @@ swap_final(r'''<li><a href="#rivalry"><i class="g"></i>Rivalry games</a></li>'''
 swap_final(r'''href="#athletes" style="justify-self:start">Open the alumni database</a>''', r'''href="#athletes" style="justify-self:start">Alumni Database</a>''')
 swap_final(r'''var go=el("button","btn primary","Read the story →");''', r'''var go=el("button","btn primary","Read Story");go.setAttribute("aria-label","Read story: "+s.title);''')
 
-# ---------- home Spotlight 8x8 under the Game Day (leaderboard) ad ----------
+# ---------- home Spotlight 4x4 under the Game Day (leaderboard) ad ----------
 swap_final(r'''  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
 ''', r'''  <aside class="ad-slot ad-lb" data-ad-slot="leaderboard" aria-label="Advertisement" hidden></aside>
 
@@ -1556,12 +1556,12 @@ head=head.replace('/* program logos */', '''/* spotlight */
 .spot-sec{display:grid;gap:12px}
 .spot-head{margin-bottom:0}
 .spot-note{margin:0;font-size:13.5px;color:var(--muted)}
-.spot-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-.spot-grid .spp-t small{font-size:10.5px}
+.spot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.spot-grid .spp{aspect-ratio:4/3}
+.spot-grid .spp .spp-in{font-size:clamp(28px,4vw,54px)}
+.spot-grid .spp-t b{font-size:15px}.spot-grid .spp-t small{font-size:12px}
 .spot-more{justify-self:center}
-@media (max-width:1100px){.spot-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media (max-width:860px){.spot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:420px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.spot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spot-grid .spp{aspect-ratio:1}}
 .spot-star{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(5,10,20,.55);color:#FFFFFF;cursor:pointer;padding:0}
 .spot-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .spot-star.on{color:#F5B301}.spot-star.on svg{fill:currentColor}
