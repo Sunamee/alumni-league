@@ -78,7 +78,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="rivalry">Rivalry</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><button type="button" data-tab="msgs">Messages</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Logo</a></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="rivalry">Rivalry</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><button type="button" data-tab="msgs">Messages</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Logo</a></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -139,6 +139,36 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   </section>
 
   <!-- RIVALRY GAMES -->
+  <section id="t-schedule" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Schedule</h2>
+      <p class="muted" style="margin:0">Games and events for every sport, shown on the site's Schedule page (footer → Schedule). Each event can have several games. <b>Public</b> events show to everyone who can view the site; <b>Private</b> events show only to admins.</p>
+      <form id="scForm" style="display:grid;gap:10px;margin-top:12px" novalidate>
+        <div class="bar">
+          <label style="flex:2 1 280px">Event name<input id="scTitle" maxlength="140" required placeholder="Valley Rivalry Night"></label>
+          <label>Sport<select id="scSportA"></select></label>
+          <label>Type<select id="scKind"><option>Alumni game</option><option>Rivalry</option><option>Tournament</option><option>Fundraiser</option><option>Fitness</option><option>Camp or clinic</option><option>Reunion</option><option value="Event">Other event</option></select></label>
+          <label>Who can see it<select id="scVis"><option value="public">Public</option><option value="private">Private (admins only)</option></select></label>
+        </div>
+        <div class="bar">
+          <label style="flex:1 1 220px">Contact name<input id="scCName" maxlength="120" placeholder="Athletic director, booster club…"></label>
+          <label style="flex:2 1 320px">Contact link<input id="scCUrl" maxlength="500" placeholder="https://… or an email address"></label>
+        </div>
+        <label>Notes (optional)<textarea id="scNotes" rows="2" maxlength="1000" placeholder="Parking, doors open, what to bring…"></textarea></label>
+        <div style="display:grid;gap:8px">
+          <b style="font-size:14px">Games</b>
+          <div id="scRows" style="display:grid;gap:8px"></div>
+          <div class="acts"><button class="btn small" type="button" id="scAddRow">+ Add game</button><button class="btn small ghost" type="button" id="scCopyRow">Copy last game</button></div>
+        </div>
+        <div class="acts"><button class="btn primary" type="submit" id="scSave">Save event</button><button class="btn ghost" type="button" id="scReset">Clear form</button><span id="scMsg" class="msg" role="status"></span></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="bar" style="justify-content:space-between;align-items:center"><h3 style="font-size:20px;text-transform:uppercase;margin:0">Events</h3>
+        <label style="flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="scShowPast"> Show past events</label></div>
+      <div id="scList" style="display:grid;gap:10px;margin-top:10px"></div>
+    </div>
+  </section>
   <section id="t-rivalry" hidden style="display:grid;gap:14px">
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase" id="rgFormH">Add a rivalry game</h2>
@@ -330,14 +360,14 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     $("who").textContent=session.user.email||"";$("signOut").hidden=false;
     return Promise.resolve({data:AL.isAdmin}).then(function(x){
       if(x.data!==true){$("gateText").textContent="";var p=$("gateText");p.appendChild(document.createTextNode("This account isn't an admin yet. An existing admin, or you in the Supabase SQL editor, can add it with: "));p.appendChild(el("code",null,"insert into admins (user_id, email) values ('"+session.user.id+"', '"+(session.user.email||"").replace(/'/g,"")+"');"));return}
-      $("gate").hidden=true;$("tabs").hidden=false;show(["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs"].indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"queue");loadSchools();
+      $("gate").hidden=true;$("tabs").hidden=false;show(["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs","schedule"].indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"queue");loadSchools();
     });
   });
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
-    if(t==="queue"){loadQueue(true);loadPhotoTags();forumBadge();msgBadge()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames();if(t==="msgs")loadMsgs()}
+  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs","schedule"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
+    if(t==="queue"){loadQueue(true);loadPhotoTags();forumBadge();msgBadge()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames();if(t==="msgs")loadMsgs();if(t==="schedule")loadSched()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){var t=b.getAttribute("data-tab");show(t);try{history.replaceState(null,"","#"+t)}catch(_){}}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -707,6 +737,77 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     var csv=cols.join(",")+"\n"+msRows.map(function(m){return cols.map(function(k){return esc(m[k])}).join(",")}).join("\n");
     var u=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download="alumni-league-messages.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
   };
+
+  /* ---------- schedule ---------- */
+  var SC_SPORTS=["Basketball","Football","Baseball","Softball","Soccer","Volleyball","Track & Field","Cross Country","Wrestling","Swimming & Diving","Tennis","Golf","Beach Volleyball","Lacrosse","Gymnastics","Field Hockey","Ice Hockey","Cycling","Archery","Judo","Boxing","Mixed Martial Arts","Badminton","Multi-sport"];
+  var scEdit=null,scEvents=[];
+  (function(){var s=$("scSportA");SC_SPORTS.forEach(function(x){s.appendChild(new Option(x,x))})})();
+  function scRow(g){
+    g=g||{};var r=el("div","sc-row");r.style.cssText="display:grid;grid-template-columns:150px 135px minmax(140px,1.3fr) minmax(120px,1fr) minmax(120px,1fr) minmax(100px,.8fr) auto;gap:6px;align-items:end";
+    function f(lbl,type,val,ph,cls,max){var l=el("label");l.style.cssText="display:grid;gap:3px;font-size:12px";l.appendChild(document.createTextNode(lbl));var i=el("input");i.type=type;i.value=val||"";if(ph)i.placeholder=ph;if(max)i.maxLength=max;i.className=cls;l.appendChild(i);r.appendChild(l);return i}
+    f("Date","date",g.game_date,"","g-date");f("Time","time",g.game_time?String(g.game_time).slice(0,5):"","","g-time");
+    f("Location","text",g.location,"Gym, field or address","g-loc",160);f("Team A","text",g.team_a,"Home team","g-a",100);f("Team B","text",g.team_b,"Away team","g-b",100);f("Label","text",g.label,"Final, Pool A…","g-lbl",80);
+    var x=el("button","btn small ghost","Remove");x.type="button";x.onclick=function(){r.remove();if(!$("scRows").children.length)$("scRows").appendChild(scRow())};r.appendChild(x);
+    return r;
+  }
+  function scRows(){return Array.prototype.map.call($("scRows").children,function(r){var q=function(c){return r.querySelector("."+c).value.trim()};return {game_date:q("g-date"),game_time:q("g-time")||null,location:q("g-loc")||null,team_a:q("g-a")||null,team_b:q("g-b")||null,label:q("g-lbl")||null}}).filter(function(g){return g.game_date||g.location||g.team_a||g.team_b||g.label})}
+  function scResetForm(){scEdit=null;$("scForm").reset();$("scRows").textContent="";$("scRows").appendChild(scRow());$("scSave").textContent="Save event";msg("scMsg","")}
+  $("scAddRow").onclick=function(){$("scRows").appendChild(scRow())};
+  $("scCopyRow").onclick=function(){var L=scRows(),g=L[L.length-1]||{};$("scRows").appendChild(scRow({game_date:g.game_date,game_time:g.game_time,location:g.location}))};
+  $("scReset").onclick=scResetForm;
+  function scLink(v){v=v.trim();if(!v)return null;if(/^[^\s@<>"]+@[^\s@<>"]+\.[A-Za-z]{2,}$/.test(v))return "mailto:"+v;return v}
+  $("scForm").onsubmit=function(ev){
+    ev.preventDefault();
+    var row={title:$("scTitle").value.trim(),sport:$("scSportA").value,kind:$("scKind").value,visibility:$("scVis").value,contact_name:$("scCName").value.trim()||null,contact_url:scLink($("scCUrl").value),notes:$("scNotes").value.trim()||null};
+    var games=scRows();
+    if(row.title.length<3){msg("scMsg","Add an event name.","err");$("scTitle").focus();return}
+    if(row.contact_url&&!/^(https:\/\/[^\s<>"]+|mailto:[^\s<>"@]+@[^\s<>"]+)$/.test(row.contact_url)){msg("scMsg","The contact link must start with https:// or be an email address.","err");$("scCUrl").focus();return}
+    if(!games.length){msg("scMsg","Add at least one game with a date.","err");return}
+    if(games.some(function(g){return !g.game_date})){msg("scMsg","Every game needs a date.","err");return}
+    $("scSave").disabled=true;msg("scMsg","Saving…");
+    var q=scEdit?sb.from("schedule_events").update(row).eq("id",scEdit).select("id").single():sb.from("schedule_events").insert(row).select("id").single();
+    q.then(function(r){
+      if(r.error)throw r.error;var id=r.data.id;
+      return sb.from("schedule_games").delete().eq("event_id",id).then(function(x){if(x.error)throw x.error;
+        return sb.from("schedule_games").insert(games.map(function(g,i){g.event_id=id;g.sort=i;return g}))}).then(function(x){if(x.error)throw x.error});
+    }).then(function(){$("scSave").disabled=false;var was=!!scEdit;scResetForm();msg("scMsg",was?"Event updated.":"Event added. It's on the Schedule page now.","ok");loadSched()},
+      function(e){$("scSave").disabled=false;msg("scMsg",/schedule_|schema cache/.test(e.message||"")?"The Schedule isn't set up in the database yet.":e.message,"err")});
+  };
+  $("scShowPast").onchange=function(){paintSched()};
+  function loadSched(){
+    if(!$("scRows").children.length)$("scRows").appendChild(scRow());
+    sb.from("schedule_events").select("*,schedule_games(*)").limit(1000).then(function(r){
+      if(r.error){$("scList").textContent="";$("scList").appendChild(el("p","msg err",/schedule_|schema cache/.test(r.error.message)?"The Schedule isn't set up in the database yet.":r.error.message));return}
+      scEvents=(r.data||[]).map(function(e){e.games=(e.schedule_games||[]).sort(function(a,b){return (a.game_date+(a.game_time||"")).localeCompare(b.game_date+(b.game_time||""))||a.sort-b.sort});return e})
+        .sort(function(a,b){return ((a.games[0]||{}).game_date||"").localeCompare((b.games[0]||{}).game_date||"")});
+      paintSched();
+    });
+  }
+  function paintSched(){
+    var box=$("scList");box.textContent="";var t=new Date().toISOString().slice(0,10),past=$("scShowPast").checked;
+    var L=scEvents.filter(function(e){var last=(e.games[e.games.length-1]||{}).game_date||"";return past||last>=t});
+    if(!L.length){box.appendChild(el("p","muted",scEvents.length?"No upcoming events. Tick “Show past events” to see older ones.":"No events yet. Until you add one, the Schedule page shows examples."));return}
+    L.forEach(function(e){
+      var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,e.title));h.appendChild(el("span","chip",e.sport));h.appendChild(el("span","chip",e.kind));
+      if(e.visibility==="private")h.appendChild(el("span","chip","Private"));
+      var f=e.games[0]||{},l=e.games[e.games.length-1]||{};h.appendChild(el("span","when",(f.game_date||"")+(l.game_date&&l.game_date!==f.game_date?" to "+l.game_date:"")+" · "+e.games.length+" game"+(e.games.length===1?"":"s")));c.appendChild(h);
+      var ul=el("ul");ul.style.cssText="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:grid;gap:2px";
+      e.games.slice(0,6).forEach(function(g){ul.appendChild(el("li",null,[g.game_date,g.game_time?String(g.game_time).slice(0,5):"",g.location,(g.team_a||g.team_b)?(g.team_a||"TBA")+" vs. "+(g.team_b||"TBA"):"",g.label].filter(Boolean).join(" · ")))});
+      if(e.games.length>6)ul.appendChild(el("li","muted","+"+(e.games.length-6)+" more"));c.appendChild(ul);
+      if(e.contact_name||e.contact_url){var cp=el("p","muted",[e.contact_name,e.contact_url].filter(Boolean).join(" · "));cp.style.cssText="margin:6px 0 0;font-size:13px";c.appendChild(cp)}
+      var a=el("div","acts");a.style.marginTop="10px";
+      var ed=el("button","btn small","Edit");ed.type="button";ed.onclick=function(){
+        scEdit=e.id;$("scTitle").value=e.title;$("scSportA").value=SC_SPORTS.indexOf(e.sport)>=0?e.sport:"Multi-sport";$("scKind").value=e.kind;$("scVis").value=e.visibility;
+        $("scCName").value=e.contact_name||"";$("scCUrl").value=(e.contact_url||"").replace(/^mailto:/,"");$("scNotes").value=e.notes||"";
+        $("scRows").textContent="";(e.games.length?e.games:[{}]).forEach(function(g){$("scRows").appendChild(scRow(g))});
+        $("scSave").textContent="Save changes";msg("scMsg","Editing “"+e.title+"”.");$("scForm").scrollIntoView({behavior:"smooth",block:"start"});$("scTitle").focus({preventScroll:true});
+      };a.appendChild(ed);
+      var dup=el("button","btn small ghost","Duplicate");dup.type="button";dup.onclick=function(){ed.onclick();scEdit=null;$("scTitle").value=e.title+" (copy)";$("scSave").textContent="Save event";msg("scMsg","Copy of “"+e.title+"”. Change the dates, then save.")};a.appendChild(dup);
+      var vis=el("button","btn small ghost",e.visibility==="private"?"Make public":"Make private");vis.type="button";vis.onclick=function(){sb.from("schedule_events").update({visibility:e.visibility==="private"?"public":"private"}).eq("id",e.id).then(function(x){if(!x.error)loadSched()})};a.appendChild(vis);
+      var del=el("button","btn small danger","Delete");del.type="button";del.onclick=function(){if(del.dataset.sure!=="1"){del.dataset.sure="1";del.textContent="Delete event and its games?";return}sb.from("schedule_events").delete().eq("id",e.id).then(function(x){if(!x.error){if(scEdit===e.id)scResetForm();loadSched()}})};a.appendChild(del);
+      c.appendChild(a);box.appendChild(c);
+    });
+  }
 
   /* ---------- rivalry games ---------- */
   var rgEditing=null;

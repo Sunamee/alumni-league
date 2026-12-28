@@ -781,8 +781,9 @@ rank = open(teams_js.replace("teams.js", "rank.js"), encoding="utf-8").read()
 phototag = open(teams_js.replace("teams.js", "phototag.js"), encoding="utf-8").read()
 spotlight = open(teams_js.replace("teams.js", "spotlight.js"), encoding="utf-8").read()
 pages_js = open(teams_js.replace("teams.js", "pages.js"), encoding="utf-8").read()
+schedule_js = open(teams_js.replace("teams.js", "schedule.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n\n<script>\n" + spotlight + "</script>\n\n<script>\n" + pages_js + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n\n<script>\n" + spotlight + "</script>\n\n<script>\n" + pages_js + "</script>\n\n<script>\n" + schedule_js + "</script>\n" + s[last:]
 
 # ---------- aligned program cells (high school, college, pro) ----------
 def swap_final(a, b):
@@ -1589,15 +1590,15 @@ swap_final('<footer>\n  <div class="wrap"><span>Alumni League Arizona · A perma
 <footer class="site-foot">
   <div class="wrap">
     <div class="ft-brand"><b>Arizona</b><span>Alumni League · Home to Arizona athletes, alumni and awards.</span></div>
-    <nav class="ft-menu" aria-label="Footer"><ul>
-      <li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li>
-      <li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li>
-      <li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li>
-    </ul></nav>
+    <nav class="ft-menu" aria-label="Footer">
+      <ul><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li></ul>
+      <ul><li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li></ul>
+      <ul><li><a href="#schedule">Schedule</a></li><li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li></ul>
+    </nav>
     <div class="ft-bottom"><span>© 2026 Alumni League. All rights reserved.</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>
   </div>
 </footer>""")
-swap_final('"register","vote"];', '"register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness"];')
+swap_final('"register","vote"];', '"register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule"];')
 head=head.replace('/* program logos */', open(_pdir + "pages.css", encoding="utf-8").read() + '\n/* program logos */',1)
 
 # ---------- every page sits above the footer (Vote and Register were added after it) ----------

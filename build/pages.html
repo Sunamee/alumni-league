@@ -318,3 +318,28 @@
     <p class="pg-fine">This is general information, not medical advice. Check with a doctor before starting a new exercise program. Events may have their own waiver.</p>
   </form>
 </main>
+
+<!-- SCHEDULE -->
+<main class="wrap view pg" id="v-schedule" hidden>
+  <header class="pg-head sc-head">
+    <div><span class="eyebrow">Schedule</span><h1>Games and events</h1>
+    <p>Alumni games, rivalry nights, tournaments and events across every sport, all year long. Open an event to see each game's date, time, place and matchup.</p></div>
+    <p class="sc-admin" id="scAdmin" hidden><a class="btn small" href="admin.html#schedule">Add or edit events</a></p>
+  </header>
+  <div class="sc-bar" role="search" aria-label="Filter the schedule">
+    <label>Year<select id="scYear"></select></label>
+    <label>Sport<select id="scSport"><option value="">All sports</option></select></label>
+    <label>Month<select id="scMonth"><option value="">All months</option></select></label>
+    <label class="sc-q">Search<input id="scQ" type="search" placeholder="Event, team or place"></label>
+    <label class="sc-past"><input type="checkbox" id="scPast"> Show past events</label>
+  </div>
+  <p class="sc-note" id="scNote" hidden></p>
+  <div class="sc-wrap">
+    <table class="sc-table" id="scTable">
+      <caption class="sr-only">Schedule of games and events</caption>
+      <thead><tr><th scope="col">Sport</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Contact</th></tr></thead>
+      <tbody id="scBody"></tbody>
+    </table>
+  </div>
+  <p class="sc-empty" id="scEmpty" hidden>No events match. Try another sport or month, or turn on "Show past events".</p>
+</main>

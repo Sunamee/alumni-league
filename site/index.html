@@ -1105,12 +1105,13 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .ft-brand{display:grid;gap:8px;min-width:0}
 @media (min-width:761px){.ft-brand span{white-space:nowrap}}
 .ft-brand b{font-family:var(--f-display);font-size:28px;text-transform:uppercase;color:var(--ink);line-height:1}
-.ft-menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(140px,auto));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:10px 48px}
+.ft-menu{display:grid;grid-template-columns:repeat(3,minmax(140px,auto));gap:10px 48px;align-items:start}
+.ft-menu ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ft-menu a{color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
 .ft-menu a:hover{color:var(--copper);text-decoration:underline}
 .ft-bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;border-top:1px solid var(--line);padding-top:16px}
 @media (max-width:1100px){footer.site-foot .wrap{grid-template-columns:1fr}}
-@media (max-width:760px){.ft-menu ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.ft-menu a{font-size:14px}}
+@media (max-width:760px){.ft-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.ft-menu ul{gap:12px}.ft-menu a{font-size:14px}}
 /* rivalry tickets */
 .rv-buy{justify-self:center;font-size:16px;padding:13px 26px;background:#FFFFFF!important;border-color:#FFFFFF!important;color:#0C1D36!important;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .rv-buy:hover{filter:none;background:#FFF3E6!important}
@@ -1120,6 +1121,63 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .rv-tk{align-self:stretch;text-align:center;font-weight:700;font-size:13px;padding:7px 10px;border-radius:8px;background:var(--copper);color:#FFFFFF;text-decoration:none}
 .rv-tk::after{content:" \2197"}
 .rv-tk:hover{filter:brightness(1.08)}
+/* schedule */
+.sc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+.sc-head>div{display:grid;gap:10px}
+.sc-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.sc-bar label{display:grid;gap:5px;font-size:13px;font-weight:700}
+.sc-bar select,.sc-bar input[type=search]{font:inherit;font-size:14.5px;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:140px}
+.sc-bar .sc-q{flex:1 1 220px}.sc-bar .sc-q input{width:100%}
+.sc-bar .sc-past{display:flex;align-items:center;gap:8px;font-weight:600;padding-bottom:9px}
+.sc-bar .sc-past input{width:18px;height:18px;accent-color:var(--copper)}
+.sc-note{font-size:13.5px;color:var(--muted);margin:0}
+.sc-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--raised)}
+.sc-table,.sc-sub{min-width:0!important}
+.sc-table{width:100%;border-collapse:collapse;font-size:15px}
+.sc-table thead th{text-align:left;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--surface);padding:11px 14px;border-bottom:1px solid var(--line)}
+.sc-table td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.sc-table tr.sc-ev>td{background:var(--raised)}
+.sc-table tr.sc-ev.past>td{color:var(--muted)}
+.sc-table th:nth-child(1){width:15%}.sc-table th:nth-child(2){width:13%}.sc-table th:nth-child(3){width:10%}.sc-table th:nth-child(5){width:20%}
+.sc-sport{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.sc-sport i{width:9px;height:9px;border-radius:50%;background:var(--sc,var(--copper));flex:none}
+.sc-date{font-weight:700;white-space:nowrap}.sc-date small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.sc-time{white-space:nowrap}
+.sc-tog{all:unset;cursor:pointer;display:grid;gap:3px;width:100%}
+.sc-tog b{font-size:15.5px;line-height:1.3}
+.sc-tog>span{font-size:12.5px;color:var(--copper);font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.sc-tog>span::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.sc-tog[aria-expanded="true"]>span::after{transform:rotate(-135deg) translateY(-1px)}
+.sc-tog:focus-visible{outline:3px solid var(--copper);outline-offset:3px;border-radius:4px}
+.sc-tag{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;vertical-align:2px}
+.sc-tag.priv{background:#2B2F3A;color:#FFFFFF}.sc-tag.ex{background:var(--surface);color:var(--muted);border:1px solid var(--line)}.sc-tag.kind{background:color-mix(in srgb,var(--copper) 14%,transparent);color:var(--copper)}
+.sc-contact a{color:var(--copper);font-weight:700;text-decoration:none;overflow-wrap:anywhere}.sc-contact a:hover{text-decoration:underline}
+.sc-contact a::after{content:" \2197";font-weight:400}
+.sc-contact small{display:block;color:var(--muted);font-size:12.5px}
+.sc-games>td{padding:0 14px 14px!important;background:var(--raised)}
+.sc-games[hidden]{display:none}
+.sc-sub{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border-radius:10px;overflow:hidden}
+.sc-sub th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 12px;font-family:var(--f-mono)}
+.sc-sub td{padding:9px 12px;border-top:1px solid var(--line)}
+.sc-vs{font-weight:700}.sc-vs em{font-style:normal;color:var(--muted);font-weight:500;margin:0 6px}
+.sc-sub .sc-lbl{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.sc-notes{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+.sc-empty{color:var(--muted);text-align:center;padding:20px}
+@media (max-width:760px){
+  .sc-table thead{display:none}
+  .sc-table,.sc-table tbody,.sc-table tr,.sc-table td{display:block;width:100%;box-sizing:border-box}
+  .sc-table tr.sc-ev{display:grid;grid-template-columns:minmax(0,1fr) auto;box-sizing:border-box;gap:2px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .sc-table tr.sc-ev>td{padding:0;border:0;width:auto;min-width:0}
+  .sc-table tr.sc-ev>td:nth-child(1){grid-column:1}.sc-table tr.sc-ev>td:nth-child(2){grid-column:2;grid-row:1/3;text-align:right}
+  .sc-table tr.sc-ev>td:nth-child(3){display:none}
+  .sc-table tr.sc-ev>td:nth-child(4){grid-column:1/-1;margin-top:6px}.sc-table tr.sc-ev>td:nth-child(5){grid-column:1/-1;margin-top:6px}
+  .sc-games>td{padding:0 10px 12px!important}
+  .sc-sub thead{display:none}.sc-sub,.sc-sub tbody,.sc-sub tr,.sc-sub td{display:block}
+  .sc-sub tr{padding:8px 10px;border-top:1px solid var(--line)}.sc-sub td{padding:2px 0;border:0}
+}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sc-sub th:nth-child(1){width:17%}.sc-sub th:nth-child(2){width:13%}.sc-sub th:nth-child(3){width:30%}
+.sc-contact a.in::after{content:""}
 
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
@@ -1912,6 +1970,31 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
   </form>
 </main>
 
+<!-- SCHEDULE -->
+<main class="wrap view pg" id="v-schedule" hidden>
+  <header class="pg-head sc-head">
+    <div><span class="eyebrow">Schedule</span><h1>Games and events</h1>
+    <p>Alumni games, rivalry nights, tournaments and events across every sport, all year long. Open an event to see each game's date, time, place and matchup.</p></div>
+    <p class="sc-admin" id="scAdmin" hidden><a class="btn small" href="admin.html#schedule">Add or edit events</a></p>
+  </header>
+  <div class="sc-bar" role="search" aria-label="Filter the schedule">
+    <label>Year<select id="scYear"></select></label>
+    <label>Sport<select id="scSport"><option value="">All sports</option></select></label>
+    <label>Month<select id="scMonth"><option value="">All months</option></select></label>
+    <label class="sc-q">Search<input id="scQ" type="search" placeholder="Event, team or place"></label>
+    <label class="sc-past"><input type="checkbox" id="scPast"> Show past events</label>
+  </div>
+  <p class="sc-note" id="scNote" hidden></p>
+  <div class="sc-wrap">
+    <table class="sc-table" id="scTable">
+      <caption class="sr-only">Schedule of games and events</caption>
+      <thead><tr><th scope="col">Sport</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Contact</th></tr></thead>
+      <tbody id="scBody"></tbody>
+    </table>
+  </div>
+  <p class="sc-empty" id="scEmpty" hidden>No events match. Try another sport or month, or turn on "Show past events".</p>
+</main>
+
 <main class="wrap view" id="v-vote" hidden>
   <section class="sec rk">
     <div class="sec-head"><span class="eyebrow">All-Time Top 25</span><h2 id="rkTitle">Top 25</h2><p>Who are the greatest Arizona high school athletes ever? Build your own Top 25 for a sport and position, say why each pick belongs, and see how the community ranks them. A #1 vote earns 25 points, #25 earns 1.</p></div>
@@ -1994,11 +2077,11 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 <footer class="site-foot">
   <div class="wrap">
     <div class="ft-brand"><b>Arizona</b><span>Alumni League · Home to Arizona athletes, alumni and awards.</span></div>
-    <nav class="ft-menu" aria-label="Footer"><ul>
-      <li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li>
-      <li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li>
-      <li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li>
-    </ul></nav>
+    <nav class="ft-menu" aria-label="Footer">
+      <ul><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li></ul>
+      <ul><li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li></ul>
+      <ul><li><a href="#schedule">Schedule</a></li><li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li></ul>
+    </nav>
     <div class="ft-bottom"><span>© 2026 Alumni League. All rights reserved.</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>
   </div>
 </footer>
@@ -2159,7 +2242,7 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
   function usingExamples(){return real.length===0&&SHOW_EX}
 
   /* ---------- routing ---------- */
-  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness"];
+  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule"];
   function route(){
     var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";if(h==="athletes"){var sl=decodeURIComponent((location.hash.split("/")[1]||""));var spn=sl?SPORTS.filter(function(x){return sportSlug(x)===sl})[0]:null;if(spn&&$("fSport").value!==spn){$("fSport").value=spn;renderTable()}}
     VIEWS.forEach(function(v){$("v-"+v).hidden=(v!==h)});
@@ -4528,7 +4611,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
    Forms (data-kind) send to public.send_message; only admins can read them (admin.html > Messages). */
 (function(){
   var JUMP={"join/form":"joinForm","fundraiser/form":"fundForm","fitness/form":"fitForm"};
-  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness"};
+  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule"};
   var base=document.title;
   function jump(id){var t=document.getElementById(id);if(!t)return;setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"});var f=t.querySelector("input,select,textarea,summary,h2");if(t.tagName==="FORM"&&f)try{f.focus({preventScroll:true})}catch(_){}},60)}
   function onHash(){
@@ -4589,6 +4672,120 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     document.querySelectorAll("form.pg-form").forEach(wire);
     prefill();if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(prefill);
     onHash();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
+<script>
+/* ---------- Schedule page (#schedule): events for every sport, each with a collapsible list of games ----------
+   Data: schedule_events + schedule_games. Public events show to everyone who can view the site;
+   private events show only to admins. Admins add and edit events in admin.html#schedule.
+   Until any real event exists, example events show (marked "Example"). */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function hue(s){var h=0;s=String(s||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "hsl("+(h%360)+" 55% 42%)"}
+  function d(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  function today(){var t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
+  function fmtDate(s){var x=d(s);return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]+", "+MS[x.getMonth()]+" "+x.getDate()}
+  function fmtTime(t){if(!t)return "TBA";var p=String(t).split(":"),h=+p[0],m=p[1]||"00";return ((h%12)||12)+":"+m+" "+(h<12?"AM":"PM")}
+  function range(a,b){if(!b||a===b)return fmtDate(a);var x=d(a),y=d(b);return x.getMonth()===y.getMonth()&&x.getFullYear()===y.getFullYear()?MS[x.getMonth()]+" "+x.getDate()+"–"+y.getDate():MS[x.getMonth()]+" "+x.getDate()+" – "+MS[y.getMonth()]+" "+y.getDate()}
+  function safeLink(u){return typeof u==="string"&&/^(https:\/\/[^\s<>"]+|mailto:[^\s<>"@]+@[^\s<>"]+)$/.test(u)?u:""}
+  function add(n){var t=new Date();t.setDate(t.getDate()+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
+
+  var EXAMPLES=[
+    {id:"ex1",example:true,sport:"Basketball",kind:"Rivalry",title:"Valley Rivalry Night",contact_name:"Alumni League",contact_url:"#contact",notes:"Doors open one hour before the first game.",games:[
+      {game_date:add(9),game_time:"17:30",location:"Coyote Gym",team_a:"Moon Valley Alumni (Women)",team_b:"Thunderbird Alumni (Women)",label:"Women's game"},
+      {game_date:add(9),game_time:"19:00",location:"Coyote Gym",team_a:"Moon Valley Alumni",team_b:"Thunderbird Alumni",label:"Men's game"}]},
+    {id:"ex2",example:true,sport:"Football",kind:"Alumni game",title:"East Valley Alumni Bowl",contact_name:"Event desk",contact_url:"#contact",games:[
+      {game_date:add(24),game_time:"18:00",location:"Hamilton Stadium",team_a:"Chandler Alumni",team_b:"Hamilton Alumni"}]},
+    {id:"ex3",example:true,sport:"Soccer",kind:"Tournament",title:"Desert Cup Alumni Tournament",contact_name:"Tournament director",contact_url:"#contact",notes:"Pool play Saturday, finals Sunday.",games:[
+      {game_date:add(38),game_time:"08:00",location:"Reach 11 Sports Complex, Field 1",team_a:"Brophy Alumni",team_b:"Xavier Alumni",label:"Pool A"},
+      {game_date:add(38),game_time:"10:00",location:"Reach 11 Sports Complex, Field 2",team_a:"Desert Vista Alumni",team_b:"Mountain Pointe Alumni",label:"Pool B"},
+      {game_date:add(39),game_time:"13:00",location:"Reach 11 Sports Complex, Field 1",team_a:"Pool A winner",team_b:"Pool B winner",label:"Final"}]},
+    {id:"ex4",example:true,sport:"Baseball",kind:"Alumni game",title:"Spring Alumni Classic",contact_name:"Baseball booster club",contact_url:"#contact",games:[
+      {game_date:add(55),game_time:"11:00",location:"Phoenix Municipal Stadium",team_a:"Mesa Alumni",team_b:"Mountain View Alumni"}]},
+    {id:"ex5",example:true,sport:"Volleyball",kind:"Fundraiser",title:"Dig Pink Alumni Match",contact_name:"Volleyball program",contact_url:"#fundraiser",games:[
+      {game_date:add(70),game_time:"18:30",location:"Main Gym",team_a:"Perry Alumni",team_b:"Hamilton Alumni"}]},
+    {id:"ex6",example:true,sport:"Track & Field",kind:"Fitness",title:"Alumni Mile & 5K",contact_name:"Fitness community",contact_url:"#fitness",notes:"Open to all ages and paces.",games:[
+      {game_date:add(84),game_time:"07:00",location:"Tempe Town Lake",label:"Alumni mile"},
+      {game_date:add(84),game_time:"07:45",location:"Tempe Town Lake",label:"5K run and walk"}]}
+  ];
+  var events=EXAMPLES,real=false,open={};
+
+  function first(e){return (e.games||[])[0]||{}}
+  function lastDate(e){var g=e.games||[];return g.length?g[g.length-1].game_date:null}
+  function prep(list){list.forEach(function(e){(e.games||[]).sort(function(a,b){return (a.game_date+(a.game_time||"99")).localeCompare(b.game_date+(b.game_time||"99"))||(a.sort||0)-(b.sort||0)})});
+    return list.filter(function(e){return (e.games||[]).length}).sort(function(a,b){return (first(a).game_date+(first(a).game_time||"")).localeCompare(first(b).game_date+(first(b).game_time||""))})}
+
+  function fillFilters(){
+    var ys={},ss={},y=$("scYear"),s=$("scSport"),cy=new Date().getFullYear();ys[cy]=1;
+    events.forEach(function(e){ss[e.sport]=1;(e.games||[]).forEach(function(g){ys[d(g.game_date).getFullYear()]=1})});
+    var t=today(),up=[];events.forEach(function(e){(e.games||[]).forEach(function(g){if(g.game_date>=t)up.push(g.game_date)})});up.sort();
+    var keepY=(y.dataset.touched&&y.value)||(up.length?String(d(up[0]).getFullYear()):String(cy)),keepS=s.value;
+    y.textContent="";Object.keys(ys).sort().forEach(function(k){var o=el("option",null,k);o.value=k;y.appendChild(o)});y.value=ys[keepY]?keepY:String(cy);
+    s.textContent="";s.appendChild(new Option("All sports",""));Object.keys(ss).sort().forEach(function(k){s.appendChild(new Option(k,k))});s.value=ss[keepS]?keepS:"";
+    var m=$("scMonth");if(m.options.length<2)MON.forEach(function(n,i){m.appendChild(new Option(n,String(i+1)))});
+  }
+  function matches(e){
+    var y=+$("scYear").value,sp=$("scSport").value,mo=$("scMonth").value,q=$("scQ").value.trim().toLowerCase(),past=$("scPast").checked,t=today();
+    if(sp&&e.sport!==sp)return false;
+    var gs=(e.games||[]).filter(function(g){var x=d(g.game_date);return x.getFullYear()===y&&(!mo||x.getMonth()+1===+mo)});
+    if(!gs.length)return false;
+    if(!past&&(lastDate(e)||"")<t)return false;
+    if(q&&[e.title,e.sport,e.kind,e.contact_name,e.notes].concat((e.games||[]).map(function(g){return [g.location,g.team_a,g.team_b,g.label].join(" ")})).join(" ").toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }
+  function paint(){
+    var body=$("scBody");if(!body)return;body.textContent="";
+    var admin=!!(window.AL&&AL.isAdmin),t=today();
+    $("scAdmin").hidden=!admin;
+    var note=$("scNote");note.hidden=real&&!admin;
+    note.textContent=real?(admin?"You're seeing public and private events. Private events are visible only to admins.":""):"These are example events. Real games appear here as soon as an admin adds them"+(admin?" in admin → Schedule.":".");
+    var L=events.filter(matches);
+    $("scEmpty").hidden=!!L.length;$("scTable").hidden=!L.length;
+    L.forEach(function(e){
+      var f=first(e),ld=lastDate(e),past=(ld||"")<t,tr=el("tr","sc-ev"+(past?" past":""));
+      var c1=el("td"),sp=el("span","sc-sport");var dot=el("i");dot.style.setProperty("--sc",hue(e.sport));sp.appendChild(dot);sp.appendChild(document.createTextNode(e.sport));c1.appendChild(sp);tr.appendChild(c1);
+      var c2=el("td","sc-date",range(f.game_date,ld));var yr=d(f.game_date).getFullYear();if(yr!==new Date().getFullYear()){c2.appendChild(el("small",null,String(yr)))}tr.appendChild(c2);
+      tr.appendChild(el("td","sc-time",fmtTime(f.game_time)));
+      var c4=el("td"),n=(e.games||[]).length,gid="scg-"+e.id;
+      var b=el("button","sc-tog");b.type="button";b.setAttribute("aria-expanded",open[e.id]?"true":"false");b.setAttribute("aria-controls",gid);
+      var tt=el("b",null,e.title);if(e.kind&&e.kind!=="Event")tt.appendChild(el("span","sc-tag kind",e.kind));if(e.visibility==="private")tt.appendChild(el("span","sc-tag priv","Private"));if(e.example)tt.appendChild(el("span","sc-tag ex","Example"));
+      b.appendChild(tt);b.appendChild(el("span",null,(open[e.id]?"Hide ":"Show ")+(n===1?"game details":n+" games")));
+      c4.appendChild(b);tr.appendChild(c4);
+      var c5=el("td","sc-contact"),lk=e.example?e.contact_url:safeLink(e.contact_url);
+      if(lk){var a=el("a",null,e.contact_name||(lk.indexOf("mailto:")===0?"Email":"Contact"));a.href=lk;if(/^https:/.test(lk)){a.target="_blank";a.rel="noopener noreferrer"}else if(lk.charAt(0)==="#")a.classList.add("in");c5.appendChild(a);
+        if(lk.indexOf("mailto:")===0)c5.appendChild(el("small",null,lk.slice(7)));}
+      else if(e.contact_name)c5.textContent=e.contact_name;else c5.appendChild(el("small",null,"—"));
+      tr.appendChild(c5);body.appendChild(tr);
+      var gr=el("tr","sc-games");gr.id=gid;gr.hidden=!open[e.id];var gd=el("td");gd.colSpan=5;
+      var st=el("table","sc-sub"),th=el("thead"),hr=el("tr");["Date","Time","Location","Matchup"].forEach(function(x){var h=el("th",null,x);h.scope="col";hr.appendChild(h)});th.appendChild(hr);st.appendChild(th);
+      var tb=el("tbody");(e.games||[]).forEach(function(g){var r=el("tr");r.appendChild(el("td",null,fmtDate(g.game_date)));r.appendChild(el("td",null,fmtTime(g.game_time)));r.appendChild(el("td",null,g.location||"TBA"));
+        var m=el("td","sc-vs");if(g.team_a||g.team_b){m.appendChild(document.createTextNode(g.team_a||"TBA"));m.appendChild(el("em",null,"vs."));m.appendChild(document.createTextNode(g.team_b||"TBA"))}else m.textContent=g.label||"—";
+        if(g.label&&(g.team_a||g.team_b))m.appendChild(el("span","sc-lbl",g.label));r.appendChild(m);tb.appendChild(r)});
+      st.appendChild(tb);gd.appendChild(st);if(e.notes)gd.appendChild(el("p","sc-notes",e.notes));gr.appendChild(gd);body.appendChild(gr);
+      b.onclick=function(){open[e.id]=!open[e.id];b.setAttribute("aria-expanded",open[e.id]?"true":"false");gr.hidden=!open[e.id];b.lastChild.textContent=(open[e.id]?"Hide ":"Show ")+(n===1?"game details":n+" games")};
+    });
+  }
+  function load(){
+    if(!(window.AL&&AL.sb&&!AL.demo))return;
+    AL.sb.from("schedule_events").select("id,sport,title,kind,contact_name,contact_url,notes,visibility,schedule_games(game_date,game_time,location,team_a,team_b,label,sort)").limit(1000).then(function(r){
+      if(r.error)return;var L=prep((r.data||[]).map(function(e){e.games=e.schedule_games||[];return e}));
+      if(L.length){events=L;real=true}else{events=prep(EXAMPLES.slice());real=false}
+      fillFilters();paint();
+    },function(){});
+  }
+  function init(){
+    if(!$("scBody"))return;
+    events=prep(EXAMPLES.slice());fillFilters();
+    ["scYear","scSport","scMonth","scPast"].forEach(function(id){$(id).onchange=function(){if(id==="scYear")$("scYear").dataset.touched="1";paint()}});$("scQ").addEventListener("input",paint);
+    paint();load();
+    if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(function(){paint();load()});
+    window.addEventListener("hashchange",function(){if(location.hash.split("/")[0]==="#schedule")load()});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
