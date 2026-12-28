@@ -15,6 +15,7 @@
     {date:"2027-05-01",time:"9:00 AM",title:"Mogollon Rim Alumni Relays",home:{name:"Ironwood Heights"},away:{name:"Quartz Hill"}},
     {date:"2027-05-15",time:"7:30 PM",title:"Desert Night Alumni Lacrosse",home:{name:"Cholla Springs"},away:{name:"Palo Verde Ridge"}}
   ].map(function(e){e.example=true;return e});
+  window.ALRivalryExamples=EXAMPLES;   // the Schedule page shows these same examples
   var games=EXAMPLES,cur=0,SHOW=3;
   var MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
   function $(id){return document.getElementById(id)}
@@ -97,10 +98,22 @@
   function safeUrl(u){return typeof u==="string"&&/^https:\/\/[^\s<>"]+$/.test(u)?u:""}
   function fromRow(r){return {id:r.id,ticket:safeUrl(r.ticket_url),date:r.game_date,time:r.game_time,doors:r.doors_time,title:r.title,kicker:r.kicker,sport:r.sport,venue:r.venue,
     home:{name:r.home_name,city:r.home_city,abbr:r.home_abbr},away:{name:r.away_name,city:r.away_city,abbr:r.away_abbr}}}
+  /* Schedule events with type "Rivalry" show here too, one card per game (Schedule tab in admin) */
+  function t12(t){if(!t)return "";var m=/^(\d{1,2}):(\d{2})/.exec(t);if(!m)return t;var h=+m[1];return ((h%12)||12)+":"+m[2]+" "+(h<12?"AM":"PM")}
+  function fromSchedule(e){return (e.schedule_games||[]).map(function(g){return {id:"sc-"+e.id+"-"+(g.id||g.sort),fromSchedule:true,ticket:safeUrl(e.contact_url),date:g.game_date,time:t12(g.game_time),
+    title:e.title,kicker:g.label||e.notes||"",sport:e.sport,venue:g.location||"",home:{name:g.team_a||"TBA"},away:{name:g.team_b||"TBA"}}})}
   function load(){
     if(!(window.AL&&AL.sb&&!AL.demo))return;
-    AL.sb.from("rivalry_games").select("*").eq("active",true).gte("game_date",today()).order("game_date").limit(50).then(function(r){
-      if(r&&r.data){var real=r.data.length?r.data.map(fromRow):null;if(real){games=real;cur=0;paint()}else if(games!==EXAMPLES){games=EXAMPLES;cur=0;paint()}}
+    var t=today();
+    Promise.all([
+      AL.sb.from("rivalry_games").select("*").eq("active",true).gte("game_date",t).order("game_date").limit(50),
+      AL.sb.from("schedule_events").select("id,title,sport,notes,contact_url,schedule_games(id,game_date,game_time,location,team_a,team_b,label,sort)").eq("kind","Rivalry").eq("visibility","public").limit(200)
+    ]).then(function(rs){
+      var a=rs[0],b=rs[1];if(!(a&&a.data))return;
+      var real=a.data.map(fromRow),seen={};real.forEach(function(e){seen[(e.title+"|"+e.date).toLowerCase()]=1});
+      if(b&&b.data)b.data.forEach(function(ev){fromSchedule(ev).forEach(function(g){if(g.date>=t&&!seen[(g.title+"|"+g.date).toLowerCase()]){seen[(g.title+"|"+g.date).toLowerCase()]=1;real.push(g)}})});
+      real.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:0});
+      if(real.length){games=real;cur=0;paint()}else if(games!==EXAMPLES){games=EXAMPLES;cur=0;paint()}
     },function(){});
   }
   wire();paint();load();

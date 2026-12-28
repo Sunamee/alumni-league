@@ -143,6 +143,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase">Schedule</h2>
       <p class="muted" style="margin:0">Games and events for every sport, shown on the site's Schedule page (footer → Schedule). Each event can have several games. <b>Public</b> events show to everyone who can view the site; <b>Private</b> events show only to admins.</p>
+      <p class="muted" style="margin:6px 0 0"><b>Synced with Rivalry Games:</b> games you add in the Rivalry tab appear on the Schedule automatically, and public events here with Type <b>Rivalry</b> also appear on the Rivalry Games page (one card per game; a ticket link pasted as the contact link becomes its “Buy tickets” button).</p>
       <form id="scForm" style="display:grid;gap:10px;margin-top:12px" novalidate>
         <div class="bar">
           <label style="flex:2 1 280px">Event name<input id="scTitle" maxlength="140" required placeholder="Valley Rivalry Night"></label>
@@ -172,7 +173,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   <section id="t-rivalry" hidden style="display:grid;gap:14px">
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase" id="rgFormH">Add a rivalry game</h2>
-      <p class="muted" style="margin:0">Upcoming games show in the matchup banner on the Rivalry Games page (use the left and right arrows to move between them), in the Upcoming rivalry games grid (next 10) and in Upcoming Events on the home page (next 3). Games drop off the day after they're played. Until you add one, the site shows example games. A team's school logo shows automatically when its name matches a school in the database.</p>
+      <p class="muted" style="margin:0">Upcoming games show in the matchup banner on the Rivalry Games page (use the left and right arrows to move between them), in the Upcoming rivalry games grid (next 10) and in Upcoming Events on the home page (next 3). Games drop off the day after they're played. Until you add one, the site shows example games. A team's school logo shows automatically when its name matches a school in the database. These games also appear on the Schedule page automatically.</p>
       <form id="rgForm" style="display:grid;gap:12px" novalidate>
         <div class="bar">
           <label style="flex:2 1 320px">Game name<input id="rgTitle" maxlength="120" required placeholder="The Copper Cup Alumni Classic"></label>
