@@ -1912,6 +1912,85 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
   </form>
 </main>
 
+<main class="wrap view" id="v-vote" hidden>
+  <section class="sec rk">
+    <div class="sec-head"><span class="eyebrow">All-Time Top 25</span><h2 id="rkTitle">Top 25</h2><p>Who are the greatest Arizona high school athletes ever? Build your own Top 25 for a sport and position, say why each pick belongs, and see how the community ranks them. A #1 vote earns 25 points, #25 earns 1.</p></div>
+    <div class="empty-note" id="rkEx" hidden><span class="example-flag">Example athletes</span><span>Voting uses the athletes on record. These are examples until real alumni are added.</span></div>
+    <div class="rk-pickrow">
+      <label for="rkSport">Sport<select id="rkSport"></select></label>
+      <div class="aw-tabs" id="rkCats" role="group" aria-label="Position group"></div>
+    </div>
+    <div class="rk-leave" id="rkLeave" hidden role="alert">You have unsaved changes to your ballot. <button class="rt-link danger" type="button" id="rkLeaveYes">Leave without saving</button> <button class="rt-link" type="button" id="rkLeaveNo">Keep editing</button></div>
+    <div class="rk-grid">
+      <section class="card rk-comm" aria-labelledby="rkCommH">
+        <div class="card-h"><span id="rkCommH">Community Top 25</span><small id="rkVoters"></small></div>
+        <ol class="rk-list" id="rkList"></ol>
+      </section>
+      <section class="card rk-mine" aria-labelledby="rkMineH">
+        <div class="card-h"><span id="rkMineH">Your Top 25</span><small id="rkCount"></small></div>
+        <div class="rk-gate" id="rkGate"></div>
+        <div id="rkBallot" hidden>
+          <p class="rk-who-line" id="rkWho"></p>
+          <ol class="rk-mine-list" id="rkMine"></ol>
+          <div class="rk-add" id="rkAddWrap">
+            <label for="rkFind">Add an athlete<input id="rkFind" type="search" autocomplete="off" placeholder="Search by name, school or college"></label>
+            <small class="muted" id="rkPool"></small>
+            <ul class="rk-hits" id="rkHits" hidden></ul>
+          </div>
+          <div class="acts">
+            <button class="btn primary" type="button" id="rkSave">Submit my Top 25</button>
+            <button class="btn ghost" type="button" id="rkDel" hidden>Remove my ballot</button>
+            <span id="rkDelC" hidden>Remove your ballot for this list? <button class="rt-link danger" type="button" id="rkDelYes">Remove</button> <button class="rt-link" type="button" id="rkDelNo">Keep it</button></span>
+          </div>
+          <p class="rk-msg" id="rkMsg" role="status"></p>
+          <p class="rk-rules">Keep reasons clean: profanity, sexual or NSFW content and slurs are blocked, and violators are banned.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<main class="wrap view" id="v-register" hidden>
+  <section class="sec reg">
+    <div class="sec-head"><span class="eyebrow">Join the league</span><h2>Register</h2><p>Coaches, players and school administrators: tell us about your program and help bring your alumni together.</p></div>
+    <div class="rg-gate" id="regGate"></div>
+    <form class="rg-form card" id="regForm" novalidate hidden>
+      <div class="rg-two">
+        <fieldset class="rg-q"><legend>1. I am a</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgRole" value="Coach"> Coach</label><label class="rg-opt"><input type="radio" name="rgRole" value="Player"> Player</label><label class="rg-opt"><input type="radio" name="rgRole" value="School Administrator"> School Administrator</label></div></fieldset>
+        <fieldset class="rg-q"><legend>2. Title</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgTitle" value="Head Coach"> Head Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Assistant Coach"> Assistant Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Alum"> Alum</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Other"> Other</label></div></fieldset>
+      </div>
+      <label id="rgOtherWrap" hidden>Your title<input id="rgOther" maxlength="80"></label>
+      <div class="rg-two">
+        <label>Full name<input id="rgName" maxlength="120" autocomplete="name" required></label>
+        <label>3. Email<input id="rgEmail" type="email" readonly aria-describedby="rgEmailHint"><small id="rgEmailHint">From your account.</small></label>
+      </div>
+      <div class="rg-two">
+        <label>4. High school you graduated from<input id="rgSchool" list="regSchools" maxlength="160" autocomplete="off" required></label>
+        <label>Graduation year<input id="rgYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2009"></label>
+      </div>
+      <datalist id="regSchools"></datalist>
+      <div class="rg-two">
+        <label>5. College<input id="rgCollege" maxlength="160" placeholder="Leave blank if none"></label>
+        <label>6. Pro team(s)<input id="rgPro" maxlength="300" placeholder="e.g. Arizona Cardinals, Phoenix Mercury"></label>
+      </div>
+      <label>7. Awards &amp; honors<textarea id="rgHonors" rows="3" maxlength="2000" placeholder="e.g. All-State 2008, All-Region 2007, team captain"></textarea></label>
+      <div class="rg-three">
+        <fieldset class="rg-q"><legend>8. Would you play in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgPlay" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgPlay" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgPlay" value="No"> No</label></div></fieldset>
+        <fieldset class="rg-q"><legend>9. Would you coach in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgCoach" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgCoach" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgCoach" value="No"> No</label></div></fieldset>
+        <fieldset class="rg-q"><legend>10. Would you share fundraising information for your alma mater?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgFund" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgFund" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgFund" value="No"> No</label></div></fieldset>
+      </div>
+      <fieldset class="rg-q rg-invq"><legend>11. Invite alumni players (1–10)</legend>
+        <p class="rg-hint">List former players and their emails, and we'll send each one an invitation to the Alumni League. Only add people who'd expect to hear from you.</p>
+        <div id="regInvites"></div>
+        <button class="btn small" type="button" id="regAddInv">+ Add another player</button>
+      </fieldset>
+      <label class="rg-agree"><input type="checkbox" id="rgContact"> The Alumni League can email me about alumni games, events and fundraising for my school.</label>
+      <div class="acts"><button class="btn primary" type="submit" id="regGo">Register</button></div>
+      <p class="rg-msg" id="regMsg" role="status"></p>
+    </form>
+  </section>
+</main>
+
 <footer class="site-foot">
   <div class="wrap">
     <div class="ft-brand"><b>Arizona</b><span>Alumni League · Home to Arizona athletes, alumni and awards.</span></div>
@@ -1982,85 +2061,8 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 </div>
 
 <!-- ALL-TIME TOP 25 -->
-<main class="wrap view" id="v-vote" hidden>
-  <section class="sec rk">
-    <div class="sec-head"><span class="eyebrow">All-Time Top 25</span><h2 id="rkTitle">Top 25</h2><p>Who are the greatest Arizona high school athletes ever? Build your own Top 25 for a sport and position, say why each pick belongs, and see how the community ranks them. A #1 vote earns 25 points, #25 earns 1.</p></div>
-    <div class="empty-note" id="rkEx" hidden><span class="example-flag">Example athletes</span><span>Voting uses the athletes on record. These are examples until real alumni are added.</span></div>
-    <div class="rk-pickrow">
-      <label for="rkSport">Sport<select id="rkSport"></select></label>
-      <div class="aw-tabs" id="rkCats" role="group" aria-label="Position group"></div>
-    </div>
-    <div class="rk-leave" id="rkLeave" hidden role="alert">You have unsaved changes to your ballot. <button class="rt-link danger" type="button" id="rkLeaveYes">Leave without saving</button> <button class="rt-link" type="button" id="rkLeaveNo">Keep editing</button></div>
-    <div class="rk-grid">
-      <section class="card rk-comm" aria-labelledby="rkCommH">
-        <div class="card-h"><span id="rkCommH">Community Top 25</span><small id="rkVoters"></small></div>
-        <ol class="rk-list" id="rkList"></ol>
-      </section>
-      <section class="card rk-mine" aria-labelledby="rkMineH">
-        <div class="card-h"><span id="rkMineH">Your Top 25</span><small id="rkCount"></small></div>
-        <div class="rk-gate" id="rkGate"></div>
-        <div id="rkBallot" hidden>
-          <p class="rk-who-line" id="rkWho"></p>
-          <ol class="rk-mine-list" id="rkMine"></ol>
-          <div class="rk-add" id="rkAddWrap">
-            <label for="rkFind">Add an athlete<input id="rkFind" type="search" autocomplete="off" placeholder="Search by name, school or college"></label>
-            <small class="muted" id="rkPool"></small>
-            <ul class="rk-hits" id="rkHits" hidden></ul>
-          </div>
-          <div class="acts">
-            <button class="btn primary" type="button" id="rkSave">Submit my Top 25</button>
-            <button class="btn ghost" type="button" id="rkDel" hidden>Remove my ballot</button>
-            <span id="rkDelC" hidden>Remove your ballot for this list? <button class="rt-link danger" type="button" id="rkDelYes">Remove</button> <button class="rt-link" type="button" id="rkDelNo">Keep it</button></span>
-          </div>
-          <p class="rk-msg" id="rkMsg" role="status"></p>
-          <p class="rk-rules">Keep reasons clean: profanity, sexual or NSFW content and slurs are blocked, and violators are banned.</p>
-        </div>
-      </section>
-    </div>
-  </section>
-</main>
 
 <!-- REGISTER -->
-<main class="wrap view" id="v-register" hidden>
-  <section class="sec reg">
-    <div class="sec-head"><span class="eyebrow">Join the league</span><h2>Register</h2><p>Coaches, players and school administrators: tell us about your program and help bring your alumni together.</p></div>
-    <div class="rg-gate" id="regGate"></div>
-    <form class="rg-form card" id="regForm" novalidate hidden>
-      <div class="rg-two">
-        <fieldset class="rg-q"><legend>1. I am a</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgRole" value="Coach"> Coach</label><label class="rg-opt"><input type="radio" name="rgRole" value="Player"> Player</label><label class="rg-opt"><input type="radio" name="rgRole" value="School Administrator"> School Administrator</label></div></fieldset>
-        <fieldset class="rg-q"><legend>2. Title</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgTitle" value="Head Coach"> Head Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Assistant Coach"> Assistant Coach</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Alum"> Alum</label><label class="rg-opt"><input type="radio" name="rgTitle" value="Other"> Other</label></div></fieldset>
-      </div>
-      <label id="rgOtherWrap" hidden>Your title<input id="rgOther" maxlength="80"></label>
-      <div class="rg-two">
-        <label>Full name<input id="rgName" maxlength="120" autocomplete="name" required></label>
-        <label>3. Email<input id="rgEmail" type="email" readonly aria-describedby="rgEmailHint"><small id="rgEmailHint">From your account.</small></label>
-      </div>
-      <div class="rg-two">
-        <label>4. High school you graduated from<input id="rgSchool" list="regSchools" maxlength="160" autocomplete="off" required></label>
-        <label>Graduation year<input id="rgYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2009"></label>
-      </div>
-      <datalist id="regSchools"></datalist>
-      <div class="rg-two">
-        <label>5. College<input id="rgCollege" maxlength="160" placeholder="Leave blank if none"></label>
-        <label>6. Pro team(s)<input id="rgPro" maxlength="300" placeholder="e.g. Arizona Cardinals, Phoenix Mercury"></label>
-      </div>
-      <label>7. Awards &amp; honors<textarea id="rgHonors" rows="3" maxlength="2000" placeholder="e.g. All-State 2008, All-Region 2007, team captain"></textarea></label>
-      <div class="rg-three">
-        <fieldset class="rg-q"><legend>8. Would you play in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgPlay" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgPlay" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgPlay" value="No"> No</label></div></fieldset>
-        <fieldset class="rg-q"><legend>9. Would you coach in an alumni game?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgCoach" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgCoach" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgCoach" value="No"> No</label></div></fieldset>
-        <fieldset class="rg-q"><legend>10. Would you share fundraising information for your alma mater?</legend><div class="rg-opts"><label class="rg-opt"><input type="radio" name="rgFund" value="Yes"> Yes</label><label class="rg-opt"><input type="radio" name="rgFund" value="Maybe"> Maybe</label><label class="rg-opt"><input type="radio" name="rgFund" value="No"> No</label></div></fieldset>
-      </div>
-      <fieldset class="rg-q rg-invq"><legend>11. Invite alumni players (1–10)</legend>
-        <p class="rg-hint">List former players and their emails, and we'll send each one an invitation to the Alumni League. Only add people who'd expect to hear from you.</p>
-        <div id="regInvites"></div>
-        <button class="btn small" type="button" id="regAddInv">+ Add another player</button>
-      </fieldset>
-      <label class="rg-agree"><input type="checkbox" id="rgContact"> The Alumni League can email me about alumni games, events and fundraising for my school.</label>
-      <div class="acts"><button class="btn primary" type="submit" id="regGo">Register</button></div>
-      <p class="rg-msg" id="regMsg" role="status"></p>
-    </form>
-  </section>
-</main>
 
 <!-- Story reader -->
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">

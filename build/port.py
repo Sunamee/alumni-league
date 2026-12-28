@@ -1600,6 +1600,16 @@ swap_final('<footer>\n  <div class="wrap"><span>Alumni League Arizona · A perma
 swap_final('"register","vote"];', '"register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness"];')
 head=head.replace('/* program logos */', open(_pdir + "pages.css", encoding="utf-8").read() + '\n/* program logos */',1)
 
+# ---------- every page sits above the footer (Vote and Register were added after it) ----------
+import re as _re2
+_f = s.find('<footer class="site-foot">')
+if _f >= 0:
+    _tail = s[_f:]; _blks = []
+    def _take(m):
+        _blks.append(m.group(0).rstrip("\n") + "\n\n"); return ""
+    _tail = _re2.sub(r'<main class="wrap view[^"]*" id="v-[a-z]+"[^>]*>.*?</main>\n?', _take, _tail, flags=_re2.S)
+    s = s[:_f] + "".join(_blks) + _tail
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
