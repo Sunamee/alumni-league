@@ -1611,6 +1611,10 @@ if _f >= 0:
     _tail = _re2.sub(r'<main class="wrap view[^"]*" id="v-[a-z]+"[^>]*>.*?</main>\n?', _take, _tail, flags=_re2.S)
     s = s[:_f] + "".join(_blks) + _tail
 
+# ---------- News page headline ----------
+swap_final('<main class="wrap view" id="v-news" hidden>\n  <section class="sec">\n    <div class="db-top">\n      <div class="sec-head">\n        <h2>League news</h2>',
+           '<main class="wrap view" id="v-news" hidden>\n  <section class="sec">\n    <div class="db-top">\n      <div class="sec-head">\n        <h2>Latest News</h2>')
+
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
