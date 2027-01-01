@@ -124,6 +124,13 @@
       [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));
         var parts=String(x[1]).split(/\s*;\s*/).filter(Boolean);
         if(parts.length>1){var l=el("ul","ap-acc-items");parts.forEach(function(p){l.appendChild(el("li",null,p))});d.appendChild(l)}else d.appendChild(clampPara("p",x[1]));acc.appendChild(d)});
+      /* Read more, like About: show the first 3 honors/blocks, the rest on request */
+      var units=[].slice.call(acc.querySelectorAll(".ap-acc-list>li")).concat([].slice.call(acc.querySelectorAll(":scope>.ap-acc"))),SHOWN=3;
+      if(units.length>SHOWN){var extra=units.slice(SHOWN);extra.forEach(function(u){u.hidden=true});
+        var ul0=acc.querySelector(".ap-acc-list");if(ul0&&!ul0.querySelector("li:not([hidden])"))ul0.hidden=true;
+        var mb=el("button","ap-more","Read more");mb.type="button";mb.setAttribute("aria-expanded","false");mb.setAttribute("aria-controls","apAccs");
+        mb.onclick=function(){var open=mb.getAttribute("aria-expanded")!=="true";extra.forEach(function(u){u.hidden=!open});if(ul0)ul0.hidden=false;mb.textContent=open?"Show less":"Read more";mb.setAttribute("aria-expanded",open?"true":"false")};
+        var wrapMore=el("p","ap-acc-more");wrapMore.appendChild(mb);acc.appendChild(wrapMore)}
       $("apRecord").hidden=!acc.children.length;}
     /* Sources: bottom of the profile, admins only */
     var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul2=$("apSrcs");ul2.textContent="";

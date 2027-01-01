@@ -201,3 +201,5 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .ap-sources{border-top:1px dashed var(--line);margin-top:8px;padding-top:18px}
 .ap-sources .sec-head .eyebrow{color:#8A1C1C}
 .ap-sources .ap-srcs a{overflow-wrap:anywhere}
+.ap-acc-list li[hidden],.ap-accs>.ap-acc[hidden]{display:none}
+.ap-acc-more{margin:-4px 0 0}
