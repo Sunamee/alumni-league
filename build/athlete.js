@@ -187,7 +187,7 @@
   function paintTeams(){
     paintCrops();
     var box=$("apTeams");box.textContent="";var a=cur.a;if(!a)return;
-    $("apTeamsNote").textContent=a.school&&a.gradYear?"Team photos from "+a.school+" "+(a.sport||"")+" during "+(a.gradYear-3)+"\u2013"+a.gradYear+", and any photo this athlete is tagged in.":"";
+    $("apTeamsNote").textContent=a.school&&a.gradYear?"Team photos from "+(window.ALShort?ALShort(a.school):a.school)+" "+(a.sport||"")+" during "+(a.gradYear-3)+"\u2013"+a.gradYear+", and any photo this athlete is tagged in.":"";
     if(!real(a)){box.appendChild(el("p","muted","Team photos appear here once schools add them."));return}
     if(!a.school_slug){box.appendChild(el("p","muted","This athlete's school isn't linked to a school page yet, so team photos can't be matched."));return}
     if(!cur.teams.length){var p=el("p","muted","No team photos from these seasons yet. ");var l=el("a",null,"Add one on the school page");l.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);p.appendChild(l);box.appendChild(p);return}

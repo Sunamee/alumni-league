@@ -1226,7 +1226,7 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="al-backend.js"></script>
-<script>/* display names: "High School" -> "HS", "University" -> "Univ." (stored names stay full) */window.ALShort=function(n){return n==null?n:String(n).replace(/\bHigh School\b/g,"HS").replace(/\bUniversity\b/g,"Univ.")};</script>
+<script>/* display names: "High School" -> "HS", "University" -> "Univ", "Preparatory" -> "Prep" (stored names stay full) */window.ALShort=function(n){return n==null?n:String(n).replace(/\bHigh School\b/g,"HS").replace(/\bUniversity\b(?! (Park|Place|City|Heights|Hills|Gardens|Center),)/g,"Univ").replace(/\bPreparatory\b/g,"Prep")};</script>
 </head>
 <body>
 <header class="top">
@@ -3522,7 +3522,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   function paintTeams(){
     paintCrops();
     var box=$("apTeams");box.textContent="";var a=cur.a;if(!a)return;
-    $("apTeamsNote").textContent=a.school&&a.gradYear?"Team photos from "+a.school+" "+(a.sport||"")+" during "+(a.gradYear-3)+"\u2013"+a.gradYear+", and any photo this athlete is tagged in.":"";
+    $("apTeamsNote").textContent=a.school&&a.gradYear?"Team photos from "+(window.ALShort?ALShort(a.school):a.school)+" "+(a.sport||"")+" during "+(a.gradYear-3)+"\u2013"+a.gradYear+", and any photo this athlete is tagged in.":"";
     if(!real(a)){box.appendChild(el("p","muted","Team photos appear here once schools add them."));return}
     if(!a.school_slug){box.appendChild(el("p","muted","This athlete's school isn't linked to a school page yet, so team photos can't be matched."));return}
     if(!cur.teams.length){var p=el("p","muted","No team photos from these seasons yet. ");var l=el("a",null,"Add one on the school page");l.href="#school/"+encodeURIComponent(a.school_slug)+"/"+slugify(a.sport);p.appendChild(l);box.appendChild(p);return}

@@ -355,7 +355,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
   function msg(id,t,k){var m=$(id);m.textContent=t||"";m.className="msg"+(k?" "+k:"")}
   var cfg=window.AL_CONFIG||{};
-  if(!window.AL||AL.demo||!AL.sb){$("gateText").textContent="The database isn't connected. Fill in config.js with your Supabase project address and anon key.";return}
+  function supportLine(lead){var p=$("gateText");p.textContent="";if(lead)p.appendChild(document.createTextNode(lead+" "));p.appendChild(document.createTextNode("If you are having trouble logging into your account, email "));var a=document.createElement("a");a.href="mailto:support@alumnileague.com";a.textContent="support@alumnileague.com";p.appendChild(a);p.appendChild(document.createTextNode("."))}
+  if(!window.AL||AL.demo||!AL.sb){supportLine("Admin sign-in isn't available right now.");return}
   var sb=AL.sb;
   var session=null,PAGE=25,shown=0,schools=[];
   var KIND={school:"School",athlete:"Athlete",award:"Award",team_photo:"Team photo",athlete_photo:"Athlete photo",news:"News story",correction:"Correction",removal:"Removal request"};
@@ -367,7 +368,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     if(!session){$("gateText").textContent="Sign in with your admin account's email and password.";$("signBox").hidden=false;return}
     $("who").textContent=session.user.email||"";$("signOut").hidden=false;
     return Promise.resolve({data:AL.isAdmin}).then(function(x){
-      if(x.data!==true){$("gateText").textContent="";var p=$("gateText");p.appendChild(document.createTextNode("This account isn't an admin yet. An existing admin, or you in the Supabase SQL editor, can add it with: "));p.appendChild(el("code",null,"insert into admins (user_id, email) values ('"+session.user.id+"', '"+(session.user.email||"").replace(/'/g,"")+"');"));return}
+      if(x.data!==true){supportLine("This account doesn't have admin access.");return}
       $("gate").hidden=true;$("tabs").hidden=false;show(["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs","schedule"].indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"queue");loadSchools();
     });
   });

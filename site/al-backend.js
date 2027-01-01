@@ -286,13 +286,13 @@
   function close() { if (dlg) dlg.hidden = true; }
   function friendly(err) {
     var m = String(err && (err.code || err.message) || "");
-    if (/invalid_credentials|invalid login/i.test(m)) return "That email and password don't match. Try again or reset your password.";
+    if (/invalid_credentials|invalid login/i.test(m)) return "That email and password don't match. Try again or reset your password. If you are having trouble logging into your account, email support@alumnileague.com.";
     if (/email_not_confirmed|not confirmed/i.test(m)) return "Confirm your email first. Check your inbox for the confirmation link.";
     if (/user_already_exists|already registered/i.test(m)) return "There's already an account with that email. Sign in instead.";
     if (/weak_password|password should/i.test(m)) return "Choose a stronger password: at least " + MIN_PW + " characters, not a common one.";
     if (/rate|too many|over_email_send_rate_limit/i.test(m)) return "Too many tries. Wait a few minutes and try again.";
     if (/same_password/i.test(m)) return "Choose a password you haven't used for this account.";
-    return "Something went wrong. Check your connection and try again.";
+    return "Something went wrong. Check your connection and try again. If you are having trouble logging into your account, email support@alumnileague.com.";
   }
   function submit(e) {
     e.preventDefault();

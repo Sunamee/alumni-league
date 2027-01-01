@@ -1489,7 +1489,7 @@ head=head.replace('/* program logos */', '''/* awards: one row per player, all h
 /* program logos */''',1)
 
 # ---------- short display names + one pro logo on Awards ----------
-head=head.replace('</head>', '''<script>/* display names: "High School" -> "HS", "University" -> "Univ." (stored names stay full) */window.ALShort=function(n){return n==null?n:String(n).replace(/\\bHigh School\\b/g,"HS").replace(/\\bUniversity\\b/g,"Univ.")};</script>
+head=head.replace('</head>', '''<script>/* display names: "High School" -> "HS", "University" -> "Univ", "Preparatory" -> "Prep" (stored names stay full) */window.ALShort=function(n){return n==null?n:String(n).replace(/\\bHigh School\\b/g,"HS").replace(/\\bUniversity\\b(?! (Park|Place|City|Heights|Hills|Gardens|Center),)/g,"Univ").replace(/\\bPreparatory\\b/g,"Prep")};</script>
 </head>''',1)
 swap_final(r'''var t=el("div","pc-t");t.appendChild(el("b",null,a.school||"\u2014"));''', r'''var t=el("div","pc-t");t.appendChild(el("b",null,ALShort(a.school)||"\u2014"));''')
 swap_final(r'''t.appendChild(el("b",null,a.college));t.appendChild(el("small",null,(window.ALLogos''', r'''t.appendChild(el("b",null,ALShort(a.college)));t.appendChild(el("small",null,(window.ALLogos''')

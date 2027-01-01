@@ -192,7 +192,8 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   function httpsUrl(v){v=String(v||"").trim();return /^https:\/\/[^\s<>"]+$/.test(v)&&v.length<=600?v:""}
   var KINDS=[["","All"],["school","High schools"],["college","Colleges"],["pro","Pro"]];
   var KLABEL={school:"High school",college:"College",pro:"Pro"};
-  if(!window.AL||AL.demo||!AL.sb){$("gateText").textContent="The database isn't connected. Fill in config.js with your Supabase project address and publishable key.";return}
+  function supportLine(lead){var p=$("gateText");p.textContent="";if(lead)p.appendChild(document.createTextNode(lead+" "));p.appendChild(document.createTextNode("If you are having trouble logging into your account, email "));var a=document.createElement("a");a.href="mailto:support@alumnileague.com";a.textContent="support@alumnileague.com";p.appendChild(a);p.appendChild(document.createTextNode("."))}
+  if(!window.AL||AL.demo||!AL.sb){supportLine("Admin sign-in isn't available right now.");return}
   var sb=AL.sb,all=[],kind="",LIMIT=120,shown=LIMIT,cur=null;
 
   $("signIn").onclick=function(){AL.openSignIn("Sign in with your admin account's email and password.")};
@@ -200,7 +201,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   AL.ready.then(function(){
     if(!AL.session){$("gateText").textContent="Sign in with your admin account's email and password.";$("signBox").hidden=false;return}
     $("who").textContent=AL.session.user.email||"";$("signOut").hidden=false;
-    if(AL.isAdmin!==true){$("gateText").textContent="This page is for league admins. This account isn't an admin.";return}
+    if(AL.isAdmin!==true){supportLine("This account doesn't have admin access.");return}
     $("gate").hidden=true;$("app").hidden=false;
     sb.rpc("sync_programs").then(function(){load()},function(){load()});
   });
