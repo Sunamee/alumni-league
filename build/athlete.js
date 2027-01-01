@@ -114,12 +114,23 @@
     var bio=$("apBio");bio.textContent="";
     if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){par=par.trim();if(par)bio.appendChild(clampPara("p",par))});
     else bio.appendChild(el("p","muted",real(a)?"No bio yet.":"Bios appear here once athletes are added to the database."));
-    [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));d.appendChild(clampPara("p",x[1]));bio.appendChild(d)});
-    var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul=$("apSrcs");ul.textContent="";
-    srcs.slice(0,8).forEach(function(u){var li=el("li"),l=el("a",null,u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""));l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow";li.appendChild(l);ul.appendChild(li)});
+    /* Accolades (right of About): honors on record, high school accolades, draft, international */
+    var acc=$("apAccs");if(acc){acc.textContent="";
+      var W=(a.awards||[]).slice().sort(function(x,y){return (y.year||0)-(x.year||0)});
+      if(W.length){var ul=el("ul","ap-acc-list");W.forEach(function(w){var li=el("li");
+        li.appendChild(el("b",null,w.note||[w.team,w.type].filter(Boolean).join(" ")));
+        var meta=[w.year?String(w.year):"",w.note&&w.type?w.type+(w.team&&!/1st Team|First Team|2nd Team|3rd Team/i.test(w.note)?" · "+w.team:""):""].filter(Boolean).join(" · ");
+        if(meta)li.appendChild(el("small",null,meta));ul.appendChild(li)});acc.appendChild(ul)}
+      [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));
+        var parts=String(x[1]).split(/\s*;\s*/).filter(Boolean);
+        if(parts.length>1){var l=el("ul","ap-acc-items");parts.forEach(function(p){l.appendChild(el("li",null,p))});d.appendChild(l)}else d.appendChild(clampPara("p",x[1]));acc.appendChild(d)});
+      $("apRecord").hidden=!acc.children.length;}
+    /* Sources: bottom of the profile, admins only */
+    var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul2=$("apSrcs");ul2.textContent="";
+    srcs.slice(0,12).forEach(function(u){var li=el("li"),l=el("a",null,u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""));l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow";li.appendChild(l);ul2.appendChild(li)});
     $("apVerify").textContent=a.verification?"Record based on: "+a.verification+".":"";
     $("apNotes").textContent=a.recordNotes||"";
-    $("apRecord").hidden=!(srcs.length||a.verification||a.recordNotes);
+    $("apSources").hidden=!(AL.isAdmin&&(srcs.length||a.verification||a.recordNotes));
     $("apActions").hidden=!real(a);
   }
 

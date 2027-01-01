@@ -1216,6 +1216,17 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .st-read{margin-top:8px;flex-basis:100%}
 #rows td[data-l]:has(> .college.no-college:empty)::before{content:none}
 #rows td[data-l]:has(> .college.no-college:empty){padding:0}
+/* profile accolades + admin sources */
+.ap-accs{display:grid;gap:14px}
+.ap-acc-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ap-acc-list li{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.ap-acc-list b{font-size:14.5px;line-height:1.3}
+.ap-acc-list small{font-size:12.5px;color:var(--muted)}
+.ap-accs .ap-acc b{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-family:var(--f-mono)}
+.ap-acc-items{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14.5px}
+.ap-sources{border-top:1px dashed var(--line);margin-top:8px;padding-top:18px}
+.ap-sources .sec-head .eyebrow{color:#8A1C1C}
+.ap-sources .ap-srcs a{overflow-wrap:anywhere}
 
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
@@ -1543,10 +1554,8 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
     <div class="ap-bio" id="apBio"></div>
   </section>
   <section class="sec ap-record" id="apRecord" hidden>
-    <div class="sec-head"><span class="eyebrow">Sources</span><h2>About this record</h2></div>
-    <p class="muted" id="apVerify" style="margin:0"></p>
-    <ul class="ap-srcs" id="apSrcs"></ul>
-    <p class="muted" id="apNotes" style="margin:0;font-size:13.5px"></p>
+    <div class="sec-head"><span class="eyebrow">Honors</span><h2>Accolades</h2></div>
+    <div class="ap-accs" id="apAccs"></div>
   </section>
   <section class="sec">
     <div class="sec-head"><span class="eyebrow" id="apPhotoCount"></span><h2>Photos &amp; video</h2></div>
@@ -1557,6 +1566,12 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
     <div class="ap-teams" id="apTeams"></div>
   </section>
   </div>
+  <section class="sec ap-sources" id="apSources" hidden>
+    <div class="sec-head"><span class="eyebrow">Admin only</span><h2>Sources</h2><p>Only admins see this section.</p></div>
+    <p class="muted" id="apVerify" style="margin:0"></p>
+    <ul class="ap-srcs" id="apSrcs"></ul>
+    <p class="muted" id="apNotes" style="margin:0;font-size:13.5px"></p>
+  </section>
 </main>
 
 <div class="ap-box" id="apBox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -3450,12 +3465,23 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     var bio=$("apBio");bio.textContent="";
     if(a.bio)String(a.bio).split(/\n{2,}/).forEach(function(par){par=par.trim();if(par)bio.appendChild(clampPara("p",par))});
     else bio.appendChild(el("p","muted",real(a)?"No bio yet.":"Bios appear here once athletes are added to the database."));
-    [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));d.appendChild(clampPara("p",x[1]));bio.appendChild(d)});
-    var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul=$("apSrcs");ul.textContent="";
-    srcs.slice(0,8).forEach(function(u){var li=el("li"),l=el("a",null,u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""));l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow";li.appendChild(l);ul.appendChild(li)});
+    /* Accolades (right of About): honors on record, high school accolades, draft, international */
+    var acc=$("apAccs");if(acc){acc.textContent="";
+      var W=(a.awards||[]).slice().sort(function(x,y){return (y.year||0)-(x.year||0)});
+      if(W.length){var ul=el("ul","ap-acc-list");W.forEach(function(w){var li=el("li");
+        li.appendChild(el("b",null,w.note||[w.team,w.type].filter(Boolean).join(" ")));
+        var meta=[w.year?String(w.year):"",w.note&&w.type?w.type+(w.team&&!/1st Team|First Team|2nd Team|3rd Team/i.test(w.note)?" · "+w.team:""):""].filter(Boolean).join(" · ");
+        if(meta)li.appendChild(el("small",null,meta));ul.appendChild(li)});acc.appendChild(ul)}
+      [["High school accolades",a.hsAccolades],["Draft",a.draft],["Olympic / international",a.international]].forEach(function(x){if(!x[1])return;var d=el("div","ap-acc");d.appendChild(el("b",null,x[0]));
+        var parts=String(x[1]).split(/\s*;\s*/).filter(Boolean);
+        if(parts.length>1){var l=el("ul","ap-acc-items");parts.forEach(function(p){l.appendChild(el("li",null,p))});d.appendChild(l)}else d.appendChild(clampPara("p",x[1]));acc.appendChild(d)});
+      $("apRecord").hidden=!acc.children.length;}
+    /* Sources: bottom of the profile, admins only */
+    var srcs=(a.sources||[]).filter(function(u){return /^https:\/\//.test(u)}),ul2=$("apSrcs");ul2.textContent="";
+    srcs.slice(0,12).forEach(function(u){var li=el("li"),l=el("a",null,u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""));l.href=u;l.target="_blank";l.rel="noopener noreferrer nofollow";li.appendChild(l);ul2.appendChild(li)});
     $("apVerify").textContent=a.verification?"Record based on: "+a.verification+".":"";
     $("apNotes").textContent=a.recordNotes||"";
-    $("apRecord").hidden=!(srcs.length||a.verification||a.recordNotes);
+    $("apSources").hidden=!(AL.isAdmin&&(srcs.length||a.verification||a.recordNotes));
     $("apActions").hidden=!real(a);
   }
 

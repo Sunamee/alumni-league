@@ -1651,5 +1651,35 @@ _new_nc = """    }else{
 assert s.count(_old_nc) == 1, "college cell block not found"
 s = s.replace(_old_nc, _new_nc)
 
+# ---------- profile: Accolades replaces Sources; Sources moves to the bottom, admins only ----------
+_old_rec = """  <section class="sec ap-record" id="apRecord" hidden>
+    <div class="sec-head"><span class="eyebrow">Sources</span><h2>About this record</h2></div>
+    <p class="muted" id="apVerify" style="margin:0"></p>
+    <ul class="ap-srcs" id="apSrcs"></ul>
+    <p class="muted" id="apNotes" style="margin:0;font-size:13.5px"></p>
+  </section>"""
+_new_rec = """  <section class="sec ap-record" id="apRecord" hidden>
+    <div class="sec-head"><span class="eyebrow">Honors</span><h2>Accolades</h2></div>
+    <div class="ap-accs" id="apAccs"></div>
+  </section>"""
+assert s.count(_old_rec) == 1, "record section not found"
+s = s.replace(_old_rec, _new_rec)
+_old_end = """    <div class="ap-teams" id="apTeams"></div>
+  </section>
+  </div>
+</main>"""
+_new_end = """    <div class="ap-teams" id="apTeams"></div>
+  </section>
+  </div>
+  <section class="sec ap-sources" id="apSources" hidden>
+    <div class="sec-head"><span class="eyebrow">Admin only</span><h2>Sources</h2><p>Only admins see this section.</p></div>
+    <p class="muted" id="apVerify" style="margin:0"></p>
+    <ul class="ap-srcs" id="apSrcs"></ul>
+    <p class="muted" id="apNotes" style="margin:0;font-size:13.5px"></p>
+  </section>
+</main>"""
+assert s.count(_old_end) == 1, "profile end not found"
+s = s.replace(_old_end, _new_end)
+
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))
