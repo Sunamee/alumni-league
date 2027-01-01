@@ -1247,6 +1247,21 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .ac-scope{display:inline-block;margin:8px 0 0;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#DDF3E6;color:#1F6B43}
 .ac-entry{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--copper);text-decoration:none}.ac-entry:hover{text-decoration:underline}.ac-entry[hidden]{display:none}
 #v-join .pg-ways{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+/* ---------- phones and touch screens: bigger tap targets, readable small labels ---------- */
+@media (pointer:coarse),(max-width:760px){
+  main.view a:not(.btn):not(.chip):not(.ncard):not(.spot):not(.ev):not(.rv-tk),footer.site-foot a{padding-block:.42em;margin-block:-.42em}
+  .ft-menu a{display:inline-block;padding-block:6px;margin-block:-6px}
+  .btn.small{min-height:38px}
+  .aw-toggle,a.honor-more{min-height:36px;display:inline-flex;align-items:center;padding-inline:10px}
+  a.honor-more{margin-block:0;padding-block:0}
+  .pg-toc li{margin-bottom:10px}
+  .pg-ways a{display:inline-flex;align-items:center;min-height:40px}
+  .nu-dots .dot,#newsDots .dot{position:relative}
+  .nu-dots .dot::after,#newsDots .dot::after{content:"";position:absolute;inset:-12px -6px}
+  .nu-dots{gap:14px}
+  .sc-tag,.ad-label,.ad-sample,.rt-wait,.rt-hid,.spot-as,.ac-st,.st-chip{font-size:11.5px}
+  .sc-bar select,.sc-bar input[type=search],.pg-form input:not([type=checkbox]):not([type=radio]),.pg-form select,.pg-form textarea,.st-box input{font-size:16px}
+}
 
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
