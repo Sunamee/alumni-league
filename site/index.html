@@ -1214,6 +1214,8 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .st-chip a{color:var(--copper);text-decoration:none}.st-chip a:hover{text-decoration:underline}
 .st-x{border:0;background:transparent;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
 .st-read{margin-top:8px;flex-basis:100%}
+#rows td[data-l]:has(> .college.no-college:empty)::before{content:none}
+#rows td[data-l]:has(> .college.no-college:empty){padding:0}
 
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
@@ -2330,13 +2332,12 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
       logo=slotBox("clogo",initials(a.college),colorFor(a.college));if(window.ALLogos)ALLogos.apply(logo,"college",a.college);
       t.appendChild(el("b",null,ALShort(a.college)));t.appendChild(el("small",null,(window.ALLogos&&ALLogos.place?ALLogos.place("college",a.college):"")||(/^(Pro|Pro|College \(level not listed\)|Not playing in college)$/.test(a.collegeLevel||"")?"":a.collegeLevel||"")));
     }else{
-      logo=slotBox("clogo empty","\u2014");
-      t.appendChild(el("b",null,noPro?"\u2014":a.path==="Pro"?"Pro":a.path==="Coaching"?"Coaching":"\u2014"));t.appendChild(el("small",null,noPro?"No college":a.proTeam||a.collegeLevel||""));
+      logo=null;t=null;wrap.classList.add("no-college");
     }
-    if(noPro){wrap.appendChild(logo);wrap.appendChild(t);return wrap}
+    if(noPro){if(logo){wrap.appendChild(logo);wrap.appendChild(t)}return wrap}
     var pro=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;
-    if(!pro){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
-    wrap.appendChild(logo);wrap.appendChild(t);wrap.appendChild(pro);return wrap;
+    if(!pro&&logo){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
+    if(logo){wrap.appendChild(logo);wrap.appendChild(t)}if(pro)wrap.appendChild(pro);return wrap;
   }
   function badgeList(awards){
     var b=el("div","badges");

@@ -1632,5 +1632,24 @@ import re as _re
 s=_re.sub(r"\bProfessional\b","Pro",s);s=_re.sub(r"\bprofessional\b","pro",s);s=_re.sub(r"\bPROFESSIONAL\b","PRO",s)
 head=_re.sub(r"\bProfessional\b","Pro",head);head=_re.sub(r"\bprofessional\b","pro",head)
 
+# ---------- no college: no icon, dash or marker (only a pro badge if there is a pro team) ----------
+_old_nc = """    }else{
+      logo=slotBox("clogo empty","\\u2014");
+      t.appendChild(el("b",null,noPro?"\\u2014":a.path==="Pro"?"Pro":a.path==="Coaching"?"Coaching":"\\u2014"));t.appendChild(el("small",null,noPro?"No college":a.proTeam||a.collegeLevel||""));
+    }
+    if(noPro){wrap.appendChild(logo);wrap.appendChild(t);return wrap}
+    var pro=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;
+    if(!pro){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
+    wrap.appendChild(logo);wrap.appendChild(t);wrap.appendChild(pro);return wrap;"""
+_new_nc = """    }else{
+      logo=null;t=null;wrap.classList.add("no-college");
+    }
+    if(noPro){if(logo){wrap.appendChild(logo);wrap.appendChild(t)}return wrap}
+    var pro=a.proTeam&&window.ALLogos?ALLogos.proBadge(a.proTeam):null;
+    if(!pro&&logo){pro=el("span","plogo empty");pro.setAttribute("aria-hidden","true")}
+    if(logo){wrap.appendChild(logo);wrap.appendChild(t)}if(pro)wrap.appendChild(pro);return wrap;"""
+assert s.count(_old_nc) == 1, "college cell block not found"
+s = s.replace(_old_nc, _new_nc)
+
 open(out, "w", encoding="utf-8").write(head + s.strip() + "\n</body>\n</html>\n")
 print("ok", len(head + s))

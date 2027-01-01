@@ -188,3 +188,5 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .st-chip a{color:var(--copper);text-decoration:none}.st-chip a:hover{text-decoration:underline}
 .st-x{border:0;background:transparent;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
 .st-read{margin-top:8px;flex-basis:100%}
+#rows td[data-l]:has(> .college.no-college:empty)::before{content:none}
+#rows td[data-l]:has(> .college.no-college:empty){padding:0}
