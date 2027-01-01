@@ -238,7 +238,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase">Stories</h2>
       <p class="muted" style="margin:0">Every story posted on the site. Edit opens the story editor on the site; you can change the headline, category, date, summary, story, photo and whether it's in the home page slideshow. While no real stories exist, the site shows example stories; open one there and choose <b>Edit a copy</b> to start from it.</p>
-      <div class="acts"><a class="btn primary" href="../#news">Open League news</a><a class="btn" href="../#home">Open the home page slideshow</a></div>
+      <div class="acts"><a class="btn primary" href="./#news">Open League news</a><a class="btn" href="./#home">Open the home page slideshow</a></div>
     </div>
     <div class="card" style="display:grid;gap:8px">
       <div class="bar">
@@ -1032,14 +1032,14 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       tg.appendChild(el("span","muted","Tags:"));tg.lastChild.style.fontSize="13px";
       if(n.featured)tg.appendChild(stChip("Home page"));
       (n.tags||[]).forEach(function(t){tg.appendChild(stChip(t))});
-      (n.tag_athletes||[]).forEach(function(id){var a=el("a","chip","Player: "+(stNames[id]||"athlete"));a.href="../#athlete/"+encodeURIComponent(id);a.target="_blank";a.rel="noopener";tg.appendChild(a)});
+      (n.tag_athletes||[]).forEach(function(id){var a=el("a","chip","Player: "+(stNames[id]||"athlete"));a.href="./#athlete/"+encodeURIComponent(id);a.target="_blank";a.rel="noopener";tg.appendChild(a)});
       (n.tag_schools||[]).forEach(function(t){tg.appendChild(stChip("School/team: "+t))});
       if(tg.children.length===1)tg.appendChild(el("span","muted","none"));
       c.appendChild(tg);
       var acts=el("div","acts");acts.style.marginTop="10px";
       var tb=el("button","btn small primary","Tags");tb.type="button";tb.setAttribute("aria-expanded","false");acts.appendChild(tb);
-      var ed=el("a","btn small","Edit story");ed.href="../#news/"+n.id+"/edit";acts.appendChild(ed);
-      var op=el("a","btn small","View");op.href="../#news/"+n.id;acts.appendChild(op);
+      var ed=el("a","btn small","Edit story");ed.href="./#news/"+n.id+"/edit";acts.appendChild(ed);
+      var op=el("a","btn small","View");op.href="./#news/"+n.id;acts.appendChild(op);
       var dl=el("button","btn small danger","Delete");dl.type="button";
       dl.onclick=function(){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="Delete permanently?";return}dl.disabled=true;
         sb.from("news").delete().eq("id",n.id).then(function(x){if(x.error){dl.disabled=false;msgBox(c,x.error.message);return}if(n.photo_path)sb.storage.from("media").remove([n.photo_path]).then(function(){},function(){});loadStories()})};
