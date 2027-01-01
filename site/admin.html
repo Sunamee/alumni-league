@@ -240,6 +240,13 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
       <p class="muted" style="margin:0">Every story posted on the site. Edit opens the story editor on the site; you can change the headline, category, date, summary, story, photo and whether it's in the home page slideshow. While no real stories exist, the site shows example stories; open one there and choose <b>Edit a copy</b> to start from it.</p>
       <div class="acts"><a class="btn primary" href="../#news">Open League news</a><a class="btn" href="../#home">Open the home page slideshow</a></div>
     </div>
+    <div class="card" style="display:grid;gap:8px">
+      <div class="bar">
+        <label>Tag<select id="stF"><option value="">All stories</option><option value="__home">Home page slideshow</option></select></label>
+        <label style="flex:1 1 240px">Search<input id="stQ" type="search" placeholder="Headline, tag, player or school"></label>
+      </div>
+      <p class="muted" style="margin:0;font-size:13px">Tags decide where a story shows: <b>Home page</b> puts it in the home page slideshow, <b>Nutrition</b> puts it on the Nutrition page, and tagged <b>players</b> link to their profiles. Use <b>Tags</b> on a story to change them.</p>
+    </div>
     <div id="stList" style="display:grid;gap:10px"></div>
   </section>
 
@@ -989,26 +996,90 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   };
 
   /* ---------- stories ---------- */
+  var ST_TOPICS=["Nutrition","Fitness","Rivalry game","Alumni spotlight","College signing","Pro athletes","Recruiting","Fundraising","Events","School news","Community"];
+  var stRows=[],stNames={},stSchoolsList=null;
+  function stHas(L,v){return (L||[]).some(function(x){return String(x).toLowerCase()===String(v).toLowerCase()})}
   function loadStories(){
     var box=$("stList");box.textContent="";box.appendChild(el("p","muted","Loading…"));
-    sb.from("news").select("id,title,category,published_on,featured,summary,photo_path,created_at").order("published_on",{ascending:false}).order("created_at",{ascending:false}).limit(500).then(function(r){
-      box.textContent="";
-      if(r.error){box.appendChild(el("p","msg err",r.error.message));return}
-      if(!(r.data||[]).length){box.appendChild(el("p","muted","No stories posted yet, so the site is showing example stories. Post one with + Story on the home page or League news, or open an example and choose Edit a copy."));return}
-      r.data.forEach(function(n){
-        var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,n.title));h.appendChild(el("span","chip",n.category||"League news"));if(n.featured)h.appendChild(el("span","chip","In slideshow"));h.appendChild(el("span","when",n.published_on||""));c.appendChild(h);
-        if(n.summary){var sm=el("p","muted",n.summary);sm.style.margin="6px 0 0";c.appendChild(sm)}
-        var acts=el("div","acts");acts.style.marginTop="10px";
-        var ed=el("a","btn small primary","Edit");ed.href="../#news/"+n.id+"/edit";acts.appendChild(ed);
-        var op=el("a","btn small","View");op.href="../#news/"+n.id;acts.appendChild(op);
-        var ft=el("button","btn small",n.featured?"Remove from slideshow":"Add to slideshow");ft.type="button";
-        ft.onclick=function(){ft.disabled=true;sb.from("news").update({featured:!n.featured}).eq("id",n.id).then(function(x){if(x.error){ft.disabled=false;msgBox(c,x.error.message);return}loadStories()})};acts.appendChild(ft);
-        var dl=el("button","btn small danger","Delete");dl.type="button";
-        dl.onclick=function(){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="Delete permanently?";return}dl.disabled=true;
-          sb.from("news").delete().eq("id",n.id).then(function(x){if(x.error){dl.disabled=false;msgBox(c,x.error.message);return}if(n.photo_path)sb.storage.from("media").remove([n.photo_path]).then(function(){},function(){});loadStories()})};
-        acts.appendChild(dl);c.appendChild(acts);box.appendChild(c);
-      });
+    sb.from("news").select("*").order("published_on",{ascending:false}).order("created_at",{ascending:false}).limit(500).then(function(r){
+      if(r.error){box.textContent="";box.appendChild(el("p","msg err",r.error.message));return}
+      stRows=r.data||[];
+      var ids=[];stRows.forEach(function(n){(n.tag_athletes||[]).forEach(function(id){if(!stNames[id]&&ids.indexOf(id)<0)ids.push(id)})});
+      var f=$("stF"),keep=f.value,tags={};stRows.forEach(function(n){(n.tags||[]).forEach(function(t){tags[t]=1})});ST_TOPICS.forEach(function(t){tags[t]=1});
+      f.textContent="";f.appendChild(new Option("All stories",""));f.appendChild(new Option("Home page slideshow","__home"));
+      Object.keys(tags).sort().forEach(function(t){f.appendChild(new Option(t,t))});f.appendChild(new Option("Tagged players","__players"));f.appendChild(new Option("No tags","__none"));f.value=keep;
+      (ids.length?sb.from("athletes").select("id,name").in("id",ids.slice(0,300)):Promise.resolve({data:[]})).then(function(x){(x.data||[]).forEach(function(a){stNames[a.id]=a.name});paintStories()});
     });
+  }
+  function stMatch(n){
+    var f=$("stF").value,q=$("stQ").value.trim().toLowerCase();
+    if(f==="__home"&&!n.featured)return false;if(f==="__players"&&!(n.tag_athletes||[]).length)return false;
+    if(f==="__none"&&((n.tags||[]).length||(n.tag_athletes||[]).length||(n.tag_schools||[]).length))return false;
+    if(f&&f.indexOf("__")!==0&&!stHas(n.tags,f))return false;
+    if(q&&[n.title,n.category,n.summary].concat(n.tags||[],n.tag_schools||[],(n.tag_athletes||[]).map(function(id){return stNames[id]||""})).join(" ").toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }
+  $("stF").onchange=function(){paintStories()};$("stQ").addEventListener("input",function(){paintStories()});
+  function stChip(t,cls){var c=el("span","chip"+(cls?" "+cls:""),t);return c}
+  function paintStories(){
+    var box=$("stList");box.textContent="";
+    if(!stRows.length){box.appendChild(el("p","muted","No stories posted yet, so the site is showing example stories. Post one with + Story on the home page or League news, or open an example and choose Edit a copy."));return}
+    var L=stRows.filter(stMatch);if(!L.length){box.appendChild(el("p","muted","No stories match."));return}
+    L.forEach(function(n){
+      var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,n.title));h.appendChild(el("span","chip",n.category||"League news"));h.appendChild(el("span","when",n.published_on||""));c.appendChild(h);
+      if(n.summary){var sm=el("p","muted",n.summary);sm.style.margin="6px 0 0";c.appendChild(sm)}
+      var tg=el("div");tg.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center";
+      tg.appendChild(el("span","muted","Tags:"));tg.lastChild.style.fontSize="13px";
+      if(n.featured)tg.appendChild(stChip("Home page"));
+      (n.tags||[]).forEach(function(t){tg.appendChild(stChip(t))});
+      (n.tag_athletes||[]).forEach(function(id){var a=el("a","chip","Player: "+(stNames[id]||"athlete"));a.href="../#athlete/"+encodeURIComponent(id);a.target="_blank";a.rel="noopener";tg.appendChild(a)});
+      (n.tag_schools||[]).forEach(function(t){tg.appendChild(stChip("School/team: "+t))});
+      if(tg.children.length===1)tg.appendChild(el("span","muted","none"));
+      c.appendChild(tg);
+      var acts=el("div","acts");acts.style.marginTop="10px";
+      var tb=el("button","btn small primary","Tags");tb.type="button";tb.setAttribute("aria-expanded","false");acts.appendChild(tb);
+      var ed=el("a","btn small","Edit story");ed.href="../#news/"+n.id+"/edit";acts.appendChild(ed);
+      var op=el("a","btn small","View");op.href="../#news/"+n.id;acts.appendChild(op);
+      var dl=el("button","btn small danger","Delete");dl.type="button";
+      dl.onclick=function(){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="Delete permanently?";return}dl.disabled=true;
+        sb.from("news").delete().eq("id",n.id).then(function(x){if(x.error){dl.disabled=false;msgBox(c,x.error.message);return}if(n.photo_path)sb.storage.from("media").remove([n.photo_path]).then(function(){},function(){});loadStories()})};
+      acts.appendChild(dl);c.appendChild(acts);
+      var panel=null;
+      tb.onclick=function(){if(panel){panel.remove();panel=null;tb.setAttribute("aria-expanded","false");return}panel=stEditor(n,function(){loadStories()});c.appendChild(panel);tb.setAttribute("aria-expanded","true")};
+      box.appendChild(c);
+    });
+  }
+  function stEditor(n,done){
+    var d={featured:!!n.featured,tags:(n.tags||[]).slice(),ath:(n.tag_athletes||[]).slice(),sch:(n.tag_schools||[]).slice()};
+    var w=el("div");w.style.cssText="margin-top:12px;border:1px solid #D5D9DF;border-radius:10px;padding:12px 14px;display:grid;gap:10px;background:#FAFBFC";
+    var pills=el("div");pills.style.cssText="display:flex;flex-wrap:wrap;gap:6px";w.appendChild(el("b",null,"Topics"));w.lastChild.style.fontSize="13px";w.appendChild(pills);
+    function pill(label,on,fn){var b=el("button","btn small"+(on?" primary":" ghost"),label);b.type="button";b.setAttribute("aria-pressed",on?"true":"false");b.onclick=fn;return b}
+    function row(lbl){var r=el("div");r.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:center";var b=el("b",null,lbl);b.style.cssText="font-size:13px;min-width:110px";r.appendChild(b);w.appendChild(r);return r}
+    var cr=row("Your own tag"),ci=el("input");ci.maxLength=40;ci.placeholder="e.g. Class of 2015";ci.style.flex="1 1 200px";var cb=el("button","btn small","Add tag");cb.type="button";cr.appendChild(ci);cr.appendChild(cb);
+    cb.onclick=function(){var v=ci.value.trim();if(v&&!stHas(d.tags,v))d.tags.push(v);ci.value="";paint()};ci.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();cb.click()}};
+    var pr=row("Players"),pi=el("input");pi.placeholder="Search athletes by name";pi.style.flex="1 1 220px";pr.appendChild(pi);
+    var res=el("div");res.style.cssText="display:flex;flex-wrap:wrap;gap:6px";w.appendChild(res);var pchips=el("div");pchips.style.cssText="display:flex;flex-wrap:wrap;gap:6px";w.appendChild(pchips);
+    var tmr=null;pi.oninput=function(){clearTimeout(tmr);var q=pi.value.trim();res.textContent="";if(q.length<2)return;tmr=setTimeout(function(){
+      sb.from("athletes").select("id,name,grad_year,sport_slug,school_name").ilike("name","%"+q.replace(/[%_,()]/g," ")+"%").order("name").limit(10).then(function(x){res.textContent="";
+        (x.data||[]).forEach(function(a){var b=el("button","btn small ghost","+ "+a.name+" · "+[a.sport_slug,a.school_name,a.grad_year].filter(Boolean).join(", "));b.type="button";b.onclick=function(){stNames[a.id]=a.name;if(d.ath.indexOf(a.id)<0)d.ath.push(a.id);pi.value="";res.textContent="";paint()};res.appendChild(b)});
+        if(!(x.data||[]).length)res.appendChild(el("span","muted","No athletes found."))})},250)};
+    var sr=row("Schools or teams"),si=el("input");si.placeholder="High school, college or team";si.maxLength=60;si.style.flex="1 1 220px";si.setAttribute("list","stSchoolDl");var sdl=el("datalist");sdl.id="stSchoolDl";sr.appendChild(si);sr.appendChild(sdl);
+    var sbt=el("button","btn small","Add");sbt.type="button";sr.appendChild(sbt);var schips=el("div");schips.style.cssText="display:flex;flex-wrap:wrap;gap:6px";w.appendChild(schips);
+    if(!stSchoolsList)stSchoolsList=sb.from("schools").select("name").order("name").limit(2000).then(function(x){return (x.data||[]).map(function(r){return r.name})});
+    stSchoolsList.then(function(L){L.forEach(function(nm){var o=el("option");o.value=nm;sdl.appendChild(o)})});
+    sbt.onclick=function(){var v=si.value.trim();if(v&&!stHas(d.sch,v))d.sch.push(v);si.value="";paint()};si.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();sbt.click()}};
+    var a=el("div","acts"),m=el("span","muted");var sv=el("button","btn small primary","Save tags");sv.type="button";a.appendChild(sv);a.appendChild(m);w.appendChild(a);
+    sv.onclick=function(){sv.disabled=true;m.textContent="Saving…";sb.from("news").update({featured:d.featured,tags:d.tags,tag_athletes:d.ath,tag_schools:d.sch}).eq("id",n.id).then(function(x){sv.disabled=false;
+      if(x.error){m.textContent=/tag_|schema cache|column/.test(x.error.message)?"Story tags aren't set up in the database yet.":x.error.message;return}done()})};
+    function x(label,fn){var c=el("span","chip");c.appendChild(document.createTextNode(label+" "));var b=el("button",null,"\u00d7");b.type="button";b.setAttribute("aria-label","Remove "+label);b.style.cssText="border:0;background:none;cursor:pointer;font-size:15px;line-height:1";b.onclick=fn;c.appendChild(b);return c}
+    function paint(){
+      pills.textContent="";
+      pills.appendChild(pill("Home page",d.featured,function(){d.featured=!d.featured;paint()}));
+      ST_TOPICS.concat(d.tags.filter(function(t){return !stHas(ST_TOPICS,t)})).forEach(function(t){pills.appendChild(pill(t,stHas(d.tags,t),function(){if(stHas(d.tags,t))d.tags=d.tags.filter(function(y){return y.toLowerCase()!==t.toLowerCase()});else d.tags.push(t);paint()}))});
+      pchips.textContent="";d.ath.forEach(function(id){pchips.appendChild(x("Player: "+(stNames[id]||"athlete"),function(){d.ath=d.ath.filter(function(y){return y!==id});paint()}))});
+      schips.textContent="";d.sch.forEach(function(t){schips.appendChild(x("School/team: "+t,function(){d.sch=d.sch.filter(function(y){return y!==t});paint()}))});
+    }
+    paint();return w;
   }
   function msgBox(c,t){var m=el("p","msg err",t);c.appendChild(m)}
 

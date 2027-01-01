@@ -1178,6 +1178,42 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sc-sub th:nth-child(1){width:17%}.sc-sub th:nth-child(2){width:13%}.sc-sub th:nth-child(3){width:30%}
 .sc-contact a.in::after{content:""}
+/* nutrition */
+.nu-show{display:grid;gap:12px;outline:none}
+.nu-show:focus-visible{outline:3px solid var(--copper);outline-offset:4px;border-radius:20px}
+.nu-slide{margin:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#1F5F4A,#0B2C22);color:#FFFFFF;min-height:360px}
+.nu-slide[hidden]{display:none}
+.nu-pic{position:relative;min-height:300px;overflow:hidden;isolation:isolate}
+.nu-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nu-body{display:grid;gap:12px;align-content:center;padding:clamp(22px,4vw,40px)}
+.nu-body h2{font-size:clamp(28px,3.4vw,42px);text-transform:uppercase;line-height:1}
+.nu-body p{color:#DCEFE6;font-size:16.5px}
+.nu-body .smeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#BFE3D3}
+.nu-body .chip{background:rgba(255,255,255,.14);color:#FFFFFF;border-color:transparent}
+.nu-body .btn.primary{justify-self:start}
+.nu-ctrl{display:flex;align-items:center;justify-content:center;gap:12px}
+.nu-dots{display:flex;gap:8px}
+.nu-dots .dot{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.nu-dots .dot.on{background:var(--copper);width:26px;border-radius:6px}
+.nu-count{font-family:var(--f-mono);font-size:13px;color:var(--muted);letter-spacing:.06em;margin-left:8px;text-transform:none}
+@media (max-width:760px){.nu-slide{grid-template-columns:1fr}.nu-pic{min-height:200px;aspect-ratio:16/10}}
+/* story tags */
+.st-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0;display:grid;gap:10px}
+.st-box legend{font-weight:800;font-size:13px;padding:0 6px}
+.st-help{font-size:12.5px;color:var(--muted);margin:0}
+.st-pills{display:flex;flex-wrap:wrap;gap:6px}
+.st-pill{font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.st-pill.on{background:var(--copper);border-color:var(--copper);color:#FFFFFF}
+.st-pill:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.st-add{display:flex;gap:8px}.st-add input{flex:1;min-width:0}
+.st-lbl{display:grid;gap:6px;font-weight:700;font-size:13px}
+.st-chips,.st-read{display:flex;flex-wrap:wrap;gap:6px}
+.st-chips:empty{display:none}
+.st-chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:4px 6px 4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.st-read .st-chip{padding:4px 10px}
+.st-chip a{color:var(--copper);text-decoration:none}.st-chip a:hover{text-decoration:underline}
+.st-x{border:0;background:transparent;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
+.st-read{margin-top:8px;flex-basis:100%}
 
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
@@ -1995,6 +2031,24 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
   <p class="sc-empty" id="scEmpty" hidden>No events match. Try another sport or month, or turn on "Show past events".</p>
 </main>
 
+<!-- NUTRITION -->
+<main class="wrap view pg" id="v-nutrition" hidden>
+  <header class="pg-head sc-head">
+    <div><span class="eyebrow">Nutrition</span><h1>Fuel for life after the game</h1>
+    <p>Stories about eating well as a former athlete: fueling for alumni games, building habits after the last season, and the teammates who keep each other on track.</p></div>
+    <p class="sc-admin"><button class="btn small" type="button" id="nuWrite" hidden>+ Write a nutrition story</button></p>
+  </header>
+  <section class="nu-show" id="nuShow" aria-roledescription="carousel" aria-label="Nutrition stories" tabindex="0">
+    <div class="nu-slides" id="nuSlides" aria-live="polite"></div>
+    <div class="nu-ctrl"><button class="btn small ghost" type="button" id="nuPrev" aria-label="Previous story">&#8592;</button><div class="nu-dots" id="nuDots"></div><button class="btn small ghost" type="button" id="nuNext" aria-label="Next story">&#8594;</button></div>
+  </section>
+  <p class="sc-note" id="nuNote" hidden></p>
+  <section class="sec"><div class="sec-head"><span class="eyebrow">All nutrition stories</span><h2>Latest in Nutrition <small class="nu-count" id="nuCount"></small></h2></div>
+    <div class="ncards nu-cards" id="nuCards"></div></section>
+  <section class="pg-band"><div><h2>Stay active, too</h2><p>Pair good food with movement: alumni games, group workouts and monthly challenges.</p></div><div class="pg-cta"><a class="btn primary" href="#fitness">Explore Fitness</a><a class="btn" href="#join">Share a story idea</a></div></section>
+  <p class="pg-fine">Nutrition stories are general information, not medical advice. Talk with a doctor or registered dietitian before changing how you eat.</p>
+</main>
+
 <main class="wrap view" id="v-vote" hidden>
   <section class="sec rk">
     <div class="sec-head"><span class="eyebrow">All-Time Top 25</span><h2 id="rkTitle">Top 25</h2><p>Who are the greatest Arizona high school athletes ever? Build your own Top 25 for a sport and position, say why each pick belongs, and see how the community ranks them. A #1 vote earns 25 points, #25 earns 1.</p></div>
@@ -2079,8 +2133,8 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
     <div class="ft-brand"><b>Arizona</b><span>Alumni League · Home to Arizona athletes, alumni and awards.</span></div>
     <nav class="ft-menu" aria-label="Footer">
       <ul><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li></ul>
-      <ul><li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li></ul>
-      <ul><li><a href="#schedule">Schedule</a></li><li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li></ul>
+      <ul><li><a href="#about">About Us</a></li><li><a href="#rivalry">Rivalry Games</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li></ul>
+      <ul><li><a href="#schedule">Schedule</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#nutrition">Nutrition</a></li><li><a href="#fitness">Fitness</a></li></ul>
     </nav>
     <div class="ft-bottom"><span>© 2026 Alumni League. All rights reserved.</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>
   </div>
@@ -2242,7 +2296,7 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
   function usingExamples(){return real.length===0&&SHOW_EX}
 
   /* ---------- routing ---------- */
-  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule"];
+  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule","nutrition"];
   function route(){
     var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";if(h==="athletes"){var sl=decodeURIComponent((location.hash.split("/")[1]||""));var spn=sl?SPORTS.filter(function(x){return sportSlug(x)===sl})[0]:null;if(spn&&$("fSport").value!==spn){$("fSport").value=spn;renderTable()}}
     VIEWS.forEach(function(v){$("v-"+v).hidden=(v!==h)});
@@ -2787,14 +2841,15 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   [].forEach.call(document.querySelectorAll("[data-sport]"),function(b){b.addEventListener("click",function(){
     var f=$("fSport");if(!f)return;f.value=b.getAttribute("data-sport");f.dispatchEvent(new Event("input",{bubbles:true}));location.hash="#athletes";
   })});
-  function renderNews(){renderSlides();renderCards();renderHeads()}
+  function renderNews(){renderSlides();renderCards();renderHeads();try{document.dispatchEvent(new Event("al:news"))}catch(_){}}
+  window.ALNews={list:function(){return sortStories(list())},real:function(){return stories.length>0},open:function(s){openStory(s)},write:function(){openEditor(null)},picture:function(s,b){picture(s,b)}};
 
   /* ---------- reader ---------- */
   var lastFocus=null;
   function openStory(s){
     current=s;lastFocus=document.activeElement;picture(s,$("rdPic"));meta(s,$("rdMeta"));
     if(s.ex)$("rdMeta").appendChild(el("span","example-flag","Example story"));
-    $("rdTitle").textContent=s.title;$("rdSum").textContent=s.summary||"";
+    if(window.ALStoryTags)ALStoryTags.show(s,$("rdMeta"));$("rdTitle").textContent=s.title;$("rdSum").textContent=s.summary||"";
     var body=$("rdBody");body.textContent="";String(s.body||"").split(/\n\s*\n/).forEach(function(par){par=par.trim();if(par)body.appendChild(el("p",null,par))});
     if(s.photoId&&s.photoAlt){var cap=el("figcaption",null,s.photoAlt);body.appendChild(cap)}
     $("rdTools").hidden=!canEdit;delConfirm(false);$("rdMsg").textContent="";
@@ -2830,7 +2885,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     editing=asCopy?null:(s||null);pendingBlob=null;dropPhoto=false;$("nPhoto").value="";
     $("nFormTitle").textContent=asCopy?"Write a story from this example":s?"Edit story":"Write a story";$("nSave").textContent=s&&!asCopy?"Save changes":"Post story";
     $("nTitle").value=s?s.title||"":"";$("nCat").value=s&&s.cat?s.cat:"League news";$("nDate").value=s&&s.date?s.date:today();
-    $("nSummary").value=s?s.summary||"":"";$("nBody").value=s?s.body||"":"";$("nAlt").value=s?s.photoAlt||"":"";$("nFeatured").checked=s?s.featured!==false:true;
+    $("nSummary").value=s?s.summary||"":"";$("nBody").value=s?s.body||"":"";$("nAlt").value=s?s.photoAlt||"":"";$("nFeatured").checked=s?s.featured!==false:true;if(window.ALStoryTags)ALStoryTags.load(s);
     setPreview(s&&s.photoId&&!asCopy?mediaSrc(s.photoId):null);if(asCopy){$("nAlt").value="";$("nDate").value=today()}
     $("nPhotoNote").textContent=assets?"Large photos are resized to 2,000 pixels before upload.":"Photo uploads aren't available in this view. You can still post the story without a photo.";
     $("nPhoto").disabled=!assets;nmsg("");
@@ -2862,7 +2917,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     if(!title){nmsg("Add a headline.","err");return}
     if(!sum){nmsg("Add a one- or two-sentence summary for the slide.","err");return}
     var now=new Date().toISOString(),old=editing&&editing.photoId||null;
-    var body={title:title,cat:$("nCat").value,date:$("nDate").value||today(),summary:sum,body:$("nBody").value.trim(),photoAlt:$("nAlt").value.trim(),featured:$("nFeatured").checked,updatedAt:now};
+    var body={title:title,cat:$("nCat").value,date:$("nDate").value||today(),summary:sum,body:$("nBody").value.trim(),photoAlt:$("nAlt").value.trim(),featured:$("nFeatured").checked,updatedAt:now};if(window.ALStoryTags){var _tg=ALStoryTags.read();body.tags=_tg.tags;body.tagAthletes=_tg.tagAthletes;body.tagSchools=_tg.tagSchools}
     $("nSave").disabled=true;
     var up=pendingBlob&&assets?(nmsg("Uploading photo…"),assets.upload(pendingBlob).then(function(r){return r.id})):Promise.resolve(dropPhoto?null:old);
     up.then(function(pid){
@@ -4624,7 +4679,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
    Forms (data-kind) send to public.send_message; only admins can read them (admin.html > Messages). */
 (function(){
   var JUMP={"join/form":"joinForm","fundraiser/form":"fundForm","fitness/form":"fitForm"};
-  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule"};
+  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule",nutrition:"Nutrition"};
   var base=document.title;
   function jump(id){var t=document.getElementById(id);if(!t)return;setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"});var f=t.querySelector("input,select,textarea,summary,h2");if(t.tagName==="FORM"&&f)try{f.focus({preventScroll:true})}catch(_){}},60)}
   function onHash(){
@@ -4814,6 +4869,142 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     paint();load();
     if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(function(){paint();load()});
     window.addEventListener("hashchange",function(){if(location.hash.split("/")[0]==="#schedule")load()});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
+<script>
+/* ---------- Story tags ----------
+   Adds a Tags section to the story editor: topic tags (Nutrition, Fitness, Rivalry game…),
+   players (athlete profiles) and schools or teams. "Home page" is the slideshow checkbox.
+   Shows tags on the story reader; players link to their profiles.
+   window.ALStoryTags is used by the story editor (load/read) and reader (show). */
+(function(){
+  var TOPICS=["Nutrition","Fitness","Rivalry game","Alumni spotlight","College signing","Pro athletes","Recruiting","Fundraising","Events","School news","Community"];
+  window.AL_STORY_TOPICS=TOPICS;
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  var st={tags:[],athletes:[],schools:[]};
+  function athletes(){var D=window.ALData;return D&&D.athletes?D.athletes():[]}
+  function byId(id){return athletes().filter(function(a){return a.id===id})[0]}
+  function has(list,v){return list.some(function(x){return String(x).toLowerCase()===String(v).toLowerCase()})}
+
+  function build(){
+    var f=$("nForm"),anchor=$("nFeatured");if(!f||!anchor||$("nTags"))return;
+    var box=el("fieldset","st-box");box.id="nTags";
+    var lg=el("legend",null,"Tags");box.appendChild(lg);
+    box.appendChild(el("p","st-help","Tags decide where a story appears: Nutrition stories show on the Nutrition page, and tagged players get a link to their profile."));
+    var pills=el("div","st-pills");pills.id="stTopics";box.appendChild(pills);
+    var ct=el("div","st-add");var ci=el("input");ci.id="stCustom";ci.maxLength=40;ci.placeholder="Add your own tag";ci.setAttribute("aria-label","Add your own tag");
+    var cb=el("button","btn small","Add tag");cb.type="button";ct.appendChild(ci);ct.appendChild(cb);box.appendChild(ct);
+    cb.onclick=function(){var v=ci.value.trim();if(v&&!has(st.tags,v)){st.tags.push(v);paint()}ci.value="";ci.focus()};
+    ci.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();cb.click()}});
+    // players
+    var pl=el("label","st-lbl");pl.appendChild(document.createTextNode("Players in this story"));
+    var pw=el("div","st-add");var pi=el("input");pi.id="stPlayer";pi.setAttribute("list","stPlayerList");pi.placeholder="Type a player's name";pi.autocomplete="off";
+    var pb=el("button","btn small","Add player");pb.type="button";pw.appendChild(pi);pw.appendChild(pb);pl.appendChild(pw);box.appendChild(pl);
+    var dl=el("datalist");dl.id="stPlayerList";box.appendChild(dl);
+    var pc=el("div","st-chips");pc.id="stPlayers";box.appendChild(pc);
+    var pm=el("p","st-help");pm.id="stPlayerMsg";pm.hidden=true;box.appendChild(pm);
+    pi.addEventListener("input",function(){var q=pi.value.trim().toLowerCase();dl.textContent="";if(q.length<2)return;
+      athletes().filter(function(a){return !/^ex/.test(String(a.id))&&String(a.name).toLowerCase().indexOf(q)>=0}).slice(0,12).forEach(function(a){var o=el("option");o.value=a.name+" · "+[a.sport,a.school,a.gradYear].filter(Boolean).join(", ");dl.appendChild(o)})});
+    function addPlayer(){var v=pi.value.trim();if(!v)return;var name=v.split(" · ")[0].toLowerCase(),rest=(v.split(" · ")[1]||"").toLowerCase();
+      var L=athletes().filter(function(a){return !/^ex/.test(String(a.id))&&String(a.name).toLowerCase()===name});
+      if(L.length>1&&rest)L=L.filter(function(a){return [a.sport,a.school,a.gradYear].filter(Boolean).join(", ").toLowerCase()===rest});
+      pm.hidden=true;
+      if(!L.length){pm.hidden=false;pm.textContent="No athlete on record with that name. Pick one from the list.";return}
+      if(!has(st.athletes,L[0].id))st.athletes.push(L[0].id);pi.value="";dl.textContent="";paint()}
+    pb.onclick=addPlayer;pi.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addPlayer()}});
+    pi.addEventListener("change",function(){if(pi.value.indexOf(" · ")>0)addPlayer()});
+    // schools or teams
+    var sl=el("label","st-lbl");sl.appendChild(document.createTextNode("Schools or teams"));
+    var sw=el("div","st-add");var si=el("input");si.id="stSchool";si.setAttribute("list","schoolList");si.maxLength=60;si.placeholder="High school, college or team";
+    var sb=el("button","btn small","Add");sb.type="button";sw.appendChild(si);sw.appendChild(sb);sl.appendChild(sw);box.appendChild(sl);
+    var sc=el("div","st-chips");sc.id="stSchools";box.appendChild(sc);
+    function addSchool(){var v=si.value.trim();if(v&&!has(st.schools,v)){st.schools.push(v);paint()}si.value=""}
+    sb.onclick=addSchool;si.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addSchool()}});
+    var home=anchor.closest("label");box.appendChild(el("p","st-help","Home page: use the checkbox below to show this story in the home page slideshow."));
+    f.insertBefore(box,home);
+  }
+  function chip(text,onX,href){var c=el("span","st-chip");if(href){var a=el("a",null,text);a.href=href;c.appendChild(a)}else c.appendChild(document.createTextNode(text));
+    if(onX){var x=el("button","st-x","\u00d7");x.type="button";x.setAttribute("aria-label","Remove "+text);x.onclick=onX;c.appendChild(x)}return c}
+  function paint(){
+    var pills=$("stTopics");if(!pills)return;pills.textContent="";
+    TOPICS.concat(st.tags.filter(function(t){return !has(TOPICS,t)})).forEach(function(t){
+      var on=has(st.tags,t),b=el("button","st-pill"+(on?" on":""),t);b.type="button";b.setAttribute("aria-pressed",on?"true":"false");
+      b.onclick=function(){if(has(st.tags,t))st.tags=st.tags.filter(function(x){return x.toLowerCase()!==t.toLowerCase()});else st.tags.push(t);paint()};pills.appendChild(b)});
+    var pc=$("stPlayers");pc.textContent="";st.athletes.forEach(function(id){var a=byId(id);pc.appendChild(chip(a?a.name:"Athlete",function(){st.athletes=st.athletes.filter(function(x){return x!==id});paint()}))});
+    var sc=$("stSchools");sc.textContent="";st.schools.forEach(function(n){sc.appendChild(chip(window.ALShort?ALShort(n):n,function(){st.schools=st.schools.filter(function(x){return x!==n});paint()}))});
+  }
+  window.ALStoryTags={
+    topics:TOPICS,
+    load:function(s){build();st={tags:((s&&s.tags)||[]).slice(),athletes:((s&&s.tagAthletes)||[]).slice(),schools:((s&&s.tagSchools)||[]).slice()};
+      if(!s){var h=(location.hash||"").toLowerCase();if(h.indexOf("#nutrition")===0)st.tags.push("Nutrition");else if(h.indexOf("#fitness")===0)st.tags.push("Fitness");else if(h.indexOf("#rivalry")===0)st.tags.push("Rivalry game")}
+      paint()},
+    read:function(){return {tags:st.tags.slice(),tagAthletes:st.athletes.slice(),tagSchools:st.schools.slice()}},
+    show:function(s,box){
+      var t=(s.tags||[]),p=(s.tagAthletes||[]),k=(s.tagSchools||[]);if(!t.length&&!p.length&&!k.length)return;
+      var w=el("div","st-read");
+      t.forEach(function(x){var href=/^nutrition$/i.test(x)?"#nutrition":/^fitness$/i.test(x)?"#fitness":/^rivalry game$/i.test(x)?"#rivalry":null;w.appendChild(chip(x,null,href))});
+      p.forEach(function(id){var a=byId(id);if(a)w.appendChild(chip(a.name,null,"#athlete/"+encodeURIComponent(id)))});
+      k.forEach(function(n){w.appendChild(chip(window.ALShort?ALShort(n):n))});
+      box.appendChild(w);
+      w.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(a){var r=$("rdClose");if(r)r.click()}});
+    }
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+})();
+</script>
+
+<script>
+/* ---------- Nutrition page (#nutrition) ----------
+   A slideshow and a grid of every story tagged "Nutrition". Admins add or tag stories in
+   admin.html#stories (or with "Write a nutrition story" here). Until a real story is tagged
+   Nutrition, labeled example stories show. */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  var EX=[
+    {id:"nu1",ex:true,art:"a1",cat:"Alumni spotlight",date:"2026-12-20",tags:["Nutrition"],title:"Eating like an athlete after the last season",summary:"Former players share the simple habits that kept them fueled once team meals and practice schedules ended.",body:"When the season ends, so do the pregame meals, the team dinners and the coach reminding everyone to drink water. Alumni we talked to said the biggest change was structure.\n\nTheir advice was simple: plan meals around the times you train, keep a water bottle within reach, and build plates around vegetables, a lean protein and a whole-grain or starchy side.\n\nThis story shares general experiences, not medical advice. Talk with a doctor or registered dietitian before changing how you eat."},
+    {id:"nu2",ex:true,art:"a2",cat:"Events",date:"2026-12-08",tags:["Nutrition","Fitness"],title:"Game-day fueling for alumni games",summary:"What to eat and drink before and after an alumni rivalry game, from the players who still compete.",body:"Alumni games come with the same nerves as the real thing. Players said a familiar meal a few hours before tip-off, water through the day and a snack with carbohydrates and protein afterward helped them feel ready.\n\nEveryone is different, so try new foods on a practice day, not game day.\n\nThis story is general information, not medical advice."},
+    {id:"nu3",ex:true,art:"a3",cat:"Community",date:"2026-11-22",tags:["Nutrition"],title:"Team meals, reinvented",summary:"Groups of former teammates are meeting for monthly potlucks that put healthy eating and old friendships on the same table.",body:"Some of the best memories from high school sports happened around a table. Former teammates are bringing that back with monthly potlucks where everyone brings a dish built around whole foods.\n\nWant to start one for your class? Tell us on the Join Us page and we'll help spread the word."}
+  ];
+  var cur=0,timer=null,paused=false,reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tagged(){var N=window.ALNews;if(!N)return [];return N.list().filter(function(s){return (s.tags||[]).some(function(t){return /^nutrition$/i.test(t)})})}
+  function items(){var L=tagged();return L.length?L:EX}
+  function fmt(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):""}
+  function pic(s,box){box.textContent="";if(window.ALNews&&!s.ex)ALNews.picture(s,box);else{var a=el("div","art "+(s.art||"a1"));a.setAttribute("aria-hidden","true");box.appendChild(a)}}
+  function open(s){if(s.ex){if(window.ALNews&&ALNews.open)ALNews.open(Object.assign({},s));return}if(window.ALNews)ALNews.open(s)}
+  function metaLine(s,box){box.appendChild(el("span","chip","Nutrition"));var d=fmt(s.date);if(d)box.appendChild(el("span",null,d));if(s.ex)box.appendChild(el("span","example-flag","Example"))}
+  function paint(){
+    var sl=$("nuSlides"),dots=$("nuDots"),grid=$("nuCards");if(!sl)return;
+    var L=items(),real=tagged().length>0,top=L.slice(0,6);
+    sl.textContent="";dots.textContent="";grid.textContent="";
+    top.forEach(function(s,i){
+      var f=el("figure","nu-slide");f.setAttribute("aria-roledescription","slide");f.setAttribute("aria-label",(i+1)+" of "+top.length);f.hidden=i!==cur;
+      var p=el("div","nu-pic");pic(s,p);f.appendChild(p);
+      var b=el("figcaption","nu-body"),m=el("div","smeta");metaLine(s,m);b.appendChild(m);b.appendChild(el("h2",null,s.title));if(s.summary)b.appendChild(el("p",null,s.summary));
+      var go=el("button","btn primary","Read Story");go.type="button";go.onclick=function(){open(s)};b.appendChild(go);f.appendChild(b);sl.appendChild(f);
+      var d=el("button","dot"+(i===cur?" on":""));d.type="button";d.setAttribute("aria-label","Story "+(i+1)+": "+s.title);d.setAttribute("aria-current",i===cur?"true":"false");d.onclick=function(){show(i);paused=true};dots.appendChild(d);
+    });
+    $("nuPrev").disabled=$("nuNext").disabled=top.length<2;
+    L.forEach(function(s){var c=el("button","ncard");c.type="button";var p=el("div","pic");pic(s,p);c.appendChild(p);
+      var t=el("div","txt"),m=el("div","smeta");metaLine(s,m);t.appendChild(m);t.appendChild(el("h3",null,s.title));if(s.summary)t.appendChild(el("p",null,s.summary));c.appendChild(t);c.onclick=function(){open(s)};grid.appendChild(c)});
+    $("nuCount").textContent=real?L.length+" "+(L.length===1?"story":"stories"):"";
+    var admin=!!(window.AL&&AL.isAdmin);$("nuNote").hidden=real;$("nuNote").textContent=admin?"These are example stories. Tag a story “Nutrition” in admin → Stories, or write one here, and it appears on this page.":"These are example stories. Real nutrition stories appear here as they're published.";
+    $("nuWrite").hidden=!admin;
+  }
+  function show(i){var s=$("nuSlides").children,n=s.length;if(!n)return;cur=(i+n)%n;[].forEach.call(s,function(f,k){f.hidden=k!==cur});[].forEach.call($("nuDots").children,function(d,k){d.classList.toggle("on",k===cur);d.setAttribute("aria-current",k===cur?"true":"false")})}
+  function init(){
+    if(!$("nuSlides"))return;
+    $("nuPrev").onclick=function(){show(cur-1);paused=true};$("nuNext").onclick=function(){show(cur+1);paused=true};
+    $("nuShow").addEventListener("keydown",function(e){if(e.key==="ArrowRight"){show(cur+1);paused=true}else if(e.key==="ArrowLeft"){show(cur-1);paused=true}});
+    $("nuShow").addEventListener("pointerenter",function(){paused=true});$("nuShow").addEventListener("pointerleave",function(){paused=false});$("nuShow").addEventListener("focusin",function(){paused=true});
+    $("nuWrite").onclick=function(){if(window.ALNews&&ALNews.write)ALNews.write()};
+    document.addEventListener("al:news",function(){cur=0;paint()});
+    if(!reduce)timer=setInterval(function(){if(paused||document.hidden||$("v-nutrition").hidden)return;show(cur+1)},7000);
+    paint();if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(paint);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();

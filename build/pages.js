@@ -2,7 +2,7 @@
    Forms (data-kind) send to public.send_message; only admins can read them (admin.html > Messages). */
 (function(){
   var JUMP={"join/form":"joinForm","fundraiser/form":"fundForm","fitness/form":"fitForm"};
-  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule"};
+  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule",nutrition:"Nutrition"};
   var base=document.title;
   function jump(id){var t=document.getElementById(id);if(!t)return;setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"});var f=t.querySelector("input,select,textarea,summary,h2");if(t.tagName==="FORM"&&f)try{f.focus({preventScroll:true})}catch(_){}},60)}
   function onHash(){

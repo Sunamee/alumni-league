@@ -782,8 +782,10 @@ phototag = open(teams_js.replace("teams.js", "phototag.js"), encoding="utf-8").r
 spotlight = open(teams_js.replace("teams.js", "spotlight.js"), encoding="utf-8").read()
 pages_js = open(teams_js.replace("teams.js", "pages.js"), encoding="utf-8").read()
 schedule_js = open(teams_js.replace("teams.js", "schedule.js"), encoding="utf-8").read()
+storytags_js = open(teams_js.replace("teams.js", "storytags.js"), encoding="utf-8").read()
+nutrition_js = open(teams_js.replace("teams.js", "nutrition.js"), encoding="utf-8").read()
 last = s.rindex("</script>") + len("</script>")
-s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n\n<script>\n" + spotlight + "</script>\n\n<script>\n" + pages_js + "</script>\n\n<script>\n" + schedule_js + "</script>\n" + s[last:]
+s = s[:last] + "\n\n<script>\n" + logos + "</script>\n\n<script>\n" + teams + "</script>\n\n<script>\n" + athlete + "</script>\n\n<script>\n" + ads + "</script>\n\n<script>\n" + events + "</script>\n\n<script>\n" + forum + "</script>\n\n<script>\n" + sportsmenu + "</script>\n\n<script>\n" + register + "</script>\n\n<script>\n" + picker + "</script>\n\n<script>\n" + rank + "</script>\n\n<script>\n" + phototag + "</script>\n\n<script>\n" + spotlight + "</script>\n\n<script>\n" + pages_js + "</script>\n\n<script>\n" + schedule_js + "</script>\n\n<script>\n" + storytags_js + "</script>\n\n<script>\n" + nutrition_js + "</script>\n" + s[last:]
 
 # ---------- aligned program cells (high school, college, pro) ----------
 def swap_final(a, b):
@@ -1592,13 +1594,13 @@ swap_final('<footer>\n  <div class="wrap"><span>Alumni League Arizona · A perma
     <div class="ft-brand"><b>Arizona</b><span>Alumni League · Home to Arizona athletes, alumni and awards.</span></div>
     <nav class="ft-menu" aria-label="Footer">
       <ul><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li><li><a href="#faq">FAQ</a></li></ul>
-      <ul><li><a href="#about">About Us</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li></ul>
-      <ul><li><a href="#schedule">Schedule</a></li><li><a href="#rivalry">Rivalry Games</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#fitness">Fitness</a></li></ul>
+      <ul><li><a href="#about">About Us</a></li><li><a href="#rivalry">Rivalry Games</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#join">Join Us</a></li></ul>
+      <ul><li><a href="#schedule">Schedule</a></li><li><a href="#fundraiser">Fundraiser</a></li><li><a href="#nutrition">Nutrition</a></li><li><a href="#fitness">Fitness</a></li></ul>
     </nav>
     <div class="ft-bottom"><span>© 2026 Alumni League. All rights reserved.</span><span>Privacy-conscious student data · Works with school and AIA guidelines</span></div>
   </div>
 </footer>""")
-swap_final('"register","vote"];', '"register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule"];')
+swap_final('"register","vote"];', '"register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule","nutrition"];')
 head=head.replace('/* program logos */', open(_pdir + "pages.css", encoding="utf-8").read() + '\n/* program logos */',1)
 
 # ---------- every page sits above the footer (Vote and Register were added after it) ----------
@@ -1614,6 +1616,16 @@ if _f >= 0:
 # ---------- News page headline ----------
 swap_final('<main class="wrap view" id="v-news" hidden>\n  <section class="sec">\n    <div class="db-top">\n      <div class="sec-head">\n        <h2>League news</h2>',
            '<main class="wrap view" id="v-news" hidden>\n  <section class="sec">\n    <div class="db-top">\n      <div class="sec-head">\n        <h2>Latest News</h2>')
+
+# ---------- story tags + news API for the Nutrition page ----------
+swap_final('function renderNews(){renderSlides();renderCards();renderHeads()}',
+  'function renderNews(){renderSlides();renderCards();renderHeads();try{document.dispatchEvent(new Event("al:news"))}catch(_){}}\n  window.ALNews={list:function(){return sortStories(list())},real:function(){return stories.length>0},open:function(s){openStory(s)},write:function(){openEditor(null)},picture:function(s,b){picture(s,b)}};')
+swap_final('$("nFeatured").checked=s?s.featured!==false:true;',
+  '$("nFeatured").checked=s?s.featured!==false:true;if(window.ALStoryTags)ALStoryTags.load(s);')
+swap_final('featured:$("nFeatured").checked,updatedAt:now};',
+  'featured:$("nFeatured").checked,updatedAt:now};if(window.ALStoryTags){var _tg=ALStoryTags.read();body.tags=_tg.tags;body.tagAthletes=_tg.tagAthletes;body.tagSchools=_tg.tagSchools}')
+swap_final('$("rdTitle").textContent=s.title;$("rdSum").textContent=s.summary||"";',
+  'if(window.ALStoryTags)ALStoryTags.show(s,$("rdMeta"));$("rdTitle").textContent=s.title;$("rdSum").textContent=s.summary||"";')
 
 # ---------- wording: "Professional" -> "Pro" everywhere on the site ----------
 import re as _re
