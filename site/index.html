@@ -1226,7 +1226,7 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="al-backend.js"></script>
-<script>/* display names: "High School" -> "HS", "University" -> "Univ", "Preparatory" -> "Prep" (stored names stay full) */window.ALShort=function(n){return n==null?n:String(n).replace(/\bHigh School\b/g,"HS").replace(/\bUniversity\b(?! (Park|Place|City|Heights|Hills|Gardens|Center),)/g,"Univ").replace(/\bPreparatory\b/g,"Prep")};</script>
+<script>/* display names: "High School" -> "HS", "University" -> "Univ", "Preparatory" -> "Prep", "Northwest" -> "NW", "Southwest" -> "SW" (stored names stay full) */window.ALShort=function(n){return n==null?n:String(n).replace(/\bHigh School\b/g,"HS").replace(/\bUniversity\b(?! (Park|Place|City|Heights|Hills|Gardens|Center),)/g,"Univ").replace(/\bPreparatory\b/g,"Prep").replace(/\bNorthwest\b/g,"NW").replace(/\bSouthwest\b/g,"SW")};</script>
 </head>
 <body>
 <header class="top">
