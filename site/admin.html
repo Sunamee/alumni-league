@@ -78,7 +78,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
 <body>
 <header class="top"><div class="wrap">
   <h1>Alumni League · Admin</h1>
-  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="rivalry">Rivalry</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><button type="button" data-tab="msgs">Messages</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Logo</a></nav>
+  <nav id="tabs" hidden><button type="button" data-tab="queue" class="on">Review</button><button type="button" data-tab="sources">Sources</button><button type="button" data-tab="runs">AI</button><button type="button" data-tab="import">Import</button><button type="button" data-tab="preview">Preview</button><button type="button" data-tab="ads">Ads</button><button type="button" data-tab="rivalry">Rivalry</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="forum">Forum</button><button type="button" data-tab="stories">Stories</button><button type="button" data-tab="regs">Registrations</button><button type="button" data-tab="msgs">Messages</button><button type="button" data-tab="access">Access</button><a href="program/" style="font-weight:700;font-size:14px;color:#E4E7EB;text-decoration:none;padding:19px 12px 16px">Logo</a></nav>
   <div class="who"><span id="who"></span><a class="btn small dark" href="index.html">View site</a><button class="btn small dark" type="button" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -100,7 +100,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     <div class="stats" id="qStats"></div>
     <div class="bar">
       <label for="fKind">Type<select id="fKind"><option value="">All types</option><option value="school">Schools</option><option value="athlete">Athletes</option><option value="award">Awards</option><option value="team_photo">Team photos</option><option value="athlete_photo">Athlete photos</option><option value="news">News</option><option value="correction">Corrections</option><option value="removal">Removal requests</option></select></label>
-      <label for="fOrigin">From<select id="fOrigin"><option value="">Everyone</option><option value="ai_research">AI research</option><option value="scrape">Scraped pages</option><option value="user">Site visitors</option></select></label>
+      <label for="fOrigin">From<select id="fOrigin"><option value="">Everyone</option><option value="ai_research">AI research</option><option value="scrape">Scraped pages</option><option value="user">Site visitors</option><option value="__scoped">School, sport &amp; player admins</option></select></label>
       <label for="fStatus">Status<select id="fStatus"><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
       <button class="btn" type="button" id="reload">Refresh</button>
     </div>
@@ -251,6 +251,14 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   </section>
 
   <!-- REGISTRATIONS -->
+  <section id="t-access" hidden style="display:grid;gap:14px">
+    <div class="card">
+      <h2 style="font-size:26px;text-transform:uppercase">Access</h2>
+      <p class="muted" style="margin:0">Requests for <b>School Admin</b> (one school, every sport and player), <b>Sport Admin</b> (one sport at one school, and its players) and <b>Player Admin</b> (one player). People request access on the site's Admin access page (Join Us → Request admin access, or the link on a school page or profile). Approving a request doesn't let anyone publish: their uploads still come to the Review queue, labeled with their role, for you to approve.</p>
+      <div class="bar"><label>Show<select id="acF"><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="rejected">Not approved</option><option value="revoked">Removed</option><option value="">All</option></select></label></div>
+    </div>
+    <div id="acList" style="display:grid;gap:10px"></div>
+  </section>
   <section id="t-msgs" hidden style="display:grid;gap:14px">
     <div class="card">
       <h2 style="font-size:26px;text-transform:uppercase">Messages</h2>
@@ -369,14 +377,14 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     $("who").textContent=session.user.email||"";$("signOut").hidden=false;
     return Promise.resolve({data:AL.isAdmin}).then(function(x){
       if(x.data!==true){supportLine("This account doesn't have admin access.");return}
-      $("gate").hidden=true;$("tabs").hidden=false;show(["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs","schedule"].indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"queue");loadSchools();
+      $("gate").hidden=true;$("tabs").hidden=false;show(["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs","schedule","access"].indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"queue");loadSchools();
     });
   });
   $("signOut").onclick=function(){sb.auth.signOut()};
 
   /* ---------- tabs ---------- */
-  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs","schedule"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
-    if(t==="queue"){loadQueue(true);loadPhotoTags();forumBadge();msgBadge()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames();if(t==="msgs")loadMsgs();if(t==="schedule")loadSched()}
+  function show(t){["queue","sources","runs","preview","import","ads","forum","regs","stories","rivalry","msgs","schedule","access"].forEach(function(n){$("t-"+n).hidden=n!==t});[].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t);if(b.getAttribute("data-tab")===t){var nv=$("tabs");if(nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,b.offsetLeft-nv.offsetLeft-24)}});
+    if(t==="queue"){loadQueue(true);loadPhotoTags();forumBadge();msgBadge();accessBadge()}if(t==="sources")loadSources();if(t==="runs")loadRuns();if(t==="preview")loadPreview();if(t==="import")loadImports();if(t==="ads")loadAds();if(t==="forum")loadForum();if(t==="regs")loadRegs();if(t==="stories")loadStories();if(t==="rivalry")loadGames();if(t==="msgs")loadMsgs();if(t==="schedule")loadSched();if(t==="access")loadAccess()}
   [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.onclick=function(){var t=b.getAttribute("data-tab");show(t);try{history.replaceState(null,"","#"+t)}catch(_){}}});
   function loadSchools(){sb.from("schools").select("id,slug,name").order("name").limit(2000).then(function(r){schools=r.data||[];var dl=$("schoolSlugs");dl.textContent="";schools.forEach(function(s){var o=document.createElement("option");o.value=s.name;dl.appendChild(o)})})}
 
@@ -425,7 +433,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     if(reset){shown=0;$("qList").textContent="";loadStats()}
     var q=sb.from("submissions").select("*").eq("status",$("fStatus").value).order("created_at",{ascending:$("fStatus").value==="pending"}).range(shown,shown+PAGE-1);
     if($("fKind").value)q=q.eq("kind",$("fKind").value);
-    if($("fOrigin").value)q=q.eq("origin",$("fOrigin").value);
+    if($("fOrigin").value==="__scoped")q=q.not("scope_role","is",null);else if($("fOrigin").value)q=q.eq("origin",$("fOrigin").value);
     q.then(function(r){
       if(r.error){msg("qMsg","Couldn't load the queue: "+r.error.message,"err");return}
       var rows=r.data||[];shown+=rows.length;$("more").hidden=rows.length<PAGE;
@@ -439,6 +447,7 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   function item(s){
     var c=el("article","card"),h=el("div","item-h"),o=ORIGIN[s.origin]||[s.origin,""];
     h.appendChild(el("span","chip",KIND[s.kind]||s.kind));h.appendChild(el("span","chip "+o[1],o[0]));
+    if(s.scope_label){var sc=el("span","chip",s.scope_label);sc.style.cssText="background:#DDF3E6;color:#1F6B43;border-color:#BFE3CF";sc.title="Sent by an approved "+s.scope_label.split(" · ")[0]+" for this school, sport or player";h.appendChild(sc)}
     if(s.confidence!=null)h.appendChild(el("span","chip","Confidence "+Math.round(s.confidence*100)+"%"));
     h.appendChild(el("b",null,s.summary||s.payload.name||s.payload.title||""));
     h.appendChild(el("span","when",new Date(s.created_at).toLocaleString()));c.appendChild(h);
@@ -746,6 +755,35 @@ th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
     var csv=cols.join(",")+"\n"+msRows.map(function(m){return cols.map(function(k){return esc(m[k])}).join(",")}).join("\n");
     var u=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download="alumni-league-messages.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
   };
+
+  /* ---------- access: school, sport and player admins ---------- */
+  var AC_ROLE={school:"School Admin",sport:"Sport Admin",player:"Player Admin"},AC_ST={pending:"Waiting",approved:"Approved",rejected:"Not approved",revoked:"Removed"};
+  function accessBadge(){if(!sb)return;sb.from("delegated_roles").select("id",{count:"exact",head:true}).eq("status","pending").then(function(r){var b=document.querySelector('#tabs [data-tab="access"]');if(b&&!r.error)b.textContent=r.count?"Access ("+r.count+")":"Access"})}
+  $("acF").onchange=function(){loadAccess()};
+  function loadAccess(){
+    var box=$("acList");box.textContent="";accessBadge();
+    var q=sb.from("delegated_roles").select("*,schools(name,slug),athletes(name,school_name,sport_slug)").order("created_at",{ascending:false}).limit(500);
+    if($("acF").value)q=q.eq("status",$("acF").value);
+    q.then(function(r){
+      if(r.error){box.appendChild(el("p","msg err",/delegated|schema cache/.test(r.error.message)?"Admin access isn't set up in the database yet.":r.error.message));return}
+      if(!(r.data||[]).length){box.appendChild(el("p","muted","Nothing here."));return}
+      r.data.forEach(function(d){
+        var c=el("div","card"),h=el("div","item-h");h.appendChild(el("b",null,d.full_name||d.email||"Member"));h.appendChild(el("span","chip",AC_ROLE[d.role]));h.appendChild(el("span","chip",AC_ST[d.status]||d.status));h.appendChild(el("span","when",new Date(d.created_at).toLocaleString()));c.appendChild(h);
+        var what=d.role==="player"?((d.athletes&&d.athletes.name)||"Player")+(d.athletes?" · "+[d.athletes.sport_slug,d.athletes.school_name].filter(Boolean).join(", "):""):((d.schools&&d.schools.name)||"School")+(d.role==="sport"?" · "+(d.sport_slug||""):"");
+        var p=el("p");p.style.cssText="margin:8px 0 0;font-size:14.5px";p.appendChild(el("b",null,"For: "));
+        var href=d.role==="player"&&d.athlete_id?"./#athlete/"+encodeURIComponent(d.athlete_id):d.schools&&d.schools.slug?"./#school/"+encodeURIComponent(d.schools.slug):null;
+        if(href){var a=el("a",null,what);a.href=href;a.target="_blank";a.rel="noopener";p.appendChild(a)}else p.appendChild(document.createTextNode(what));c.appendChild(p);
+        var dl=el("dl");dl.style.cssText="display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px";
+        [["Connection",d.title],["Email",d.email],["Note",d.note],["Decision note",d.decision_note]].forEach(function(x){if(!x[1])return;dl.appendChild(el("dt","muted",x[0]));var dd=el("dd",null,x[1]);dd.style.margin="0";dd.style.whiteSpace="pre-wrap";dl.appendChild(dd)});c.appendChild(dl);
+        var acts=el("div","acts");acts.style.marginTop="10px";var note=el("input");note.placeholder="Note (optional, saved with your decision)";note.maxLength=500;note.style.cssText="flex:1 1 240px;font:inherit;font-size:14px;padding:6px 10px;border:1px solid #D5D9DF;border-radius:8px";
+        function act(action,lbl,cls){var b=el("button","btn small"+(cls?" "+cls:""),lbl);b.type="button";b.onclick=function(){b.disabled=true;sb.rpc("decide_role",{p_id:d.id,p_action:action,p_note:note.value.trim()||null}).then(function(x){b.disabled=false;if(x.error){acts.appendChild(el("span","msg err",x.error.message));return}loadAccess()})};acts.appendChild(b)}
+        if(d.status==="pending"){act("approve","Approve","primary");act("reject","Reject","ghost");acts.appendChild(note)}
+        if(d.status==="approved"){act("revoke","Remove access","danger");acts.appendChild(note)}
+        if(d.email){var m=el("a","btn small ghost","Email them");m.href="mailto:"+encodeURIComponent(d.email).replace(/%40/g,"@")+"?subject="+encodeURIComponent("Your "+AC_ROLE[d.role]+" request on Alumni League");acts.appendChild(m)}
+        c.appendChild(acts);box.appendChild(c);
+      });
+    });
+  }
 
   /* ---------- schedule ---------- */
   var SC_SPORTS=["Basketball","Football","Baseball","Softball","Soccer","Volleyball","Track & Field","Cross Country","Wrestling","Swimming & Diving","Tennis","Golf","Beach Volleyball","Lacrosse","Gymnastics","Field Hockey","Ice Hockey","Cycling","Archery","Judo","Boxing","Mixed Martial Arts","Badminton","Multi-sport"];

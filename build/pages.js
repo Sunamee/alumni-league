@@ -2,7 +2,7 @@
    Forms (data-kind) send to public.send_message; only admins can read them (admin.html > Messages). */
 (function(){
   var JUMP={"join/form":"joinForm","fundraiser/form":"fundForm","fitness/form":"fitForm"};
-  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule",nutrition:"Nutrition"};
+  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule",nutrition:"Nutrition",access:"Admin access"};
   var base=document.title;
   function jump(id){var t=document.getElementById(id);if(!t)return;setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"});var f=t.querySelector("input,select,textarea,summary,h2");if(t.tagName==="FORM"&&f)try{f.focus({preventScroll:true})}catch(_){}},60)}
   function onHash(){
@@ -19,7 +19,7 @@
   /* fill name and email from the signed-in account */
   function prefill(){
     var u=window.AL&&AL.session&&AL.session.user;if(!u)return;
-    document.querySelectorAll("form.pg-form").forEach(function(f){var em=f.querySelector('[name="email"]');if(em&&!em.value&&u.email)em.value=u.email;
+    document.querySelectorAll("form.pg-form[data-kind]").forEach(function(f){var em=f.querySelector('[name="email"]');if(em&&!em.value&&u.email)em.value=u.email;
       var nm=f.querySelector('[name="name"]'),full=u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name);if(nm&&!nm.value&&full)nm.value=full});
   }
   function say(f,text,kind){var m=f.querySelector(".form-msg");m.textContent=text;m.className="form-msg"+(kind?" "+kind:"")}
@@ -60,7 +60,7 @@
     });
   }
   function init(){
-    document.querySelectorAll("form.pg-form").forEach(wire);
+    document.querySelectorAll("form.pg-form[data-kind]").forEach(wire);
     prefill();if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(prefill);
     onHash();
   }

@@ -199,6 +199,7 @@
     <div class="card"><b>Coaches and schools</b><p>Register your program, invite alumni and host a rivalry game that raises money for your team.</p><a href="#register">Register your program</a></div>
     <div class="card"><b>Volunteers</b><p>Help on game day, take photos, write stories or research school records and award lists.</p><a href="#join/form" data-jump="joinForm">Volunteer</a></div>
     <div class="card"><b>School ambassadors</b><p>Be the go-to alum for your school: rally classmates, share news and help keep records complete.</p><a href="#join/form" data-jump="joinForm">Become an ambassador</a></div>
+    <div class="card"><b>School, sport and player admins</b><p>Athletic directors, coaches and families can request access to keep a school, team or player's record up to date.</p><a href="#access">Request admin access</a></div>
     <div class="card"><b>Sponsors and partners</b><p>Put your business in front of loyal local fans and support school athletics.</p><a href="#fundraiser">Sponsor a game</a></div>
     <div class="card"><b>Fitness community</b><p>Keep competing with alumni games, group workouts and monthly challenges.</p><a href="#fitness">Get active</a></div>
   </div>
@@ -360,4 +361,42 @@
     <div class="ncards nu-cards" id="nuCards"></div></section>
   <section class="pg-band"><div><h2>Stay active, too</h2><p>Pair good food with movement: alumni games, group workouts and monthly challenges.</p></div><div class="pg-cta"><a class="btn primary" href="#fitness">Explore Fitness</a><a class="btn" href="#join">Share a story idea</a></div></section>
   <p class="pg-fine">Nutrition stories are general information, not medical advice. Talk with a doctor or registered dietitian before changing how you eat.</p>
+</main>
+
+<!-- ADMIN ACCESS (School / Sport / Player Admin requests) -->
+<main class="wrap view pg" id="v-access" hidden>
+  <section class="pg-hero">
+    <span class="eyebrow">Admin access</span><h1>Help manage your school's record</h1>
+    <p>Athletic directors, coaches and families can request access to keep their school, team or player up to date. Every request is approved by a site administrator, and everything you upload still goes to the review queue before it appears on the site.</p>
+  </section>
+  <div class="pg-ways">
+    <div class="card"><b>School Admin</b><p>Upload and update information for one school: every sport, every team photo and every player at that school.</p><small class="ac-who">Athletic directors, principals, school staff</small></div>
+    <div class="card"><b>Sport Admin</b><p>Upload and update information for one sport at one school, and the players in that program.</p><small class="ac-who">Head coaches, assistant coaches, booster leaders</small></div>
+    <div class="card"><b>Player Admin</b><p>Upload and update one player's profile: bio, honors, photos and video.</p><small class="ac-who">The athlete, or a parent or guardian</small></div>
+  </div>
+  <div class="pg-split">
+    <div class="pg-intro">
+      <h2>How it works</h2>
+      <ol class="ac-steps"><li><b>Request access</b> for a school, a sport or a player.</li><li><b>A site administrator reviews</b> your request and may contact you to confirm your connection.</li><li><b>Once approved,</b> your uploads are labeled with your role in the review queue, so they're easy to check and approve.</li></ol>
+      <div class="card ac-mine" id="acMine" hidden><h3>Your access</h3><ul id="acList"></ul></div>
+    </div>
+    <form class="card pg-form" id="acForm" novalidate>
+      <h2>Request access</h2>
+      <p class="pg-fine" id="acSignin" hidden>You need to <a href="#access" id="acSigninLink">sign in or create an account</a> first.</p>
+      <fieldset class="ac-roles"><legend>Role</legend>
+        <label><input type="radio" name="acRole" value="school" checked> School Admin</label>
+        <label><input type="radio" name="acRole" value="sport"> Sport Admin</label>
+        <label><input type="radio" name="acRole" value="player"> Player Admin</label></fieldset>
+      <div class="pg-two">
+        <label id="acSchoolL">School<input id="acSchool" list="schoolList" maxlength="120" placeholder="Start typing a school" autocomplete="off"></label>
+        <label id="acSportL" hidden>Sport<select id="acSport"><option value="">Choose a sport</option></select></label>
+      </div>
+      <label id="acPlayerL" hidden>Player<input id="acPlayer" list="acPlayerList" maxlength="160" placeholder="Start typing the player's name" autocomplete="off"><datalist id="acPlayerList"></datalist></label>
+      <div class="pg-two"><label>Your name<input id="acName" maxlength="120" autocomplete="name"></label>
+        <label>Your connection<input id="acTitle" maxlength="80" placeholder="Athletic Director, Head Coach, Parent…"></label></div>
+      <label>Anything that helps us confirm (optional)<textarea id="acNote" rows="3" maxlength="1000" placeholder="Your school email, a staff directory link, or how you're connected to the player"></textarea></label>
+      <div class="pg-actions"><button class="btn primary" type="submit" id="acGo">Send request</button><p class="form-msg" id="acMsg" aria-live="polite"></p></div>
+      <p class="pg-fine">Requests for a student under 18 are confirmed with a parent or guardian. If you are having trouble logging into your account, email <a href="mailto:support@alumnileague.com">support@alumnileague.com</a>.</p>
+    </form>
+  </div>
 </main>

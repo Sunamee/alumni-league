@@ -1229,6 +1229,24 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
 .ap-sources .ap-srcs a{overflow-wrap:anywhere}
 .ap-acc-list li[hidden],.ap-accs>.ap-acc[hidden]{display:none}
 .ap-acc-more{margin:-4px 0 0}
+/* admin access requests */
+.ac-who{font-size:12.5px;color:var(--copper);font-weight:700}
+.ac-steps{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--muted)}
+.ac-steps b{color:var(--ink)}
+.ac-roles{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.ac-roles legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
+.ac-roles label{display:flex!important;align-items:center;gap:8px;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
+.ac-roles label:has(input:checked){border-color:var(--copper);background:color-mix(in srgb,var(--copper) 10%,transparent)}
+.ac-roles input{accent-color:var(--copper)}
+.ac-mine{padding:18px;display:grid;gap:8px}
+.ac-mine h3{font-size:18px;text-transform:uppercase}
+.ac-mine ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ac-mine li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.ac-st{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.ac-st.pending{background:#FFF1C2;color:#7A5A00}.ac-st.approved{background:#DDF3E6;color:#1F6B43}.ac-st.rejected,.ac-st.revoked{background:#FDE2E2;color:#8A1C1C}
+.ac-scope{display:inline-block;margin:8px 0 0;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#DDF3E6;color:#1F6B43}
+.ac-entry{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--copper);text-decoration:none}.ac-entry:hover{text-decoration:underline}.ac-entry[hidden]{display:none}
+#v-join .pg-ways{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 
 /* program logos */
 .clogo.has-logo,.sd-crest.has-logo,.crest.has-logo{background:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(14,27,51,.12)}
@@ -1905,6 +1923,7 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
     <div class="card"><b>Coaches and schools</b><p>Register your program, invite alumni and host a rivalry game that raises money for your team.</p><a href="#register">Register your program</a></div>
     <div class="card"><b>Volunteers</b><p>Help on game day, take photos, write stories or research school records and award lists.</p><a href="#join/form" data-jump="joinForm">Volunteer</a></div>
     <div class="card"><b>School ambassadors</b><p>Be the go-to alum for your school: rally classmates, share news and help keep records complete.</p><a href="#join/form" data-jump="joinForm">Become an ambassador</a></div>
+    <div class="card"><b>School, sport and player admins</b><p>Athletic directors, coaches and families can request access to keep a school, team or player's record up to date.</p><a href="#access">Request admin access</a></div>
     <div class="card"><b>Sponsors and partners</b><p>Put your business in front of loyal local fans and support school athletics.</p><a href="#fundraiser">Sponsor a game</a></div>
     <div class="card"><b>Fitness community</b><p>Keep competing with alumni games, group workouts and monthly challenges.</p><a href="#fitness">Get active</a></div>
   </div>
@@ -2066,6 +2085,44 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
     <div class="ncards nu-cards" id="nuCards"></div></section>
   <section class="pg-band"><div><h2>Stay active, too</h2><p>Pair good food with movement: alumni games, group workouts and monthly challenges.</p></div><div class="pg-cta"><a class="btn primary" href="#fitness">Explore Fitness</a><a class="btn" href="#join">Share a story idea</a></div></section>
   <p class="pg-fine">Nutrition stories are general information, not medical advice. Talk with a doctor or registered dietitian before changing how you eat.</p>
+</main>
+
+<!-- ADMIN ACCESS (School / Sport / Player Admin requests) -->
+<main class="wrap view pg" id="v-access" hidden>
+  <section class="pg-hero">
+    <span class="eyebrow">Admin access</span><h1>Help manage your school's record</h1>
+    <p>Athletic directors, coaches and families can request access to keep their school, team or player up to date. Every request is approved by a site administrator, and everything you upload still goes to the review queue before it appears on the site.</p>
+  </section>
+  <div class="pg-ways">
+    <div class="card"><b>School Admin</b><p>Upload and update information for one school: every sport, every team photo and every player at that school.</p><small class="ac-who">Athletic directors, principals, school staff</small></div>
+    <div class="card"><b>Sport Admin</b><p>Upload and update information for one sport at one school, and the players in that program.</p><small class="ac-who">Head coaches, assistant coaches, booster leaders</small></div>
+    <div class="card"><b>Player Admin</b><p>Upload and update one player's profile: bio, honors, photos and video.</p><small class="ac-who">The athlete, or a parent or guardian</small></div>
+  </div>
+  <div class="pg-split">
+    <div class="pg-intro">
+      <h2>How it works</h2>
+      <ol class="ac-steps"><li><b>Request access</b> for a school, a sport or a player.</li><li><b>A site administrator reviews</b> your request and may contact you to confirm your connection.</li><li><b>Once approved,</b> your uploads are labeled with your role in the review queue, so they're easy to check and approve.</li></ol>
+      <div class="card ac-mine" id="acMine" hidden><h3>Your access</h3><ul id="acList"></ul></div>
+    </div>
+    <form class="card pg-form" id="acForm" novalidate>
+      <h2>Request access</h2>
+      <p class="pg-fine" id="acSignin" hidden>You need to <a href="#access" id="acSigninLink">sign in or create an account</a> first.</p>
+      <fieldset class="ac-roles"><legend>Role</legend>
+        <label><input type="radio" name="acRole" value="school" checked> School Admin</label>
+        <label><input type="radio" name="acRole" value="sport"> Sport Admin</label>
+        <label><input type="radio" name="acRole" value="player"> Player Admin</label></fieldset>
+      <div class="pg-two">
+        <label id="acSchoolL">School<input id="acSchool" list="schoolList" maxlength="120" placeholder="Start typing a school" autocomplete="off"></label>
+        <label id="acSportL" hidden>Sport<select id="acSport"><option value="">Choose a sport</option></select></label>
+      </div>
+      <label id="acPlayerL" hidden>Player<input id="acPlayer" list="acPlayerList" maxlength="160" placeholder="Start typing the player's name" autocomplete="off"><datalist id="acPlayerList"></datalist></label>
+      <div class="pg-two"><label>Your name<input id="acName" maxlength="120" autocomplete="name"></label>
+        <label>Your connection<input id="acTitle" maxlength="80" placeholder="Athletic Director, Head Coach, Parent…"></label></div>
+      <label>Anything that helps us confirm (optional)<textarea id="acNote" rows="3" maxlength="1000" placeholder="Your school email, a staff directory link, or how you're connected to the player"></textarea></label>
+      <div class="pg-actions"><button class="btn primary" type="submit" id="acGo">Send request</button><p class="form-msg" id="acMsg" aria-live="polite"></p></div>
+      <p class="pg-fine">Requests for a student under 18 are confirmed with a parent or guardian. If you are having trouble logging into your account, email <a href="mailto:support@alumnileague.com">support@alumnileague.com</a>.</p>
+    </form>
+  </div>
 </main>
 
 <main class="wrap view" id="v-vote" hidden>
@@ -2315,7 +2372,7 @@ footer.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap
   function usingExamples(){return real.length===0&&SHOW_EX}
 
   /* ---------- routing ---------- */
-  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule","nutrition"];
+  var VIEWS=["home","news","sports","awards","college","athletes","school","rivalry","athlete","register","vote","terms","privacy","faq","about","contact","join","fundraiser","fitness","schedule","nutrition","access"];
   function route(){
     var h=(location.hash||"#home").slice(1).split("/")[0]; if(VIEWS.indexOf(h)<0)h="home";if(h==="athletes"){var sl=decodeURIComponent((location.hash.split("/")[1]||""));var spn=sl?SPORTS.filter(function(x){return sportSlug(x)===sl})[0]:null;if(spn&&$("fSport").value!==spn){$("fSport").value=spn;renderTable()}}
     VIEWS.forEach(function(v){$("v-"+v).hidden=(v!==h)});
@@ -4715,7 +4772,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
    Forms (data-kind) send to public.send_message; only admins can read them (admin.html > Messages). */
 (function(){
   var JUMP={"join/form":"joinForm","fundraiser/form":"fundForm","fitness/form":"fitForm"};
-  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule",nutrition:"Nutrition"};
+  var NAMES={terms:"Terms of Use",privacy:"Privacy Policy",faq:"FAQ",about:"About Us",contact:"Contact Us",join:"Join Us",fundraiser:"Fundraiser",fitness:"Fitness",schedule:"Schedule",nutrition:"Nutrition",access:"Admin access"};
   var base=document.title;
   function jump(id){var t=document.getElementById(id);if(!t)return;setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"});var f=t.querySelector("input,select,textarea,summary,h2");if(t.tagName==="FORM"&&f)try{f.focus({preventScroll:true})}catch(_){}},60)}
   function onHash(){
@@ -4732,7 +4789,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
   /* fill name and email from the signed-in account */
   function prefill(){
     var u=window.AL&&AL.session&&AL.session.user;if(!u)return;
-    document.querySelectorAll("form.pg-form").forEach(function(f){var em=f.querySelector('[name="email"]');if(em&&!em.value&&u.email)em.value=u.email;
+    document.querySelectorAll("form.pg-form[data-kind]").forEach(function(f){var em=f.querySelector('[name="email"]');if(em&&!em.value&&u.email)em.value=u.email;
       var nm=f.querySelector('[name="name"]'),full=u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name);if(nm&&!nm.value&&full)nm.value=full});
   }
   function say(f,text,kind){var m=f.querySelector(".form-msg");m.textContent=text;m.className="form-msg"+(kind?" "+kind:"")}
@@ -4773,7 +4830,7 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     });
   }
   function init(){
-    document.querySelectorAll("form.pg-form").forEach(wire);
+    document.querySelectorAll("form.pg-form[data-kind]").forEach(wire);
     prefill();if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(prefill);
     onHash();
   }
@@ -5041,6 +5098,90 @@ function inCollege(list){return list.filter(function(a){return a.college&&a.coll
     document.addEventListener("al:news",function(){cur=0;paint()});
     if(!reduce)timer=setInterval(function(){if(paused||document.hidden||$("v-nutrition").hidden)return;show(cur+1)},7000);
     paint();if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(paint);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
+<script>
+/* ---------- Admin access requests (#access) ----------
+   Members request School Admin, Sport Admin or Player Admin (public.request_role).
+   A site admin approves in admin.html#access. Approved roles only label uploads in the
+   review queue; nothing they upload skips review.
+   Deep link: #access/player/<athlete id> or #access/school/<school name> prefills the form. */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  var ROLE={school:"School Admin",sport:"Sport Admin",player:"Player Admin"},STATUS={pending:"Waiting for approval",approved:"Approved",rejected:"Not approved",revoked:"Removed"};
+  function athletes(){var D=window.ALData;return D&&D.athletes?D.athletes().filter(function(a){return !/^ex/.test(String(a.id))}):[]}
+  function label(a){return a.name+" · "+[a.sport,a.school,a.gradYear].filter(Boolean).join(", ")}
+  function role(){var r=document.querySelector('input[name="acRole"]:checked');return r?r.value:"school"}
+  function sync(){var r=role();$("acSchoolL").hidden=r==="player";$("acSportL").hidden=r!=="sport";$("acPlayerL").hidden=r!=="player"}
+  function say(t,k){var m=$("acMsg");m.textContent=t;m.className="form-msg"+(k?" "+k:"")}
+  function fillSports(){var s=$("acSport");if(s.options.length>1)return;var seen={};
+    athletes().forEach(function(a){if(a.sport)seen[a.sport]=1});
+    ["Baseball","Basketball","Cross Country","Football","Golf","Lacrosse","Soccer","Softball","Swimming & Diving","Tennis","Track & Field","Volleyball","Wrestling"].forEach(function(n){seen[n]=1});
+    Object.keys(seen).sort().forEach(function(n){s.appendChild(new Option(n,n))})}
+  function loadMine(){
+    var box=$("acMine"),ul=$("acList");if(!box)return;
+    if(!(window.AL&&AL.sb&&AL.session)){box.hidden=true;return}
+    AL.sb.from("delegated_roles").select("id,role,status,created_at,schools(name,slug),sport_slug,athlete_id,athletes(name)").order("created_at",{ascending:false}).then(function(r){
+      if(r.error||!(r.data||[]).length){box.hidden=true;return}
+      ul.textContent="";box.hidden=false;
+      r.data.forEach(function(d){var li=el("li");li.appendChild(el("b",null,ROLE[d.role]));
+        var what=d.role==="player"?((d.athletes&&d.athletes.name)||"Player"):((d.schools&&d.schools.name)||"School")+(d.role==="sport"&&d.sport_slug?" "+d.sport_slug.replace(/-/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()}):"");
+        var link=d.role==="player"&&d.athlete_id?"#athlete/"+encodeURIComponent(d.athlete_id):d.schools&&d.schools.slug?"#school/"+encodeURIComponent(d.schools.slug):null;
+        if(link){var a=el("a",null,window.ALShort?ALShort(what):what);a.href=link;li.appendChild(a)}else li.appendChild(document.createTextNode(what));
+        li.appendChild(el("span","ac-st "+d.status,STATUS[d.status]||d.status));ul.appendChild(li)});
+    });
+  }
+  function prefill(){
+    var h=(location.hash||"").slice(1).split("/");if(h[0]!=="access")return;
+    var r=h[1],v=decodeURIComponent(h.slice(2).join("/")||"");
+    if(ROLE[r]){var inp=document.querySelector('input[name="acRole"][value="'+r+'"]');if(inp){inp.checked=true;sync()}}
+    if(r==="player"&&v){var a=athletes().filter(function(x){return x.id===v})[0];if(a)$("acPlayer").value=label(a)}
+    if((r==="school"||r==="sport")&&v)$("acSchool").value=v;
+  }
+  function gate(){var signed=!!(window.AL&&AL.session);$("acSignin").hidden=signed;$("acGo").disabled=!signed;
+    if(signed){var u=AL.session.user,n=u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name);if(n&&!$("acName").value)$("acName").value=n}}
+  /* "Request admin access" links on school pages and player profiles */
+  function entryLinks(){
+    var h=(location.hash||"").slice(1).split("/");
+    if(h[0]==="school"&&h[1]){var meta=$("spMeta");if(!meta)return;var l=$("acSchoolLink");
+      if(!l){l=el("a","ac-entry");l.id="acSchoolLink";meta.parentNode.appendChild(l)}
+      var nm=($("spName")&&$("spName").textContent)||"",sport=h[2]?decodeURIComponent(h[2]).replace(/-/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()}):"";
+      l.textContent=sport?"Coach or staff? Request Sport Admin access":"Staff? Request School Admin access";l.href="#access/"+(sport?"sport":"school")+"/"+encodeURIComponent(nm);l.hidden=!nm||!!(window.AL&&AL.isAdmin);l.dataset.sport=sport}
+    if(h[0]==="athlete"&&h[1]){var act=$("apActions");if(!act)return;var p=$("acPlayerLink");
+      if(!p){p=el("a","ac-entry");p.id="acPlayerLink";p.textContent="Is this you or your child? Request Player Admin access";act.parentNode.insertBefore(p,act.nextSibling)}
+      p.href="#access/player/"+h[1];p.hidden=/^ex/.test(h[1])||!!(window.AL&&AL.isAdmin)}
+  }
+  function init(){
+    window.addEventListener("hashchange",function(){setTimeout(entryLinks,400)});setTimeout(entryLinks,1200);
+    if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(function(){setTimeout(entryLinks,600)});
+    document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#acSchoolLink");if(a&&a.dataset.sport){setTimeout(function(){var s=$("acSport");if(s){s.value=a.dataset.sport}},300)}});
+    if(!$("acForm"))return;
+    [].forEach.call(document.querySelectorAll('input[name="acRole"]'),function(r){r.onchange=sync});sync();fillSports();
+    $("acSigninLink").onclick=function(e){e.preventDefault();if(window.AL&&AL.openSignIn)AL.openSignIn("Sign in or create an account to request admin access.")};
+    $("acPlayer").addEventListener("input",function(){var q=$("acPlayer").value.trim().toLowerCase(),dl=$("acPlayerList");dl.textContent="";if(q.length<2)return;
+      athletes().filter(function(a){return String(a.name).toLowerCase().indexOf(q)>=0}).slice(0,12).forEach(function(a){var o=el("option");o.value=label(a);dl.appendChild(o)})});
+    $("acForm").onsubmit=function(e){
+      e.preventDefault();if(!(window.AL&&AL.sb&&AL.session)){AL.openSignIn&&AL.openSignIn("Sign in or create an account to request admin access.");return}
+      var r=role(),aid=null;
+      if(r==="player"){var v=$("acPlayer").value.trim(),a=athletes().filter(function(x){return label(x)===v})[0];if(!a){say("Pick the player from the list as you type.","err");$("acPlayer").focus();return}aid=a.id}
+      if(r!=="player"&&!$("acSchool").value.trim()){say("Pick a school from the list as you type.","err");$("acSchool").focus();return}
+      if(r==="sport"&&!$("acSport").value){say("Choose a sport.","err");$("acSport").focus();return}
+      if($("acName").value.trim().length<2){say("Add your name.","err");$("acName").focus();return}
+      if($("acTitle").value.trim().length<2){say("Say how you're connected, for example Athletic Director, Head Coach or Parent.","err");$("acTitle").focus();return}
+      $("acGo").disabled=true;say("Sending…");
+      AL.sb.rpc("request_role",{p_role:r,p_school:r==="player"?null:$("acSchool").value.trim(),p_sport:r==="sport"?$("acSport").value:null,p_athlete:aid,p_title:$("acTitle").value.trim(),p_name:$("acName").value.trim(),p_note:$("acNote").value.trim()}).then(function(x){
+        $("acGo").disabled=false;
+        if(x.error){say(/request_role|schema cache|delegated/.test(x.error.message||"")?"Admin access requests aren't open yet. Please try again soon.":x.error.message,"err");return}
+        say("Thanks! Your request was sent. A site administrator will review it, and you'll see its status here.","ok");$("acNote").value="";loadMine();
+      },function(){$("acGo").disabled=false;say("Couldn't send. Check your connection and try again.","err")});
+    };
+    gate();loadMine();prefill();
+    if(window.AL&&AL.ready&&AL.ready.then)AL.ready.then(function(){gate();loadMine();prefill()});
+    window.addEventListener("hashchange",function(){if(location.hash.indexOf("#access")===0){prefill();loadMine()}});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
